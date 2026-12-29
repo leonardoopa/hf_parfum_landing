@@ -9,10 +9,38 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/icone-32.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icone-512.png" />
     <link rel="apple-touch-icon" href="/icone-180.png" />
+    <link rel="stylesheet" href="/src/site/casca.css" />
     <script type="module" src="/src/site/main.tsx"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <header class="cabecalho">
+        <a href="/" class="cabecalho-logo" aria-current="page" aria-label="HF Parfum">
+          <span class="logo logo-cabecalho">
+            <span class="casca-marca"></span>
+            <span class="casca-palavra"></span>
+          </span>
+        </a>
+        <nav class="segmentos" aria-label="Tipo de compra">
+          <a href="/" class="segmento" aria-current="page">Cliente</a>
+          <a href="/atacado" class="segmento">Atacado</a>
+        </nav>
+        <button type="button" class="botao botao-contorno sacola-abrir">
+          Sacola <span class="sacola-contador">0</span> <span class="vh">unidades</span>
+        </button>
+      </header>
+      <main id="conteudo">
+        <section class="abertura">
+          <div class="abertura-texto">
+            <h1>Perfumes inspirados nos importados que você já conhece.</h1>
+            <p>
+              São 52 cheiros em frasco HF. 100&nbsp;mL por R$&nbsp;120, 30&nbsp;mL por R$&nbsp;50.
+            </p>
+            <a class="botao botao-principal abertura-acao" href="#perfumes">Ver os perfumes</a>
+          </div>
+        </section>
+      </main>
+    </div>
     <!--dados-->
   </body>
 </html>
