@@ -1,0 +1,26 @@
+.rodape {
+  position: relative;
+  background: var(--bg);
+}
+
+.rodape-conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 28px 64px;
+  padding-block: 56px 64px;
+  border-top: 1px solid var(--br);
+}
+
+.rodape p {
+  max-width: 52ch;
+  color: var(--t2);
+  font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .rodape-conteudo {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 40px 48px;
+  }
+}
