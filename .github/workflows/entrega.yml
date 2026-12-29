@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 
-# Uma entrega por vez, sem interromper a que está no ar, para o `latest` não voltar no tempo.
+# Uma entrega por vez, sem interromper a que está no meio.
 concurrency:
   group: entrega
   cancel-in-progress: false
@@ -40,15 +40,23 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=raw,value=latest
-            type=sha,format=long,prefix=
+          tags: type=sha,format=long,prefix=
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: true
+          load: true
           tags: ${{ steps.imagem.outputs.tags }}
           labels: ${{ steps.imagem.outputs.labels }}
-          provenance: mode=max
+          # A imagem carregada no Docker não leva atestado; os rótulos vão nela.
+          provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Conferir a imagem em produção
+        run: .github/scripts/conferir-conteiner.sh "$IMAGEM"
+        env:
+          IMAGEM: ${{ steps.imagem.outputs.tags }}
+      - name: Publicar a imagem conferida
+        run: .github/scripts/publicar-imagem.sh "$IMAGEM"
+        env:
+          IMAGEM: ${{ steps.imagem.outputs.tags }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
