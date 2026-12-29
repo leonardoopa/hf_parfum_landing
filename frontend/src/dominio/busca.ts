@@ -43,8 +43,8 @@ function tolerancia(termo: string): number {
   return termo.length < 7 ? 1 : 2;
 }
 
-/** Menor distância de edição, com troca de vizinhas, entre o termo e um começo da palavra. */
-function distancia(termo: string, palavra: string): number {
+/** Distâncias de edição, com troca de vizinhas, entre o termo e cada começo da palavra. */
+function distancias(termo: string, palavra: string): number[] {
   let antes: number[] = [];
   let linha = Array.from({ length: palavra.length + 1 }, (_, j) => j);
   for (let i = 1; i <= termo.length; i++) {
@@ -59,16 +59,20 @@ function distancia(termo: string, palavra: string): number {
     }
     [antes, linha] = [linha, nova];
   }
-  return Math.min(...linha);
+  return linha;
 }
 
 const parecida = (palavra: string, termo: string) =>
-  contem(palavra, termo) || distancia(termo, palavra) <= tolerancia(termo);
+  contem(palavra, termo) || Math.min(...distancias(termo, palavra)) <= tolerancia(termo);
 
-// "sovage": em seis letras, dois erros só valem se a primeira letra for a mesma.
+// "sovage" é "sauvage": em seis letras, dois erros só valem contra a palavra inteira e entre as
+// mesmas pontas. Sem isso, "canela" acha "chanel" e "vanila" acha "valaya".
 const parecidaDeLonge = (palavra: string, termo: string) =>
   parecida(palavra, termo) ||
-  (termo.length === 6 && termo[0] === palavra[0] && distancia(termo, palavra) <= 2);
+  (termo.length === 6 &&
+    termo[0] === palavra[0] &&
+    termo.at(-1) === palavra.at(-1) &&
+    distancias(termo, palavra).at(-1)! <= 2);
 
 // Um algarismo no meio de outras palavras é do nome: "1 million" não é começo do código 19.
 function comTodos(

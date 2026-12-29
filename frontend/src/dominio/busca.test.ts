@@ -76,6 +76,14 @@ test("a aproximação mais larga olha só o nome: natura não vira noturno", () 
   expect(buscar("natura")).toEqual([]);
 });
 
+test("sovage acha os dois Sauvage", () => {
+  expect(buscar("sovage")).toEqual(["HF05", "HF06"]);
+});
+
+test.each(["canela", "vanila"])("%s é cheiro, não um nome digitado errado", (texto) => {
+  expect(buscar(texto)).toEqual([]);
+});
+
 test("vazio devolve todos; gênero filtra", () => {
   expect(filtrar(perfumes, { texto: "  ", genero: null })).toHaveLength(52);
   expect(filtrar(perfumes, { texto: "", genero: "m" })).toHaveLength(29);
