@@ -57,7 +57,8 @@ export function useAcao<Args extends unknown[]>(acao: (...args: Args) => Promise
       (falha: unknown) => setEstado({ rodando: false, erro: comoErroDaApi(falha) }),
     );
   };
-  return { ...estado, rodar, esquecerErro: () => setEstado(PARADA) };
+  const esquecerErro = () => setEstado((atual) => (atual.rodando ? atual : PARADA));
+  return { ...estado, rodar, esquecerErro };
 }
 
 /** Para `.catch`: 409 quer dizer que a tela está velha. O resto continua sendo erro. */

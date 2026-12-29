@@ -6,7 +6,7 @@ type Props = {
   titulo: string;
   subtitulo?: string;
   aoFechar: () => void;
-  /** Não fecha enquanto uma gravação está em andamento. */
+  /** Gravando: não fecha, e o que foi enviado não muda. */
   ocupada?: boolean;
   rodape: ReactNode;
   children: ReactNode;
@@ -51,7 +51,9 @@ export function Folha({ titulo, subtitulo, aoFechar, ocupada, rodape, children }
           Fechar
         </Botao>
       </header>
-      <div className="folha-corpo">{children}</div>
+      <div className="folha-corpo" inert={ocupada}>
+        {children}
+      </div>
       <footer>{rodape}</footer>
     </dialog>
   );

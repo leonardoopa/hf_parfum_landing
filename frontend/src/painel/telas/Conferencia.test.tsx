@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "vitest";
 import { abrirPainel, fecharPainel } from "../../testes/painel";
@@ -127,6 +127,21 @@ test("falha ao salvar mantém o formulário e mostra 'Tentar de novo'", async ()
 
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(api.banco.vendas).toMatchObject([{ valor: 20000, observacao: "pago no Pix" }]);
+});
+
+test("mexer no formulário durante a gravação não libera um segundo envio", async () => {
+  const api = abrirPainel("/painel/pedidos", { pedidos: [varejo] });
+  await conferir("K7P2");
+  const soltar = api.segurar("POST /pedidos/1/vendido");
+  await tocar("Confirmar venda");
+
+  fireEvent.change(campo("Valor da venda"), { target: { value: "1" } });
+
+  expect(botao("Confirmar venda").disabled).toBe(true);
+  expect(campo("Valor da venda").closest("[inert]")).toBeTruthy();
+  await act(async () => soltar());
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(api.enviados("POST /pedidos/1/vendido")).toHaveLength(1);
 });
 
 test("erro de um campo aparece no campo, venha da tela ou do servidor", async () => {
