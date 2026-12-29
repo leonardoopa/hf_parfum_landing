@@ -32,7 +32,7 @@ export function aindaVale(
 }
 
 // randomUUID só existe em contexto seguro: num celular testando por HTTP, não.
-function novoId(): string {
+export function novoId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6]! & 0x0f) | 0x40;
