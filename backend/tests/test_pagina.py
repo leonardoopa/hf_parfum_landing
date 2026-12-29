@@ -8,9 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from hf.api.casca import reais
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dados.modelos import PerfumeDB
+from hf.dados.modelos import PerfumeDB, PrecoDB
 
 INDEX_DO_FRONTEND = Path(__file__).parents[2] / "frontend" / "index.html"
 URL_PUBLICA = "https://loja.exemplo"
@@ -23,7 +24,8 @@ def dist(tmp_path: Path) -> Path:
     (pasta / "assets").mkdir(parents=True)
     (pasta / "index.html").write_text(INDEX_DO_FRONTEND.read_text("utf-8"), "utf-8")
     (pasta / "painel.html").write_text("<!doctype html><title>Painel HF Parfum</title>", "utf-8")
-    (pasta / "assets" / "app-abc123.js").write_text("export {}", "utf-8")
+    (pasta / "assets" / "app-abc123.js").write_text("export {}\n" * 200, "utf-8")
+    (pasta / "assets" / "foto-abc123.webp").write_bytes(b"RIFF" * 500)
     (pasta / "compartilhar.jpg").write_bytes(b"jpg")
     return pasta
 
@@ -151,6 +153,104 @@ def test_rota_desconhecida(cliente_com_dist: TestClient) -> None:
     api = cliente_com_dist.get("/api/nada")
     assert api.status_code == 404
     assert api.json() == {"erro": "Não encontramos o que você procura.", "campo": None}
+
+
+def abas(html: str) -> dict[str, bool]:
+    achadas = re.findall(r'<a\b[^>]*\bdata-rota="([^"]+)"([^>]*)>', html)
+    return {rota: 'aria-current="page"' in resto for rota, resto in achadas}
+
+
+def valores(html: str, marca: str) -> set[str]:
+    return set(re.findall(rf"<span\b[^>]*\b{marca}[^>]*>(.*?)</span", html, re.S))
+
+
+def test_casca_do_varejo(cliente_com_dist: TestClient) -> None:
+    html = cliente_com_dist.get("/").text
+
+    assert '<section class="abertura">' in html
+    assert abas(html) == {"/": True, "/atacado": False}
+
+
+@pytest.mark.parametrize("rota", ["/atacado", "/atacado/"])
+def test_casca_do_atacado_nao_mostra_o_varejo(cliente_com_dist: TestClient, rota: str) -> None:
+    html = cliente_com_dist.get(rota).text
+    visivel = html.split('<script id="dados"')[0]
+
+    assert "abertura" not in visivel.split("<body>")[1]
+    assert "R$" not in visivel
+    assert abas(html) == {"/": False, "/atacado": True}
+    assert html.count('aria-current="page"') == 1
+
+
+def test_casca_acompanha_o_catalogo(cliente_com_dist: TestClient) -> None:
+    with cliente_com_dist.app.state.sessoes() as sessao:  # type: ignore[attr-defined]
+        sessao.get(PrecoDB, 100).centavos = 123450
+        sessao.get(PrecoDB, 30).centavos = 5500
+        sessao.get(PerfumeDB, "HF05").oculto = True
+        sessao.commit()
+
+    html = cliente_com_dist.get("/").text
+
+    assert valores(html, 'data-preco="100"') == {"R$ 1.234,50"}
+    assert valores(html, 'data-preco="30"') == {"R$ 55"}
+    assert valores(html, "data-total") == {"51"}
+
+
+@pytest.mark.parametrize(
+    ("centavos", "texto"),
+    [(12000, "R$ 120"), (5050, "R$ 50,50"), (5, "R$ 0,05"), (100000000, "R$ 1.000.000")],
+)
+def test_reais(centavos: int, texto: str) -> None:
+    assert reais(centavos) == texto
+
+
+@pytest.mark.parametrize("rota", ["/", "/assets/app-abc123.js", "/api/catalogo"])
+def test_texto_sai_comprimido(cliente_com_dist: TestClient, rota: str) -> None:
+    resposta = cliente_com_dist.get(rota, headers={"accept-encoding": "gzip"})
+    sem = cliente_com_dist.get(rota, headers={"accept-encoding": "identity"})
+
+    assert resposta.headers["content-encoding"] == "gzip"
+    assert "Accept-Encoding" in resposta.headers["vary"]
+    assert resposta.content == sem.content
+    assert "content-encoding" not in sem.headers
+
+
+def test_imagem_nao_e_comprimida_de_novo(cliente_com_dist: TestClient) -> None:
+    pedido = {"accept-encoding": "gzip"}
+    foto = cliente_com_dist.get("/api/catalogo").json()["perfumes"][4]["foto"]
+
+    for rota in (foto, "/assets/foto-abc123.webp"):
+        resposta = cliente_com_dist.get(rota, headers=pedido)
+        assert resposta.status_code == 200
+        assert "content-encoding" not in resposta.headers
+
+
+def test_comprimido_mantem_o_cache(cliente_com_dist: TestClient) -> None:
+    pedido = {"accept-encoding": "gzip"}
+    primeira = cliente_com_dist.get("/assets/app-abc123.js", headers=pedido)
+
+    de_novo = cliente_com_dist.get(
+        "/assets/app-abc123.js", headers=pedido | {"if-none-match": primeira.headers["etag"]}
+    )
+
+    assert primeira.headers["cache-control"] == UM_ANO
+    assert (de_novo.status_code, de_novo.content) == (304, b"")
+
+
+def test_erro_inesperado_sai_com_os_cabecalhos(config: Configuracao) -> None:
+    app = criar_app(config)
+
+    def quebrar() -> None:
+        raise RuntimeError("quebrou")
+
+    app.add_api_route("/quebrar", quebrar)
+    with TestClient(app, raise_server_exceptions=False) as cliente:
+        resposta = cliente.get("/quebrar")
+
+    assert resposta.status_code == 500
+    assert resposta.headers["x-content-type-options"] == "nosniff"
+    assert resposta.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert "frame-ancestors 'none'" in resposta.headers["content-security-policy"]
 
 
 def test_sem_frontend_nao_ha_pagina(cliente: TestClient) -> None:
