@@ -1,0 +1,9 @@
+.campo > p:empty {
+  display: none;
+}
+
+.ajuda-do-campo {
+  color: var(--t2);
+  font-size: 15px;
+  font-weight: 400;
+}
