@@ -62,7 +62,8 @@ export function TipoEData({ dados, erros, mudar }: Props) {
           rotulo="Tipo da venda"
           opcoes={TIPOS}
           valor={tipoAtual(dados)}
-          aoMudar={(tipo) => mudar({ tipo })}
+          // o valor sugerido muda junto, e o erro dele deixa de valer
+          aoMudar={(tipo) => mudar({ tipo, valor: dados.valor })}
           erro={erros.tipo}
         />
       </div>

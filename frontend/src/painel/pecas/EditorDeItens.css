@@ -86,3 +86,12 @@
 .acrescentar > p:empty {
   display: none;
 }
+
+/* com o erro no meio, a lista não fica mais presa ao campo */
+.acrescentar > p:not(:empty) + ul {
+  margin-top: 8px;
+}
+
+.acrescentar > p:not(:empty) + ul > :first-child {
+  border-top: 1px solid var(--ln);
+}

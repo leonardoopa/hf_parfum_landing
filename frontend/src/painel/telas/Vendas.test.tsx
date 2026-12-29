@@ -88,8 +88,12 @@ test("o que falta aparece no campo, e o foco vai para o primeiro", async () => {
   expect(screen.getByText("Acrescente pelo menos um perfume.")).toBeTruthy();
   expect(screen.getByText("Escolha por onde a venda foi feita.")).toBeTruthy();
   expect(document.activeElement).toBe(campo("Acrescentar perfume"));
+  expect(campo("Valor da venda").getAttribute("aria-invalid")).toBe("true");
 
   await acrescentar("HF22", "HF22 30 mL");
+  // o perfume trouxe o valor sugerido: não falta mais
+  expect(campo("Valor da venda").value).toBe("50");
+  expect(campo("Valor da venda").getAttribute("aria-invalid")).toBe("false");
   await tocar("Salvar venda");
   const canais = (await dialogo("Nova venda")).getByRole("group", { name: "Canal da venda" });
   expect(document.activeElement).toBe(within(canais).getByRole("button", { name: "WhatsApp" }));

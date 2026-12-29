@@ -98,7 +98,8 @@ export function FormularioDeVenda({ venda, aoFechar, aoSalvar }: Props) {
     >
       <EditorDeItens
         itens={dados.itens}
-        aoMudar={(itens) => mudar({ itens })}
+        // o valor sugerido muda junto, e o erro dele deixa de valer
+        aoMudar={(itens) => mudar({ itens, valor: dados.valor })}
         perfumes={catalogo.dados?.perfumes ?? []}
         erro={erros.itens}
       />

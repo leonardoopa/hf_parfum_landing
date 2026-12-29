@@ -74,7 +74,8 @@ export function Conferencia({ pedido, aoFechar, aoVender, aoConflito }: Props) {
       <ValorDaVenda {...campos} precos={precos} />
       <EditorDeItens
         itens={dados.itens}
-        aoMudar={(itens) => mudar({ itens })}
+        // o valor sugerido muda junto, e o erro dele deixa de valer
+        aoMudar={(itens) => mudar({ itens, valor: dados.valor })}
         perfumes={catalogo.dados?.perfumes ?? []}
         erro={erros.itens}
       />
