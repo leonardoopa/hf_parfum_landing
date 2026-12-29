@@ -75,12 +75,12 @@ const parecidaDeLonge = (palavra: string, termo: string) =>
     distancias(termo, palavra).at(-1)! <= 2);
 
 // Um algarismo no meio de outras palavras é do nome: "1 million" não é começo do código 19.
-function comTodos(
-  perfumes: Perfume[],
+function comTodos<P extends Perfume>(
+  perfumes: P[],
   termos: string[],
   bate: typeof contem,
   alvosDe = palavrasDe,
-): Perfume[] {
+): P[] {
   const algarismoNoNome = (termo: string) => termos.length > 1 && /^\d$/.test(termo);
   return perfumes.filter((perfume) => {
     const alvos = alvosDe(perfume);
@@ -90,7 +90,7 @@ function comTodos(
   });
 }
 
-function porTexto(perfumes: Perfume[], texto: string): Perfume[] {
+function porTexto<P extends Perfume>(perfumes: P[], texto: string): P[] {
   // "hf 5" é um código, não duas palavras
   const consulta = palavras(texto).replace(/\bhf (?=\d)/g, "hf");
   if (!consulta) return perfumes;
@@ -105,10 +105,10 @@ function porTexto(perfumes: Perfume[], texto: string): Perfume[] {
   return comTodos(perfumes, termos, parecidaDeLonge, ({ ref }) => palavras(ref).split(" "));
 }
 
-export function filtrar(
-  perfumes: Perfume[],
+export function filtrar<P extends Perfume>(
+  perfumes: P[],
   { texto, genero }: { texto: string; genero: Genero | null },
-): Perfume[] {
+): P[] {
   const doGenero = genero ? perfumes.filter((p) => p.genero === genero) : perfumes;
   return porTexto(doGenero, texto);
 }
