@@ -1,0 +1,39 @@
+"""Monta o FastAPI. Regras ficam em `dominio` e `servicos`."""
+
+from fastapi import FastAPI
+from sqlalchemy.orm import Session, sessionmaker
+
+from hf.api.erros import registrar_erros
+from hf.api.esquemas.catalogo import ENDERECO_DAS_FOTOS
+from hf.api.publico import fotos_estaticas, rotas
+from hf.config import Configuracao, ler_configuracao
+from hf.dados.base import criar_sessoes, migrar
+from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
+from hf.dados.semente import semear
+from hf.servicos.catalogo import ServicoCatalogo
+
+
+def _preparar_banco(config: Configuracao) -> sessionmaker[Session]:
+    migrar(config.banco)
+    sessoes = criar_sessoes(config.banco)
+    with sessoes() as sessao:
+        semear(sessao, config.dados / "fotos")
+    return sessoes
+
+
+def criar_app(config: Configuracao) -> FastAPI:
+    sessoes = _preparar_banco(config)
+    app = FastAPI(title="HF Parfum")
+    app.state.config = config
+    app.state.sessoes = sessoes
+    app.state.servico_catalogo = ServicoCatalogo(RepositorioPerfumesSQL(sessoes), config.originais)
+    registrar_erros(app)
+    app.include_router(rotas)
+    if config.originais:
+        app.mount(ENDERECO_DAS_FOTOS, fotos_estaticas(config.dados / "fotos"), name="fotos")
+    return app
+
+
+def criar_app_do_ambiente() -> FastAPI:
+    """Entrada do servidor: `uvicorn --factory hf.app:criar_app_do_ambiente`."""
+    return criar_app(ler_configuracao())
