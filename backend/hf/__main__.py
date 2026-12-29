@@ -1,0 +1,62 @@
+"""Comandos do servidor: `python -m hf conta`."""
+
+import argparse
+import getpass
+import sys
+
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+
+from hf.config import Configuracao, ler_configuracao
+from hf.dados.base import criar_sessoes, migrar
+from hf.dependencias import montar_servico_acesso
+from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
+
+
+def _ler_senha(da_entrada_padrao: bool) -> str:
+    if da_entrada_padrao:
+        return sys.stdin.readline().rstrip("\r\n")
+    senha = getpass.getpass("Senha nova: ")
+    if getpass.getpass("Repita a senha: ") != senha:
+        raise ErroDeNegocio("As duas senhas não são iguais.")
+    return senha
+
+
+def _conta(config: Configuracao, argumentos: argparse.Namespace) -> str:
+    senha = _ler_senha(argumentos.senha_stdin)
+    migrar(config.banco)
+    montar_servico_acesso(config, criar_sessoes(config.banco)).definir_senha(senha)
+    return "Senha gravada. As sessões abertas foram encerradas."
+
+
+def _ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
+    leitor = argparse.ArgumentParser(prog="python -m hf")
+    comandos = leitor.add_subparsers(required=True)
+    conta = comandos.add_parser("conta", help="cria a conta do dono ou troca a senha")
+    conta.add_argument("--senha-stdin", action="store_true", help="lê a senha da entrada padrão")
+    conta.set_defaults(executar=_conta)
+    return leitor.parse_args(argv)
+
+
+def _falhar(mensagem: str) -> int:
+    print(mensagem, file=sys.stderr)
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    argumentos = _ler_argumentos(argv)
+    try:
+        print(argumentos.executar(ler_configuracao(), argumentos))
+    except ErroDeNegocio as erro:
+        return _falhar(erro.mensagem)
+    except ValidationError:
+        return _falhar("A configuração está errada. Confira as variáveis que começam com HF_.")
+    except (BancoIndisponivel, SQLAlchemyError, OSError):
+        return _falhar("Não foi possível abrir o banco de dados. Confira HF_BANCO.")
+    except (KeyboardInterrupt, EOFError):
+        return _falhar("Operação cancelada.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
