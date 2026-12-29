@@ -15,7 +15,7 @@ COPY backend/hf ./hf
 COPY backend/seed ./seed
 COPY --from=frontend /frontend/dist ./frontend
 
-RUN useradd --system --uid 10001 hf && mkdir /dados && chown hf /dados
+RUN useradd --uid 10001 --no-create-home hf && mkdir /dados && chown hf /dados
 USER hf
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
