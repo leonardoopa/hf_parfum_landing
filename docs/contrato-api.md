@@ -73,7 +73,7 @@ Corpo de até 256 KB em todas as rotas do painel, menos o envio de foto, que tem
 | `POST /api/painel/perfumes` | `{"codigo", "ref", "notas", "genero"}` | `201 PerfumePainel`, `409` se o código existe |
 | `PUT /api/painel/perfumes/{codigo}` | `{"ref", "notas", "genero", "esgotado": [30], "oculto": false}` | `200 PerfumePainel` |
 | `DELETE /api/painel/perfumes/{codigo}` | | `204`, `409` se tem pedido ou venda |
-| `PUT /api/painel/perfumes/{codigo}/foto` | `multipart`, campo `arquivo` | `200 PerfumePainel`, `413` acima de 8 MB, `422` se não é JPEG, PNG ou WebP |
+| `PUT /api/painel/perfumes/{codigo}/foto` | `multipart`, campo `arquivo` | `200 PerfumePainel`, `413` acima de 8 MB, `422` se não é JPEG, PNG ou WebP, `409` com os originais desligados |
 | `DELETE /api/painel/perfumes/{codigo}/foto` | | `200 PerfumePainel` |
 | `PUT /api/painel/precos` | `{"100": 12000, "30": 5000}` | `200` com o mesmo corpo |
 
@@ -115,4 +115,7 @@ type PerfumePainel = {
 ```
 
 - `valor` vai de 1 a 100.000.000 centavos. `data` não pode ser futura nem anterior a `2020-01-01`. Números são inteiros JSON (`true`, `"10"` e `10.0` são recusados) e datas são texto `AAAA-MM-DD`. `observacao` tem até 500 caracteres. `codigo` de perfume segue `HF` e 2 a 4 dígitos.
+- Preço de cada tamanho vai de R$ 1 a R$ 100.000 (100 a 10.000.000 centavos), e os dois são obrigatórios. `ref` tem de 1 a 60 caracteres e `notas` de 1 a 80, sem contar os espaços das pontas. A recusa diz o limite.
+- `ref`, `notas` e `observacao` não aceitam caracteres de controle ou invisíveis (categorias Unicode `Cc` e `Cf`). Só `observacao` aceita quebra de linha.
+- Com as fotos dos originais desligadas, `foto` é `null` também no painel, e enviar foto responde `409`.
 - `de` e `ate` são incluídos no período. `de` depois de `ate` devolve `422`.
