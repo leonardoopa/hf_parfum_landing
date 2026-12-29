@@ -2,6 +2,9 @@
 export type Periodo = { de: string; ate: string };
 export type Atalho = "hoje" | "7dias" | "mes";
 
+/** Antes disso o servidor recusa: é engano de digitação. */
+export const PRIMEIRO_DIA = "2020-01-01";
+
 const MESES =
   "janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro".split(
     ",",
@@ -35,6 +38,13 @@ export function periodoDe(atalho: Atalho, agora: Date): Periodo {
   const ate = diaDe(agora);
   const inicios = { hoje: ate, "7dias": somarDias(ate, -6), mes: `${ate.slice(0, 8)}01` };
   return { de: inicios[atalho], ate };
+}
+
+export function problemaDoPeriodo({ de, ate }: Periodo, hoje: string): string | null {
+  if (!de || !ate) return "Escolha as duas datas.";
+  if (de > ate) return "A primeira data precisa vir antes da última.";
+  if (de < PRIMEIRO_DIA || ate > hoje) return "Escolha datas de 2020 até hoje.";
+  return null;
 }
 
 function separar(dia: string) {

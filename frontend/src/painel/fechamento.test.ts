@@ -55,7 +55,8 @@ test("diz o que falta em cada campo", () => {
 
   expect(fechamento).toBeNull();
   expect(Object.keys(erros).sort()).toEqual(["data", "itens", "valor"]);
-  expect(fechar(conferencia({ data: "" }), precos, hoje).erros.data).toBe(
-    "Escolha a data da venda.",
-  );
+  const erroDaData = (data: string) => fechar(conferencia({ data }), precos, hoje).erros.data;
+  expect(erroDaData("")).toBe("Escolha a data da venda.");
+  expect(erroDaData("2026-12-30")).toBe("A data não pode ser depois de hoje.");
+  expect(erroDaData("0226-12-29")).toBe("Confira o ano da data.");
 });

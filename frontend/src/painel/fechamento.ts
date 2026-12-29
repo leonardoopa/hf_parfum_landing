@@ -1,6 +1,7 @@
 import { tipoDe, total } from "../dominio/sacola";
 import type { Item, Precos, Tipo } from "../dominio/tipos";
 import type { Fechamento } from "./api";
+import { PRIMEIRO_DIA } from "./periodo";
 import { escreverValor, lerValor } from "./valor";
 
 const MINIMO_ATACADO = 10;
@@ -34,6 +35,7 @@ export function valorEscrito(conferencia: Conferencia, precos: Precos): string {
 
 function erroDaData(data: string, hoje: string): string | undefined {
   if (!data) return "Escolha a data da venda.";
+  if (data < PRIMEIRO_DIA) return "Confira o ano da data.";
   return data > hoje ? "A data não pode ser depois de hoje." : undefined;
 }
 

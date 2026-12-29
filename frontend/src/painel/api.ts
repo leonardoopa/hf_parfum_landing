@@ -57,8 +57,10 @@ export type PerfumeEditado = Pick<
   "ref" | "notas" | "genero" | "esgotado" | "oculto"
 >;
 
+/** Opaco: volta para o servidor como veio. */
+export type Cursor = number | string;
 /** `proximo` é o valor de `antes` da página seguinte. */
-export type Lista<T> = { itens: T[]; proximo: number | null };
+export type Lista<T> = { itens: T[]; proximo: Cursor | null };
 
 export class ErroDaApi extends Error {
   constructor(
@@ -138,8 +140,8 @@ function consulta(filtro: Filtro): string {
   return `?${new URLSearchParams(preenchidos.map(([nome, valor]) => [nome, String(valor)]))}`;
 }
 
-type FiltroDePedidos = { estado?: EstadoDoPedido | null; busca?: string; antes?: number | null };
-type FiltroDeVendas = Periodo & { canal?: Canal | null; antes?: number | null };
+type FiltroDePedidos = { estado?: EstadoDoPedido | null; busca?: string; antes?: Cursor | null };
+type FiltroDeVendas = Periodo & { canal?: Canal | null; antes?: Cursor | null };
 
 export const api = {
   entrar: (senha: string) => ignorar(enviar("POST", "/entrar", { senha })),

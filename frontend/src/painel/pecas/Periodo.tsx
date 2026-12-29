@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { diaDe, periodoDe, type Atalho, type Periodo as Intervalo } from "../periodo";
+import {
+  diaDe,
+  periodoDe,
+  PRIMEIRO_DIA,
+  problemaDoPeriodo,
+  type Atalho,
+  type Periodo as Intervalo,
+} from "../periodo";
 import { Opcoes } from "./Opcoes";
 import "./Periodo.css";
 
@@ -22,6 +29,8 @@ type Props = {
 export function Periodo({ valor, aoMudar }: Props) {
   const [escolha, setEscolha] = useState<Escolha>("mes");
   const [datas, setDatas] = useState(valor);
+  const hoje = diaDe(new Date());
+  const problema = problemaDoPeriodo(datas, hoje);
 
   const escolher = (nova: Escolha) => {
     setEscolha(nova);
@@ -31,7 +40,7 @@ export function Periodo({ valor, aoMudar }: Props) {
   const mudarData = (mudanca: Partial<Intervalo>) => {
     const novas = { ...datas, ...mudanca };
     setDatas(novas);
-    if (novas.de && novas.ate && novas.de <= novas.ate) aoMudar(novas);
+    if (!problemaDoPeriodo(novas, hoje)) aoMudar(novas);
   };
 
   return (
@@ -44,15 +53,16 @@ export function Periodo({ valor, aoMudar }: Props) {
               {ponta === "de" ? "De" : "Até"}
               <input
                 type="date"
-                max={diaDe(new Date())}
+                min={PRIMEIRO_DIA}
+                max={hoje}
                 value={datas[ponta]}
                 onChange={(evento) => mudarData({ [ponta]: evento.target.value })}
               />
             </label>
           ))}
-          {datas.de > datas.ate && datas.ate && (
+          {problema && (
             <p className="erro-do-campo" role="alert">
-              A primeira data precisa vir antes da última.
+              {problema}
             </p>
           )}
         </div>

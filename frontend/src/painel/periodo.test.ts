@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { diaDe, periodoDe, porExtenso, quando } from "./periodo";
+import { diaDe, periodoDe, porExtenso, problemaDoPeriodo, quando } from "./periodo";
 
 const viradaDoAno = new Date("2027-01-01T02:30:00Z");
 
@@ -32,4 +32,15 @@ test.each([
   ["2025-12-20T15:00:00Z", "20/12/2025, 12:00"],
 ])("hora do pedido em São Paulo: %s", (criadoEm, texto) => {
   expect(quando(criadoEm, new Date("2026-12-29T18:00:00Z"))).toBe(texto);
+});
+
+test.each([
+  ["2026-12-01", "2026-12-29", null],
+  ["2020-01-01", "2020-01-01", null],
+  ["", "2026-12-29", "Escolha as duas datas."],
+  ["2026-12-29", "2026-12-01", "A primeira data precisa vir antes da última."],
+  ["0002-12-01", "2026-12-29", "Escolha datas de 2020 até hoje."],
+  ["2026-12-01", "2026-12-30", "Escolha datas de 2020 até hoje."],
+])("período que não vale: %s a %s", (de, ate, problema) => {
+  expect(problemaDoPeriodo({ de, ate }, "2026-12-29")).toBe(problema);
 });
