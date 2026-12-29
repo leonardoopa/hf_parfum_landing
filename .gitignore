@@ -22,9 +22,6 @@ coverage/
 *.db-shm
 *.db-wal
 
-# Fotos de terceiros: não têm licença para publicação no repositório
-/backend/seed/originais/
-
 # Sistema e editores
 .DS_Store
 .idea/
