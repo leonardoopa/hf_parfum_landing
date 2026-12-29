@@ -1,9 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Item } from "../../dominio/tipos";
 import { catalogo } from "../../testes/catalogo";
 import "../../testes/dialogo";
+import { Cabecalho } from "../Cabecalho";
 import { ProvedorDoCatalogo } from "../contexto";
 import { CHAVE, gravar } from "./guardado";
 import { Sacola } from "./Sacola";
@@ -23,9 +24,13 @@ afterEach(() => vi.unstubAllGlobals());
 const botaoDaSacola = () => screen.getByRole("button", { name: /^Sacola/ });
 const painel = () => within(screen.getByRole("dialog", { name: "Sacola" }));
 
-async function abrirCom(itens: Item[], dados = catalogo) {
+function guardar(itens: Item[]) {
   gravar(localStorage, { itens, enviado: null, rascunho: null });
   window.dispatchEvent(new StorageEvent("storage", { key: CHAVE }));
+}
+
+async function abrirCom(itens: Item[], dados = catalogo) {
+  guardar(itens);
   render(
     <ProvedorDoCatalogo catalogo={dados}>
       <Sacola />
@@ -150,4 +155,55 @@ test("foco entra no diálogo e volta ao botão ao fechar com Esc", async () => {
 
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(botaoDaSacola());
+});
+
+describe("na página de atacado", () => {
+  function abrirCabecalho(caminho: string, qtd: number) {
+    vi.stubGlobal("scrollTo", vi.fn());
+    window.history.replaceState(null, "", caminho);
+    guardar(qtd ? [{ ...DE_100, qtd }] : []);
+    return render(
+      <ProvedorDoCatalogo catalogo={catalogo}>
+        <Cabecalho />
+      </ProvedorDoCatalogo>,
+    ).container;
+  }
+  // o link do WhatsApp leva o texto codificado: "R$" vira "R%24"
+  const PRECO = /R\$|R%24/;
+  const enviar = () => painel().getByRole("link", { name: "Enviar pelo WhatsApp" });
+
+  test.each([0, 9, 10])("com %i unidades, nenhum preço, nem com a sacola fechada", async (qtd) => {
+    const cabecalho = abrirCabecalho("/atacado", qtd);
+    expect(cabecalho.innerHTML).not.toMatch(PRECO);
+
+    await userEvent.click(botaoDaSacola());
+
+    expect(cabecalho.innerHTML).not.toMatch(PRECO);
+  });
+
+  test("enviar só libera com 10, e diz quantas faltam", async () => {
+    abrirCabecalho("/atacado", 9);
+    await userEvent.click(botaoDaSacola());
+    expect(painel().getByText("9 unidades")).toBeTruthy();
+    expect(enviar().getAttribute("aria-disabled")).toBe("true");
+    expect(enviar().hasAttribute("href")).toBe(false);
+    const motivo = document.getElementById(enviar().getAttribute("aria-describedby")!);
+    expect(motivo?.textContent).toBe("Falta 1 para enviar.");
+
+    await userEvent.click(painel().getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
+
+    expect(enviar().getAttribute("href")).toContain("wa.me");
+    expect(enviar().hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  test("o preço de varejo some e volta com a troca de página", async () => {
+    const cabecalho = abrirCabecalho("/", 9);
+    expect(cabecalho.innerHTML).toMatch(PRECO);
+
+    await userEvent.click(screen.getByRole("link", { name: "Atacado" }));
+    expect(cabecalho.innerHTML).not.toMatch(PRECO);
+
+    await userEvent.click(screen.getByRole("link", { name: "Cliente" }));
+    expect(cabecalho.innerHTML).toMatch(PRECO);
+  });
 });

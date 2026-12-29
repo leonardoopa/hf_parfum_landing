@@ -4,6 +4,7 @@ import { plural } from "../../dominio/texto";
 import type { Item } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
 import { useCatalogo } from "../contexto";
+import { useRota } from "../rota";
 import { ItemDaSacola } from "./ItemDaSacola";
 import { useSacola } from "./loja";
 import { ResumoDaSacola } from "./ResumoDaSacola";
@@ -19,7 +20,8 @@ export function Sacola() {
   const titulo = useRef<HTMLHeadingElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
   const soma = unidades(itens);
-  const atacado = tipoDe(itens, catalogo.minimo_atacado) === "atacado";
+  const soAtacado = useRota() === "atacado";
+  const semPreco = soAtacado || tipoDe(itens, catalogo.minimo_atacado) === "atacado";
 
   const abrir = (evento: MouseEvent<HTMLButtonElement>) => {
     botao.current = evento.currentTarget;
@@ -58,11 +60,11 @@ export function Sacola() {
           {soma === 0 && <p>Sua sacola está vazia. Escolha um perfume na lista.</p>}
           <ul>
             {itens.map((item) => (
-              <ItemDaSacola key={`${item.codigo}-${item.ml}`} item={item} atacado={atacado} />
+              <ItemDaSacola key={`${item.codigo}-${item.ml}`} item={item} semPreco={semPreco} />
             ))}
           </ul>
         </div>
-        {soma > 0 && <ResumoDaSacola />}
+        {soma > 0 && <ResumoDaSacola soAtacado={soAtacado} />}
       </dialog>
     </>
   );

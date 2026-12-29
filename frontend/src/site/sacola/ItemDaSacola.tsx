@@ -7,7 +7,7 @@ import "./ItemDaSacola.css";
 import { useSacola } from "./loja";
 
 /** No atacado a linha fica sem preço: o valor por unidade é combinado no WhatsApp. */
-export function ItemDaSacola({ item, atacado }: { item: Item; atacado: boolean }) {
+export function ItemDaSacola({ item, semPreco }: { item: Item; semPreco: boolean }) {
   const { perfumes, precos } = useCatalogo();
   const { definir } = useSacola();
   const { codigo, ml, qtd } = item;
@@ -22,7 +22,7 @@ export function ItemDaSacola({ item, atacado }: { item: Item; atacado: boolean }
         </p>
         <p>{perfume?.ref}</p>
       </div>
-      {!atacado && <p className="item-preco">{reais(qtd * precos[ml])}</p>}
+      {!semPreco && <p className="item-preco">{reais(qtd * precos[ml])}</p>}
       <div className="item-acoes">
         <Quantidade valor={qtd} rotulo={rotulo} aoMudar={(nova) => definir(codigo, ml, nova)} />
         <button

@@ -1,7 +1,7 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { linkWhatsapp, MENSAGEM_TABELA } from "../../dominio/mensagem";
-import { faltam, unidades } from "../../dominio/sacola";
-import { plural } from "../../dominio/texto";
+import { unidades } from "../../dominio/sacola";
+import { plural, situacaoDoAtacado } from "../../dominio/texto";
 import { useCatalogo } from "../contexto";
 import { AvisoDeEnvio } from "../sacola/AvisoDeEnvio";
 import { BotaoEnviar } from "../sacola/BotaoEnviar";
@@ -9,37 +9,41 @@ import { useSacola } from "../sacola/loja";
 import { Medidor } from "../sacola/Medidor";
 import "./ResumoDoPedido.css";
 
-function situacao(soma: number, falta: number, minimo: number): string {
-  if (soma === 0) return `O mínimo é ${minimo}.`;
-  if (falta === 0) return "Pronto para enviar.";
-  return `${plural(falta, "Falta", "Faltam")} ${falta} para enviar.`;
-}
-
 type Props = { vendoEscolhidos: boolean; aoAlternar: () => void; aoEsvaziar: () => void };
 
 export function ResumoDoPedido({ vendoEscolhidos, aoAlternar, aoEsvaziar }: Props) {
   const { whatsapp, minimo_atacado: minimo } = useCatalogo();
   const { itens } = useSacola();
   const quadro = useRef<HTMLElement>(null);
+  const situacao = useId();
   const soma = unidades(itens);
 
-  // o botão some junto com o aviso: o foco fica no quadro que acabou de mudar
+  // o botão tocado some quando não sobra item: o foco fica no quadro que acabou de mudar
+  const focarNoQuadro = () => quadro.current?.focus({ preventScroll: true });
+  const alternar = () => {
+    aoAlternar();
+    if (itens.length === 0) focarNoQuadro();
+  };
   const esvaziar = () => {
     aoEsvaziar();
-    quadro.current?.focus({ preventScroll: true });
+    focarNoQuadro();
   };
 
   return (
     <section ref={quadro} className="pedido" aria-label="Resumo do pedido" tabIndex={-1}>
       <p className="pedido-soma" role="status">
         <b>{soma}</b> <span>{plural(soma, "unidade", "unidades")}</span>{" "}
-        <span className="pedido-situacao">{situacao(soma, faltam(itens, minimo), minimo)}</span>
+        <span id={situacao} className="pedido-situacao">
+          {situacaoDoAtacado(soma, minimo)}
+        </span>
       </p>
       <Medidor soma={soma} minimo={minimo} />
-      <BotaoEnviar minimo={minimo}>Enviar pedido</BotaoEnviar>
+      <BotaoEnviar minimo={minimo} motivo={situacao}>
+        Enviar pedido
+      </BotaoEnviar>
       <div className="pedido-ligacoes">
         {(itens.length > 0 || vendoEscolhidos) && (
-          <button type="button" onClick={aoAlternar}>
+          <button type="button" onClick={alternar}>
             {vendoEscolhidos ? "Ver a lista toda" : "Ver só os escolhidos"}
           </button>
         )}
