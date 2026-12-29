@@ -5,6 +5,7 @@ description = "API da loja HF Parfum"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.16",
+    "argon2-cffi>=25.1.0",
     "fastapi>=0.116",
     "pydantic-settings>=2.10",
     "sqlalchemy>=2.0.40",
