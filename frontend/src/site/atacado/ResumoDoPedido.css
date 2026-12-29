@@ -79,7 +79,7 @@
     bottom: 0;
     z-index: 15;
     display: grid;
-    grid-template: "soma ligacoes enviar" auto "aviso aviso aviso" auto / 1fr auto auto;
+    grid-template: "soma ligacoes enviar" auto "aviso aviso aviso" auto / auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 24px;
     margin-inline: calc(var(--margem) * -1);
@@ -102,6 +102,7 @@
 
   .pedido-situacao {
     font-size: 15px;
+    white-space: nowrap;
   }
 
   /* o medidor é a borda de cima da barra */
@@ -119,8 +120,15 @@
   .pedido-ligacoes {
     flex-direction: row;
     grid-area: ligacoes;
+    justify-content: flex-end;
     gap: 20px;
     margin: 0;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .pedido-ligacoes > * {
+    text-align: left;
   }
 
   .pedido > :last-child {
@@ -161,8 +169,6 @@
   /* em 360 px as duas ligações cabem em uma linha só com 14 px */
   .pedido-ligacoes > * {
     font-size: clamp(14px, 3.85vw, 15px);
-    line-height: 1.25;
-    text-align: left;
   }
 
   .pedido .envio {

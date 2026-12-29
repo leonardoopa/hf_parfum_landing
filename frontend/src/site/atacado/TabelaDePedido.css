@@ -77,22 +77,28 @@
 }
 
 /* A linha em uso acende até as margens, para o olho não se perder entre o nome e o campo. */
-.tabela tbody tr:focus-within > * {
-  background: var(--s1);
+.tabela tbody tr {
+  --faixa: transparent;
+
+  background: var(--faixa);
+}
+
+.tabela tbody tr > :first-child {
+  box-shadow: -16px 0 0 var(--faixa);
+}
+
+.tabela tbody tr > :last-child {
+  box-shadow: 16px 0 0 var(--faixa);
+}
+
+.tabela tbody tr:focus-within {
+  --faixa: var(--s1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tabela tbody tr:hover > * {
-    background: var(--s1);
+  .tabela tbody tr:hover {
+    --faixa: var(--s1);
   }
-}
-
-.tabela tbody tr:focus-within > :first-child {
-  box-shadow: -16px 0 0 var(--s1);
-}
-
-.tabela tbody tr:focus-within > :last-child {
-  box-shadow: 16px 0 0 var(--s1);
 }
 
 @media (max-width: 760px) {
@@ -115,11 +121,7 @@
     border-bottom: 1px solid var(--ln);
   }
 
-  .tabela tbody tr:focus-within {
-    background: var(--s1);
-  }
-
-  .tabela tbody tr:focus-within > :is(:first-child, :last-child) {
+  .tabela tbody tr > :is(:first-child, :last-child) {
     box-shadow: none;
   }
 

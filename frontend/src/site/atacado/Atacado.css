@@ -41,6 +41,10 @@ html:has(.atacado) {
   margin-bottom: 24px;
 }
 
+.atacado-lista .sem-resultado {
+  margin-top: 24px;
+}
+
 .atacado-filtros {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
