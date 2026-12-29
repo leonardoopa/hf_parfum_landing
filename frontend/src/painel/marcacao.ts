@@ -1,17 +1,13 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { api, type Pedido, type Venda } from "./api";
+import { focarSeSolto } from "./foco";
 import { idDoPedido } from "./pecas/LinhaDePedido";
 import type { usePedidos } from "./pedidos";
 import { seConflito } from "./requisicoes";
 import { reaisNaFrase } from "./texto";
 
 const JA_VENDIDO = "Este pedido já foi marcado como vendido.";
-
-/** O botão que desfez sai da tela. Se o foco já foi para outro lugar, fica onde está. */
-function focarSeSolto(id: string) {
-  if (document.activeElement === document.body) document.getElementById(id)?.focus();
-}
 
 /** Marca pedidos, desfaz a marca e avisa quando o pedido já tinha mudado em outra aba. */
 export function useMarcacao({

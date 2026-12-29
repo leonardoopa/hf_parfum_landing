@@ -78,6 +78,21 @@ test("um pedido que saiu do filtro volta para a lista quando a marca é desfeita
   expect(document.activeElement).toBe(await pedido("AB10"));
 });
 
+test("desfazer um pedido que não é do filtro atual não o põe na lista errada", async () => {
+  const api = abrirPainel("/painel/pedidos", { pedidos: pedidosAte(11) });
+  await userEvent.click(await noPedido("AB10", "Não fechou"));
+  await screen.findByText("Pedido AB10 marcado como não fechou.");
+  await tocar("Vendidos");
+  await screen.findByText("Nenhum pedido vendido.");
+
+  await tocar("Desfazer");
+
+  await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+  expect(api.banco.pedidos[0]!.estado).toBe("aguardando");
+  expect(screen.getByText("Nenhum pedido vendido.")).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole("main"));
+});
+
 test("uma lista pedida antes da marca não devolve o estado antigo", async () => {
   let entrega = Promise.resolve();
   const api = abrirPainel("/painel/pedidos", { pedidos: pedidosAte(10) }, (falsa) => {
