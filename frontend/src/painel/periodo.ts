@@ -1,0 +1,66 @@
+/** Dias civis em São Paulo, AAAA-MM-DD, os dois incluídos. */
+export type Periodo = { de: string; ate: string };
+export type Atalho = "hoje" | "7dias" | "mes";
+
+const MESES =
+  "janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro".split(
+    ",",
+  );
+
+const relogio = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function emSaoPaulo(instante: Date) {
+  const partes = relogio.formatToParts(instante).map(({ type, value }) => [type, value]);
+  const { year, month, day, hour, minute } = Object.fromEntries(partes) as Record<string, string>;
+  return { dia: `${year}-${month}-${day}`, hora: `${hour}:${minute}` };
+}
+
+export const diaDe = (instante: Date): string => emSaoPaulo(instante).dia;
+
+function somarDias(dia: string, dias: number): string {
+  const data = new Date(`${dia}T00:00:00Z`);
+  data.setUTCDate(data.getUTCDate() + dias);
+  return data.toISOString().slice(0, 10);
+}
+
+export function periodoDe(atalho: Atalho, agora: Date): Periodo {
+  const ate = diaDe(agora);
+  const inicios = { hoje: ate, "7dias": somarDias(ate, -6), mes: `${ate.slice(0, 8)}01` };
+  return { de: inicios[atalho], ate };
+}
+
+function separar(dia: string) {
+  const [ano = "", mes = "", numero = ""] = dia.split("-");
+  return { ano, mes: MESES[Number(mes) - 1], numero: Number(numero) };
+}
+
+export function porExtenso({ de, ate }: Periodo): string {
+  const inicio = separar(de);
+  const fim = separar(ate);
+  const final = `${fim.numero} de ${fim.mes} de ${fim.ano}`;
+  if (de === ate) return final;
+  if (inicio.ano !== fim.ano) {
+    return `${inicio.numero} de ${inicio.mes} de ${inicio.ano} a ${final}`;
+  }
+  if (inicio.mes !== fim.mes) return `${inicio.numero} de ${inicio.mes} a ${final}`;
+  return `${inicio.numero} a ${final}`;
+}
+
+/** Data e hora de São Paulo, com "Hoje" e "Ontem" quando couber. */
+export function quando(instante: string, agora: Date): string {
+  const { dia, hora } = emSaoPaulo(new Date(instante));
+  const hoje = diaDe(agora);
+  if (dia === hoje) return `Hoje, ${hora}`;
+  if (dia === somarDias(hoje, -1)) return `Ontem, ${hora}`;
+  const [ano, mes, numero] = dia.split("-");
+  const comAno = ano === hoje.slice(0, 4) ? "" : `/${ano}`;
+  return `${numero}/${mes}${comAno}, ${hora}`;
+}
