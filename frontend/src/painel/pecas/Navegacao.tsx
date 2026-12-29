@@ -1,15 +1,11 @@
-import { Botao } from "../../ui/Botao";
 import { Logo } from "../../ui/Logo";
-import { useAcao } from "../requisicoes";
 import { navegar, TELAS, useRota, type Tela } from "../rotas";
-import { useSessao } from "../sessao";
-import { Falha } from "./Falha";
 import { Icone } from "./Icone";
 import "./Navegacao.css";
+import { Sair } from "./Sair";
 
 export function Navegacao() {
   const { tela: atual } = useRota();
-  const sair = useAcao(useSessao().sair);
   return (
     <header className="lateral">
       <Logo variante="cabecalho" />
@@ -27,10 +23,7 @@ export function Navegacao() {
         ))}
       </nav>
       <div className="lateral-sair">
-        {sair.erro && <Falha texto={sair.erro.mensagem} />}
-        <Botao variante="contorno" disabled={sair.rodando} onClick={() => sair.rodar()}>
-          Sair
-        </Botao>
+        <Sair />
       </div>
     </header>
   );
