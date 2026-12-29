@@ -1,15 +1,27 @@
 """Entrega às rotas os casos de uso montados por `criar_app`."""
 
+import secrets
+from collections.abc import Callable
+from functools import partial
 from typing import Annotated, cast
 
 from fastapi import Depends, Request
+from sqlalchemy.orm import Session, sessionmaker
 
 from hf.api.limites import LimitePorJanela, endereco_do_visitante
 from hf.config import Configuracao
 from hf.dados.base import banco_responde
+from hf.dados.repositorios.contas import RepositorioContasSQL
 from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
+from hf.servicos.acesso import ServicoAcesso
 from hf.servicos.catalogo import ServicoCatalogo
 from hf.servicos.pedidos import ServicoPedidos
+
+
+def montar_servico_acesso(config: Configuracao, sessoes: sessionmaker[Session]) -> ServicoAcesso:
+    # Sem HF_CHAVE (só fora de produção) a chave vale até o servidor reiniciar.
+    chave = config.chave or secrets.token_urlsafe(32)
+    return ServicoAcesso(RepositorioContasSQL(sessoes), chave)
 
 
 def obter_config(request: Request) -> Configuracao:
@@ -37,6 +49,26 @@ def limitar_pedidos(
         raise ErroDeNegocio(
             "Muitos pedidos em pouco tempo. Espere alguns minutos e tente de novo.", status=429
         )
+
+
+def obter_servico_acesso(request: Request) -> ServicoAcesso:
+    return cast(ServicoAcesso, request.app.state.servico_acesso)
+
+
+def obter_limite_de_entradas(request: Request) -> LimitePorJanela:
+    return cast(LimitePorJanela, request.app.state.limite_de_entradas)
+
+
+def limitar_entradas(
+    request: Request,
+    config: Annotated[Configuracao, Depends(obter_config)],
+    limite: Annotated[LimitePorJanela, Depends(obter_limite_de_entradas)],
+) -> Callable[[], None]:
+    """Conta a tentativa antes de conferir a senha. Devolve como zerar, para quando acertar."""
+    visitante = endereco_do_visitante(request, config)
+    if not limite.registrar(visitante):
+        raise ErroDeNegocio("Muitas tentativas. Espere 15 minutos e tente de novo.", status=429)
+    return partial(limite.limpar, visitante)
 
 
 def verificar_banco(request: Request) -> None:

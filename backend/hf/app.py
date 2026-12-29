@@ -6,18 +6,22 @@ from sqlalchemy.orm import Session, sessionmaker
 from hf.api.erros import registrar_erros
 from hf.api.esquemas.catalogo import ENDERECO_DAS_FOTOS
 from hf.api.limites import LimiteDeCorpo, LimitePorJanela
+from hf.api.painel import painel, portaria
 from hf.api.publico import fotos_estaticas, rotas
 from hf.config import Configuracao, ler_configuracao
 from hf.dados.base import criar_sessoes, migrar
 from hf.dados.repositorios.pedidos import RepositorioPedidosSQL
 from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
 from hf.dados.semente import semear
+from hf.dependencias import montar_servico_acesso
 from hf.servicos.catalogo import ServicoCatalogo
 from hf.servicos.pedidos import ServicoPedidos
 
 CORPO_MAXIMO_DO_PEDIDO = 64 * 1024
 PEDIDOS_POR_JANELA = 60
 JANELA_DE_PEDIDOS = 10 * 60
+ENTRADAS_ERRADAS_POR_JANELA = 10
+JANELA_DE_ENTRADAS = 15 * 60
 
 
 def _preparar_banco(config: Configuracao) -> sessionmaker[Session]:
@@ -38,9 +42,13 @@ def criar_app(config: Configuracao) -> FastAPI:
     app.state.servico_catalogo.publico()  # guarda a primeira cópia boa
     app.state.servico_pedidos = ServicoPedidos(RepositorioPedidosSQL(sessoes), perfumes)
     app.state.limite_de_pedidos = LimitePorJanela(PEDIDOS_POR_JANELA, JANELA_DE_PEDIDOS)
+    app.state.servico_acesso = montar_servico_acesso(config, sessoes)
+    app.state.limite_de_entradas = LimitePorJanela(ENTRADAS_ERRADAS_POR_JANELA, JANELA_DE_ENTRADAS)
     app.add_middleware(LimiteDeCorpo, caminho="/api/pedidos", maximo=CORPO_MAXIMO_DO_PEDIDO)
     registrar_erros(app)
     app.include_router(rotas)
+    app.include_router(portaria)
+    app.include_router(painel)
     if config.originais:
         app.mount(ENDERECO_DAS_FOTOS, fotos_estaticas(config.dados / "fotos"), name="fotos")
     return app

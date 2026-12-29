@@ -1,4 +1,5 @@
 import os
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -45,3 +46,19 @@ def cliente_sem_originais(config: Configuracao) -> Iterator[TestClient]:
 def sessao(app: FastAPI) -> Iterator[Session]:
     with app.state.sessoes() as sessao:
         yield sessao
+
+
+@pytest.fixture
+def conta(app: FastAPI) -> str:
+    """Cria a conta do dono e devolve a senha."""
+    senha = secrets.token_urlsafe(16)
+    app.state.servico_acesso.definir_senha(senha)
+    return senha
+
+
+@pytest.fixture
+def dono(app: FastAPI, config: Configuracao, conta: str) -> Iterator[TestClient]:
+    """Painel já autenticado, com o `Origin` do site."""
+    with TestClient(app, headers={"origin": config.url_publica}) as dono:
+        assert dono.post("/api/painel/entrar", json={"senha": conta}).status_code == 204
+        yield dono
