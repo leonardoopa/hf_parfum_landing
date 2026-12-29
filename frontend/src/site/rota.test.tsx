@@ -31,6 +31,8 @@ const voltar = () =>
     const voltou = new Promise((ok) => window.addEventListener("popstate", ok, { once: true }));
     window.history.back();
     await voltou;
+    // Voltar ainda rola no quadro seguinte: esperar evita que vaze para o próximo teste
+    await new Promise((pronto) => requestAnimationFrame(pronto));
   });
 
 test("Ligacao troca a rota sem recarregar, e Voltar funciona", async () => {
@@ -55,6 +57,37 @@ test("âncora na mesma página não mexe na rolagem nem no foco", async () => {
   await act(async () => window.dispatchEvent(new PopStateEvent("popstate")));
 
   expect(rolar).not.toHaveBeenCalled();
+});
+
+test("link da rota atual volta ao topo sem repetir a entrada no histórico", async () => {
+  render(<Pagina />);
+  const entradas = window.history.length;
+
+  await userEvent.click(screen.getByRole("link", { name: "Cliente" }));
+
+  expect(window.history.length).toBe(entradas);
+  expect(rolar).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+});
+
+test("a rolagem só é manual na troca de página, para Voltar de uma âncora funcionar", async () => {
+  const modos: string[] = [];
+  const empilhar = window.history.pushState.bind(window.history);
+  window.history.scrollRestoration = "auto";
+  vi.spyOn(window.history, "pushState").mockImplementation((...args) => {
+    modos.push(window.history.scrollRestoration);
+    empilhar(...args);
+  });
+  render(<Pagina />);
+  expect(window.history.scrollRestoration).toBe("auto");
+
+  await userEvent.click(screen.getByRole("link", { name: "Atacado" }));
+  expect(modos).toEqual(["manual"]);
+  expect(window.history.scrollRestoration).toBe("auto");
+
+  await voltar();
+  expect(window.history.scrollRestoration).toBe("auto");
+  expect(rolar.mock.calls.length).toBeGreaterThanOrEqual(3);
+  vi.restoreAllMocks();
 });
 
 test("clique com tecla modificadora fica com o navegador", async () => {
