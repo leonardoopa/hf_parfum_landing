@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { Cena } from "./cena/iniciar";
 
-/** `parada`: só a imagem. `carregando`: a imagem, com a cena a caminho. `viva`: a cena. */
-export type EstadoDaCena = "parada" | "carregando" | "viva";
+/**
+ * `parada`: só a imagem. `carregando`: a imagem, com a cena a caminho. `viva`: a cena.
+ * `apagada`: a cena acabou no meio da rolagem; a imagem fica na altura que a seção tinha.
+ */
+export type EstadoDaCena = "parada" | "carregando" | "viva" | "apagada";
 
 const consultarMovimento = () => window.matchMedia("(prefers-reduced-motion: no-preference)");
 const aceitaMovimento = () => consultarMovimento().matches;
@@ -31,15 +34,28 @@ function depoisDaPintura(fazer: () => void) {
   };
 }
 
+/** A seção alta só encolhe com o leitor no topo: no meio da página, o que ele lê pularia. */
+function encolherNoTopo(encolher: () => void) {
+  const conferir = () => {
+    if (window.scrollY <= 0) encolher();
+  };
+  const quadro = requestAnimationFrame(conferir);
+  window.addEventListener("scroll", conferir, { passive: true });
+  return () => {
+    cancelAnimationFrame(quadro);
+    window.removeEventListener("scroll", conferir);
+  };
+}
+
 /** Carrega a cena depois da primeira pintura e a encerra quando o canvas sai da página. */
 export function useCena(canvas: RefObject<HTMLCanvasElement | null>, aoRolar: (p: number) => void) {
   const comMovimento = useSyncExternalStore(assinarMovimento, aceitaMovimento);
-  const [suportada] = useState(() => comMovimento && temWebGL());
+  const [alta, setAlta] = useState(() => comMovimento && temWebGL());
   const [falhou, setFalhou] = useState(false);
   const [viva, setViva] = useState(false);
   const [pausada, setPausada] = useState(false);
   const cena = useRef<Cena>(undefined);
-  const animar = suportada && comMovimento && !falhou;
+  const animar = alta && comMovimento && !falhou;
 
   useEffect(() => {
     if (!animar) return;
@@ -71,9 +87,15 @@ export function useCena(canvas: RefObject<HTMLCanvasElement | null>, aoRolar: (p
     };
   }, [animar, aoRolar, canvas]);
 
-  const estado: EstadoDaCena = !animar ? "parada" : viva ? "viva" : "carregando";
+  useEffect(() => {
+    if (alta && !animar) return encolherNoTopo(() => setAlta(false));
+  }, [alta, animar]);
+
+  const comCena: EstadoDaCena = viva ? "viva" : "carregando";
+  const semCena: EstadoDaCena = alta ? "apagada" : "parada";
   return {
-    estado,
+    estado: animar ? comCena : semCena,
+    comCanvas: animar,
     pausada,
     alternar() {
       if (pausada) cena.current?.continuar();

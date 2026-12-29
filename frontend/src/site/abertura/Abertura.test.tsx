@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import casca from "../../../index.html?raw";
 import { catalogo } from "../../testes/catalogo";
 import type { Catalogo } from "../../dominio/tipos";
@@ -40,10 +40,18 @@ beforeEach(() => {
   prepararNavegador();
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
 function abrir(dados: Catalogo = catalogo) {
   const pagina = render(
     <ProvedorDoCatalogo catalogo={dados}>
       <Abertura />
+      <section aria-label="Catálogo">
+        <input aria-label="Buscar" />
+      </section>
     </ProvedorDoCatalogo>,
   );
   return { ...pagina, secao: pagina.container.querySelector(".abertura")! };
@@ -127,7 +135,24 @@ test("pedir menos movimento com a cena aberta a encerra e devolve o texto", asyn
 
   expect(cena.encerrar).toHaveBeenCalledOnce();
   expect(container.querySelector("canvas")).toBeNull();
-  expect((secao as HTMLElement).style.getPropertyValue("--saida")).toBe("0");
+  expect((secao as HTMLElement).style.getPropertyValue("--visao")).toBe("1");
+});
+
+test("falha com o leitor no catálogo guarda a altura até ele voltar ao topo", async () => {
+  const { container, secao, opcoes } = await abrirComCena();
+  vi.stubGlobal("scrollY", 1500);
+  act(() => opcoes.aoFalhar?.());
+  await esperarCarga();
+  expect(secao.className).toBe("abertura abertura-apagada");
+  expect(container.querySelector("canvas")).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
+
+  act(() => window.dispatchEvent(new Event("scroll")));
+  expect(secao.className).toBe("abertura abertura-apagada");
+
+  vi.stubGlobal("scrollY", 0);
+  act(() => window.dispatchEvent(new Event("scroll")));
+  expect(secao.className).toBe("abertura abertura-parada");
 });
 
 test("falha ao iniciar ou contexto perdido voltam à imagem parada", async () => {
@@ -141,7 +166,7 @@ test("falha ao iniciar ou contexto perdido voltam à imagem parada", async () =>
 
   const { container, secao, opcoes } = await abrirComCena();
   act(() => opcoes.aoFalhar?.());
-  expect(secao.className).toBe("abertura abertura-parada");
+  await waitFor(() => expect(secao.className).toBe("abertura abertura-parada"));
   expect(container.querySelector("canvas")).toBeNull();
   expect(cena.encerrar).toHaveBeenCalledOnce();
 });
@@ -149,12 +174,45 @@ test("falha ao iniciar ou contexto perdido voltam à imagem parada", async () =>
 test("Pausar e Continuar", async () => {
   await abrirComCena();
 
-  await userEvent.click(screen.getByRole("button", { name: "Pausar" }));
+  await userEvent.click(screen.getByRole("button", { name: "Pausar o spray" }));
   expect(cena.pausar).toHaveBeenCalledOnce();
 
-  await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  await userEvent.click(screen.getByRole("button", { name: "Continuar o spray" }));
   expect(cena.continuar).toHaveBeenCalledOnce();
-  expect(screen.getByRole("button", { name: "Pausar" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Pausar o spray" })).toBeTruthy();
+});
+
+test("com a tela em pé, os controles deixam de receber toque quando o texto some", async () => {
+  const { secao, opcoes } = await abrirComCena();
+  const visao = () => (secao as HTMLElement).style.getPropertyValue("--visao");
+
+  act(() => opcoes.aoRolar(0.35));
+  expect(Number(visao())).toBeGreaterThan(0);
+  expect(secao.hasAttribute("data-saiu")).toBe(false);
+
+  vi.stubGlobal("innerWidth", 390);
+  act(() => opcoes.aoRolar(0.35));
+  expect(visao()).toBe("0");
+  expect(secao.hasAttribute("data-saiu")).toBe(true);
+});
+
+test("com a cena viva, o foco do teclado no catálogo o tira de baixo da névoa", async () => {
+  const { opcoes } = await abrirComCena();
+  const secaoSeguinte = screen.getByRole("region", { name: "Catálogo" });
+  const trazer = vi.fn();
+  secaoSeguinte.scrollIntoView = trazer;
+  const busca = screen.getByLabelText("Buscar");
+  busca.scrollIntoView = vi.fn();
+  vi.spyOn(secaoSeguinte, "getBoundingClientRect").mockReturnValue({ top: 700 } as DOMRect);
+
+  await userEvent.click(screen.getByRole("button", { name: "Pausar o spray" }));
+  await userEvent.tab();
+  expect(document.activeElement).toBe(busca);
+  expect(trazer).toHaveBeenCalledOnce();
+
+  act(() => opcoes.aoFalhar?.());
+  fireEvent.focusIn(busca);
+  expect(trazer).toHaveBeenCalledOnce();
 });
 
 test("o texto sai com a rolagem, e o foco do teclado traz a abertura de volta", async () => {
@@ -167,7 +225,7 @@ test("o texto sai com a rolagem, e o foco do teclado traz a abertura de volta", 
   expect(voltar).not.toHaveBeenCalled();
 
   act(() => opcoes.aoRolar(0.6));
-  expect((secao as HTMLElement).style.getPropertyValue("--saida")).toBe("1");
+  expect((secao as HTMLElement).style.getPropertyValue("--visao")).toBe("0");
   fireEvent.focus(link);
   expect(voltar).toHaveBeenCalledOnce();
 });

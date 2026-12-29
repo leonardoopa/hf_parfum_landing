@@ -5,7 +5,7 @@
  * névoa fecha enquanto o catálogo chega e se abre com ele já no lugar.
  */
 .abertura {
-  --saida: 0;
+  --visao: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -23,7 +23,8 @@
 }
 
 .abertura-carregando,
-.abertura-viva {
+.abertura-viva,
+.abertura-apagada {
   display: block;
   height: 270vh;
   height: 270lvh;
@@ -32,12 +33,22 @@
 }
 
 .abertura-carregando::before,
-.abertura-viva::before {
+.abertura-viva::before,
+.abertura-apagada::before {
   position: sticky;
   inset: 0 auto auto;
   display: block;
   height: 100vh;
   height: 100svh;
+}
+
+/*
+ * O link dos perfumes para a 1,615 tela, onde a névoa já abriu. Em tela baixa o
+ * cabeçalho o faria parar antes: ali a próxima seção sobe um pouco sob ele.
+ */
+.abertura-viva + * {
+  scroll-margin-top: min(0px, 8.5vh - var(--h));
+  scroll-margin-top: min(0px, 8.5lvh - var(--h));
 }
 
 .abertura-viva::before {
@@ -70,7 +81,8 @@
 }
 
 .abertura-carregando .abertura-palco,
-.abertura-viva .abertura-palco {
+.abertura-viva .abertura-palco,
+.abertura-apagada .abertura-palco {
   position: sticky;
   top: 0;
   margin-top: -100vh;
@@ -79,7 +91,7 @@
 
 .abertura-viva .abertura-palco {
   z-index: 6;
-  opacity: calc(1 - var(--saida));
+  opacity: var(--visao);
   pointer-events: none;
 }
 
@@ -89,7 +101,7 @@
   max-width: var(--largura);
   margin-inline: auto;
   padding: 0 var(--margem) 64px;
-  transform: translateY(calc(var(--saida) * -60px));
+  transform: translateY(calc((var(--visao) - 1) * 60px));
 }
 
 .abertura-texto > * {
@@ -125,11 +137,6 @@
 @media (orientation: portrait) {
   .abertura::before {
     background-image: url("../../assets/abertura-alta.webp");
-  }
-
-  /* o frasco desce sobre o texto ao rolar: aqui ele sai na metade do caminho */
-  .abertura-viva .abertura-palco {
-    opacity: calc(1 - 2 * var(--saida));
   }
 
   .abertura-texto::before {
