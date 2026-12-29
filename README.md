@@ -110,6 +110,8 @@ todas as cópias de trabalho do repositório:
 uvx pre-commit install --install-hooks --allow-missing-config
 ```
 
+Os ganchos de ESLint, Prettier e `tsc` olham o frontend inteiro, inclusive arquivos fora do Git.
+
 Para conferir tudo de uma vez:
 
 ```sh
@@ -121,11 +123,13 @@ programa edita a mesma pasta.
 
 ## CI e entrega
 
-- Envio para a `staging` e pedido de mesclagem para a `main` rodam os testes, os ganchos e a
-  conferência do contêiner (`.github/workflows/ci.yml`).
+- Envio para a `staging` e pedido de mesclagem para a `staging` ou a `main` rodam os testes, os
+  ganchos e a conferência do contêiner (`.github/workflows/ci.yml`). No pedido da `staging` para a
+  `main`, vale a execução do envio.
 - Envio para a `main` roda o mesmo e publica a imagem em
-  `ghcr.io/leonardoopa/hf_parfum_landing`, com as etiquetas `latest` e o SHA completo do commit
-  (`.github/workflows/entrega.yml`).
+  `ghcr.io/leonardoopa/hf_parfum_landing` (`.github/workflows/entrega.yml`). A imagem conferida é
+  a publicada, com o SHA completo do commit. A etiqueta `latest` só anda se o commit ainda for o
+  último da `main`.
 
 A entrega termina na imagem publicada. Ainda não há servidor, então nada é posto no ar sozinho.
 
