@@ -69,6 +69,13 @@ html {
   appearance: none;
 }
 
+/* o ícone do navegador e a data cabem em meia tela de 320 px */
+.campo input[type="date"] {
+  min-width: 0;
+  padding-inline: 12px;
+  font-size: 17px;
+}
+
 .campo textarea {
   padding-block: 12px;
   line-height: 1.4;

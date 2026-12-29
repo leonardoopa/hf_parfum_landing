@@ -6,12 +6,12 @@
   flex: 1 1 auto;
   min-height: 46px;
   margin-left: -1px;
-  padding: 0 8px;
+  padding: 0 clamp(4px, 1.4vw, 8px);
   border: 1px solid var(--bd);
   border-radius: 0;
   background: none;
   color: var(--t2);
-  font-size: 15px;
+  font-size: clamp(13px, 4vw, 15px);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;

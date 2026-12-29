@@ -1,5 +1,6 @@
 .resumo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -67,6 +68,7 @@
 }
 
 .aguardando span {
+  flex: none;
   color: var(--t2);
   text-decoration: underline;
   text-decoration-color: var(--bd);

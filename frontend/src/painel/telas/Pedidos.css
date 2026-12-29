@@ -1,5 +1,6 @@
 .pedidos {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -29,7 +30,7 @@
   justify-self: start;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1180px) {
   .pedidos-filtros {
     grid-template-columns: 1fr 260px;
     align-items: end;

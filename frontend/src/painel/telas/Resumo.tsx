@@ -49,7 +49,7 @@ function Aguardando({ quantos }: { quantos: number }) {
           ? contar(quantos, "pedido aguardando", "pedidos aguardando")
           : "Nenhum pedido aguardando"}
       </strong>
-      <span>Ver pedidos</span>
+      <span>Ver</span>
     </a>
   );
 }
