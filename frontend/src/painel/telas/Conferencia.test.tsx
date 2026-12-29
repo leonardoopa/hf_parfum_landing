@@ -196,6 +196,21 @@ test("erro de um campo aparece no campo, venha da tela ou do servidor", async ()
   expect(botao("Confirmar venda")).toBeTruthy();
 });
 
+test.each([
+  ["observacao", () => campo("Observação, se quiser")],
+  ["tipo", () => botao("Varejo")],
+  ["qtd", () => botao("Tentar de novo")],
+])("recusa do servidor em '%s' aparece na tela, com o foco no lugar", async (nome, lugar) => {
+  const api = abrirPainel("/painel/pedidos", { pedidos: [varejo] });
+  await conferir("K7P2");
+  api.falhar("POST /pedidos/1/vendido", 422, nome);
+
+  await tocar("Confirmar venda");
+
+  expect(await screen.findByText("Não foi possível concluir. Tente de novo.")).toBeTruthy();
+  expect(document.activeElement).toBe(lugar());
+});
+
 test("409 explica e atualiza a lista", async () => {
   const api = abrirPainel("/painel/pedidos", { pedidos: [varejo] });
   await conferir("K7P2");

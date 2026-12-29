@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { reais } from "../../dominio/dinheiro";
 import type { Precos } from "../../dominio/tipos";
 import {
@@ -62,6 +63,7 @@ export function TipoEData({ dados, erros, mudar }: Props) {
           opcoes={TIPOS}
           valor={tipoAtual(dados)}
           aoMudar={(tipo) => mudar({ tipo })}
+          erro={erros.tipo}
         />
       </div>
       <Campo
@@ -77,16 +79,23 @@ export function TipoEData({ dados, erros, mudar }: Props) {
   );
 }
 
-export function Observacao({ dados, mudar }: Pick<Props, "dados" | "mudar">) {
+export function Observacao({ dados, erros, mudar }: Props) {
+  const id = useId();
   return (
-    <label className="campo">
-      Observação, se quiser
+    <div className="campo">
+      <label htmlFor={id}>Observação, se quiser</label>
       <textarea
+        id={id}
         rows={2}
         maxLength={500}
+        aria-invalid={Boolean(erros.observacao)}
+        aria-describedby={`${id}-erro`}
         value={dados.observacao}
         onChange={(evento) => mudar({ observacao: evento.target.value })}
       />
-    </label>
+      <p id={`${id}-erro`} className="erro-do-campo">
+        {erros.observacao}
+      </p>
+    </div>
   );
 }
