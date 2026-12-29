@@ -60,6 +60,14 @@ def _criar_pasta_do_banco(url: str) -> None:
         Path(endereco.database).parent.mkdir(parents=True, exist_ok=True)
 
 
+def arquivo_sqlite(url: str) -> Path | None:
+    """O arquivo do banco, ou `None` se o banco não é um SQLite em disco."""
+    endereco = make_url(url)
+    if endereco.get_backend_name() != "sqlite" or endereco.database in (None, "", ":memory:"):
+        return None
+    return Path(endereco.database)
+
+
 def criar_motor(url: str) -> Engine:
     _criar_pasta_do_banco(url)
     motor = create_engine(url)
