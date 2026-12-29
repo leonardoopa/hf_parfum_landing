@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends
 
-from hf.api.painel import acesso, pedidos
+from hf.api.painel import acesso, pedidos, vendas
 from hf.api.painel.protecao import exige_origem, exige_sessao
 
 PREFIXO = "/api/painel"
@@ -10,6 +10,7 @@ PREFIXO = "/api/painel"
 painel = APIRouter(prefix=PREFIXO, dependencies=[Depends(exige_sessao), Depends(exige_origem)])
 painel.include_router(acesso.rotas)
 painel.include_router(pedidos.rotas)
+painel.include_router(vendas.rotas)
 
 portaria = APIRouter(prefix=PREFIXO, dependencies=[Depends(exige_origem)])
 portaria.include_router(acesso.porta)

@@ -16,6 +16,7 @@ from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
 from hf.servicos.acesso import ServicoAcesso
 from hf.servicos.catalogo import ServicoCatalogo
 from hf.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
+from hf.servicos.vendas import ServicoVendas
 
 
 def montar_servico_acesso(config: Configuracao, sessoes: sessionmaker[Session]) -> ServicoAcesso:
@@ -38,6 +39,10 @@ def obter_servico_pedidos(request: Request) -> ServicoPedidos:
 
 def obter_servico_painel_pedidos(request: Request) -> ServicoPainelPedidos:
     return cast(ServicoPainelPedidos, request.app.state.servico_painel_pedidos)
+
+
+def obter_servico_vendas(request: Request) -> ServicoVendas:
+    return cast(ServicoVendas, request.app.state.servico_vendas)
 
 
 def obter_limite_de_pedidos(request: Request) -> LimitePorJanela:
