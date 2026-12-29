@@ -2,9 +2,10 @@
 
 from datetime import datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, insert, literal, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from hf.dados.base import DataHoraUTC
 from hf.dados.modelos import ContaDB, SessaoDB
 from hf.dados.repositorios.conexao import abrindo
 
@@ -30,10 +31,22 @@ class RepositorioContasSQL:
             sessao.execute(encerrar)
             sessao.commit()
 
-    def criar_sessao(self, token_hash: str, criada_em: datetime, expira_em: datetime) -> None:
+    def criar_sessao(
+        self, token_hash: str, senha_verificada: str, criada_em: datetime, expira_em: datetime
+    ) -> bool:
+        """Num comando só: falso se a senha mudou depois de conferida."""
+        linha = select(
+            literal(token_hash), literal(criada_em, DataHoraUTC), literal(expira_em, DataHoraUTC)
+        ).where(ContaDB.id == ID_DA_CONTA, ContaDB.senha_hash == senha_verificada)
+        comando = (
+            insert(SessaoDB)
+            .from_select(["token_hash", "criada_em", "expira_em"], linha)
+            .returning(SessaoDB.token_hash)
+        )
         with abrindo(self._sessoes) as sessao:
-            sessao.add(SessaoDB(token_hash=token_hash, criada_em=criada_em, expira_em=expira_em))
+            criada = sessao.scalar(comando) is not None
             sessao.commit()
+        return criada
 
     def expiracao_de(self, token_hash: str) -> datetime | None:
         consulta = select(SessaoDB.expira_em).where(SessaoDB.token_hash == token_hash)

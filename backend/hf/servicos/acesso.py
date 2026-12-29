@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import secrets
+import threading
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
@@ -17,6 +18,8 @@ SENHA_MINIMA = 10
 SENHA_MAXIMA = 200
 
 _SENHAS = PasswordHasher()
+# Cada conta do argon2 ocupa 64 MiB.
+_VAGAS_DO_ARGON = threading.BoundedSemaphore(2)
 # Sem conta, a conferência gasta o mesmo trabalho de uma senha errada.
 _HASH_SEM_CONTA = _SENHAS.hash(secrets.token_urlsafe(32))
 
@@ -26,7 +29,9 @@ class RepositorioContas(Protocol):
 
     def gravar_senha(self, senha_hash: str, manter: str | None = None) -> None: ...
 
-    def criar_sessao(self, token_hash: str, criada_em: datetime, expira_em: datetime) -> None: ...
+    def criar_sessao(
+        self, token_hash: str, senha_verificada: str, criada_em: datetime, expira_em: datetime
+    ) -> bool: ...
 
     def expiracao_de(self, token_hash: str) -> datetime | None: ...
 
@@ -50,7 +55,8 @@ def _legivel(senha: str) -> bool:
 
 def _confere(senha_hash: str, senha: str) -> bool:
     try:
-        return _SENHAS.verify(senha_hash, _em_bytes(senha))
+        with _VAGAS_DO_ARGON:
+            return _SENHAS.verify(senha_hash, _em_bytes(senha))
     except VerificationError:
         return False
 
@@ -62,7 +68,12 @@ def _gerar_hash(senha: str) -> str:
         )
     if not _legivel(senha):
         raise ErroDeNegocio("A senha tem um caractere que não dá para ler.", campo="nova")
-    return _SENHAS.hash(senha)
+    with _VAGAS_DO_ARGON:
+        return _SENHAS.hash(senha)
+
+
+def _senha_errada() -> ErroDeNegocio:
+    return ErroDeNegocio("Senha errada.", campo="senha", status=401)
 
 
 class ServicoAcesso:
@@ -79,12 +90,15 @@ class ServicoAcesso:
 
     def entrar(self, senha: str) -> str:
         """Devolve o token da sessão nova. O banco só guarda o HMAC dele."""
-        if not self._senha_certa(senha):
-            raise ErroDeNegocio("Senha errada.", campo="senha", status=401)
+        verificada = self._hash_que_confere(senha)
+        if verificada is None:
+            raise _senha_errada()
         agora = self._relogio()
         self._contas.apagar_vencidas(agora)
         token = secrets.token_urlsafe(32)
-        self._contas.criar_sessao(self._resumo(token), agora, agora + DURACAO_DA_SESSAO)
+        expira_em = agora + DURACAO_DA_SESSAO
+        if not self._contas.criar_sessao(self._resumo(token), verificada, agora, expira_em):
+            raise _senha_errada()
         return token
 
     def conferir(self, token: str) -> bool:
@@ -96,14 +110,14 @@ class ServicoAcesso:
 
     def trocar_senha(self, token: str, atual: str, nova: str) -> None:
         """A sessão que pediu a troca continua; as outras caem."""
-        if not self._senha_certa(atual):
+        if self._hash_que_confere(atual) is None:
             raise ErroDeNegocio("A senha atual não confere.", campo="atual")
         self._contas.gravar_senha(_gerar_hash(nova), manter=self._resumo(token))
 
-    def _senha_certa(self, senha: str) -> bool:
+    def _hash_que_confere(self, senha: str) -> str | None:
         guardado = self._contas.senha_hash()
         confere = _confere(guardado or _HASH_SEM_CONTA, senha)
-        return confere and guardado is not None
+        return guardado if confere else None
 
     def _resumo(self, token: str) -> str:
         return hmac.new(self._chave, token.encode(), hashlib.sha256).hexdigest()
