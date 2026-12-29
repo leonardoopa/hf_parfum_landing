@@ -2,10 +2,12 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 const api = "http://localhost:8000";
+/** Como em produção: recarregar /painel/pedidos abre o painel, e não o site. */
+const telasDoPainel = { target: api, bypass: () => "/painel.html" };
 
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: { "/api": api, "/fotos": api } },
+  server: { proxy: { "/api": api, "/fotos": api, "^/painel/": telasDoPainel } },
   build: {
     // a política de segurança de conteúdo não aceita recurso embutido como data:
     assetsInlineLimit: 0,
