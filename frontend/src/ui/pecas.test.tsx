@@ -1,0 +1,66 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { expect, test, vi } from "vitest";
+import { Botao } from "./Botao";
+import { Logo } from "./Logo";
+import { Quantidade } from "./Quantidade";
+
+test("Logo tem nome acessível e segue a cor do texto", () => {
+  render(<Logo variante="completa" />);
+
+  const logo = screen.getByRole("img", { name: "HF Parfum" });
+  expect(logo.innerHTML).toContain('fill="currentColor"');
+});
+
+test("Botao é botão, ou link quando recebe href", () => {
+  render(
+    <>
+      <Botao>Fechar</Botao>
+      <Botao href="/atacado">Atacado</Botao>
+      <Botao href={undefined} aria-disabled>
+        Enviar
+      </Botao>
+    </>,
+  );
+
+  expect(screen.getByRole("button", { name: "Fechar" }).getAttribute("type")).toBe("button");
+  expect(screen.getByRole("link", { name: "Atacado" })).toBeTruthy();
+  expect(screen.getByText("Enviar").getAttribute("aria-disabled")).toBe("true");
+});
+
+function Controlada({ aoMudar }: { aoMudar: (n: number) => void }) {
+  const [valor, setValor] = useState(0);
+  return (
+    <Quantidade
+      rotulo="HF05 100 mL"
+      valor={valor}
+      aoMudar={(n) => {
+        setValor(n);
+        aoMudar(n);
+      }}
+    />
+  );
+}
+
+test("Quantidade soma, subtrai e aceita digitação de 0 a 999", async () => {
+  const aoMudar = vi.fn();
+  render(<Controlada aoMudar={aoMudar} />);
+  const campo = screen.getByRole<HTMLInputElement>("textbox", { name: /HF05 100 mL/ });
+  const menos = screen.getByRole<HTMLButtonElement>("button", { name: "Diminuir HF05 100 mL" });
+  expect(menos.disabled).toBe(true);
+
+  await userEvent.click(screen.getByRole("button", { name: "Aumentar HF05 100 mL" }));
+  expect(campo.value).toBe("1");
+  await userEvent.click(menos);
+  expect(campo.value).toBe("0");
+
+  await userEvent.clear(campo);
+  await userEvent.type(campo, "24");
+  expect(aoMudar).toHaveBeenLastCalledWith(24);
+  await userEvent.clear(campo);
+  await userEvent.tab();
+  expect(campo.value).toBe("0");
+  await userEvent.type(campo, "1000x");
+  expect(campo.value).toBe("999");
+});

@@ -1,0 +1,23 @@
+:root {
+  --bg: #141618;
+  --s1: #1b1e21;
+  --s2: #24282c;
+  --ln: #353a3f;
+  --bd: #757b81;
+  --tx: #eceded;
+  --t2: #a9aeb3;
+  --br: #c2a56c;
+  --e: cubic-bezier(0.16, 1, 0.3, 1);
+  --letra: "Hanken Grotesk", system-ui, sans-serif;
+  --alvo: 44px;
+  --h: 76px;
+  --margem: 64px;
+  --largura: 1520px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --h: 64px;
+    --margem: 20px;
+  }
+}

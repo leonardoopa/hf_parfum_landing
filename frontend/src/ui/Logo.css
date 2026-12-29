@@ -1,0 +1,32 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--br);
+}
+
+.logo > span,
+.logo svg {
+  display: block;
+}
+
+.logo-cabecalho > span:first-child svg {
+  width: 44px;
+  height: 44px;
+}
+
+.logo-cabecalho > span:last-child svg {
+  width: 77px;
+  height: 34px;
+}
+
+.logo-completa svg {
+  width: 114px;
+  height: 168px;
+}
+
+@media (max-width: 760px) {
+  .logo-cabecalho > span:last-child {
+    display: none;
+  }
+}
