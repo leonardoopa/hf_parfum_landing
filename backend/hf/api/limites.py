@@ -1,8 +1,10 @@
 """Proteção das rotas abertas: tamanho do corpo e repetição por endereço."""
 
+import re
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from ipaddress import IPv4Address, IPv6Address, ip_address
 from threading import Lock
 
@@ -115,28 +117,44 @@ def _devolver(corpo: bytes, receive: Receive) -> Receive:
     return receber
 
 
-class LimiteDeCorpo:
-    """Conta os bytes lidos, então vale mesmo sem `Content-Length`. Só para um `POST`."""
+@dataclass(frozen=True)
+class RegraDeCorpo:
+    """`caminho` é uma expressão que precisa casar com o caminho inteiro."""
 
-    def __init__(self, app: ASGIApp, caminho: str, maximo: int) -> None:
+    caminho: str
+    maximo: int
+    erro: str = "O que foi enviado é grande demais."
+
+
+# Vale a primeira regra que casar.
+LIMITES_DE_CORPO = (
+    RegraDeCorpo("/api/pedidos", 64 * 1024, "Este pedido é grande demais."),
+    # A rota recusa fotos acima de 8 MB; a folga é o envelope do formulário.
+    RegraDeCorpo("/api/painel/perfumes/[^/]+/foto", 9 * 1024 * 1024, "Esta foto é grande demais."),
+    RegraDeCorpo("/api/painel/.*", 256 * 1024),
+)
+
+
+class LimiteDeCorpo:
+    """Conta os bytes lidos, então vale mesmo sem `Content-Length`."""
+
+    def __init__(self, app: ASGIApp, regras: Sequence[RegraDeCorpo]) -> None:
         self._app = app
-        self._caminho = caminho
-        self._maximo = maximo
+        self._regras = regras
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if not self._vale_para(scope):
+        regra = self._regra_para(scope)
+        if regra is None:
             await self._app(scope, receive, send)
             return
-        corpo = await _ler_ate(receive, self._maximo)
+        corpo = await _ler_ate(receive, regra.maximo)
         if corpo is None:
-            recusa = JSONResponse(
-                {"erro": "Este pedido é grande demais.", "campo": None}, status_code=413
-            )
+            recusa = JSONResponse({"erro": regra.erro, "campo": None}, status_code=413)
             await recusa(scope, receive, send)
             return
         await self._app(scope, _devolver(corpo, receive), send)
 
-    def _vale_para(self, scope: Scope) -> bool:
+    def _regra_para(self, scope: Scope) -> RegraDeCorpo | None:
         if scope["type"] != "http":
-            return False
-        return bool(scope["method"] == "POST" and scope["path"] == self._caminho)
+            return None
+        return next((r for r in self._regras if re.fullmatch(r.caminho, scope["path"])), None)

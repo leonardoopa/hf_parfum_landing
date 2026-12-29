@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from starlette.types import Message, Receive, Scope, Send
 
-from hf.api.limites import LimiteDeCorpo, LimitePorJanela
+from hf.api.limites import LimiteDeCorpo, LimitePorJanela, RegraDeCorpo
 from hf.app import criar_app
 from hf.config import Configuracao
 from hf.dados.base import Base
@@ -126,7 +126,7 @@ def test_leitura_para_assim_que_passa_do_limite() -> None:
     async def app(_: Scope, __: Receive, ___: Send) -> None:
         raise AssertionError("A rota não podia ser chamada.")
 
-    limite = LimiteDeCorpo(app, "/api/pedidos", maximo=10)
+    limite = LimiteDeCorpo(app, [RegraDeCorpo("/api/pedidos", 10)])
     scope = {"type": "http", "method": "POST", "path": "/api/pedidos", "headers": []}
     asyncio.run(limite(scope, receive, send))
 
@@ -138,6 +138,32 @@ def test_limite_de_corpo_nao_vale_para_outras_rotas(cliente: TestClient) -> None
     resposta = cliente.post("/api/outra", content=b" " * (64 * 1024 + 1))
 
     assert resposta.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("metodo", "rota", "maximo"),
+    [
+        ("POST", "/api/painel/entrar", 256 * 1024),
+        ("PUT", "/api/painel/precos", 256 * 1024),
+        ("PUT", "/api/painel/perfumes/HF05/foto", 9 * 1024 * 1024),
+    ],
+)
+def test_limite_de_corpo_do_painel(
+    cliente: TestClient, metodo: str, rota: str, maximo: int
+) -> None:
+    acima = cliente.request(metodo, rota, content=b" " * (maximo + 1))
+    no_limite = cliente.request(metodo, rota, content=b" " * maximo)
+
+    assert acima.status_code == 413
+    assert acima.json()["campo"] is None
+    assert no_limite.status_code != 413
+
+
+def test_entrada_sem_tamanho_declarado_e_cortada_antes_de_tudo(cliente: TestClient) -> None:
+    resposta = cliente.post("/api/painel/entrar", content=iter([b" " * (256 * 1024), b" "]))
+
+    assert "content-length" not in resposta.request.headers
+    assert resposta.status_code == 413
 
 
 def test_limite_por_endereco(cliente: TestClient) -> None:
