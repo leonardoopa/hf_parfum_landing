@@ -7,14 +7,19 @@ gsap.registerPlugin(ScrollTrigger);
 type Linha = gsap.core.Timeline;
 type Buscar = gsap.utils.SelectorFunc;
 
+const PARTES = 10.5;
 const LADO_ESQUERDO = { rotationX: 9, rotationY: -28, rotationZ: 3 };
 const LADO_DIREITO = { rotationX: 5, rotationY: 27, rotationZ: -2 };
 // passa pelo verso, a 180 graus, e termina quase de frente
 const DE_FRENTE = { rotationX: 3, rotationY: 351, rotationZ: 0 };
 
-// troca seca, mas com duração: tween de duração zero pode ser pulado num salto da rolagem
-const virar = (linha: Linha, alvo: Element, vars: gsap.TweenVars, quando: number) =>
-  linha.to(alvo, { ...vars, duration: 0.02 }, quando);
+// troca de uma vez, mas com duração: tween de duração zero pode ser pulado num salto da rolagem
+const SECA = { duration: 0.02, ease: "steps(1)" };
+
+/** autoAlpha, e não visibility: na volta, o GSAP gravaria o valor herdado de uma tela escondida. */
+function trocar(linha: Linha, sai: Element, entra: Element, quando: number) {
+  linha.to(sai, { autoAlpha: 0, ...SECA }, quando).to(entra, { autoAlpha: 1, ...SECA }, quando);
+}
 
 function trocarTexto(linha: Linha, $: Buscar, de: number, quando: number) {
   const passos = $(".como-passo");
@@ -33,16 +38,13 @@ function trocarTexto(linha: Linha, $: Buscar, de: number, quando: number) {
 
 function trocarTela(linha: Linha, $: Buscar, de: number, quando: number) {
   const telas = $(".tela");
-  virar(linha, telas[de]!, { visibility: "hidden" }, quando);
-  virar(linha, telas[de + 1]!, { visibility: "visible" }, quando);
+  trocar(linha, telas[de]!, telas[de + 1]!, quando);
 }
 
 function avancarSequencias(linha: Linha, alvos: Element[], para: number, quando: number) {
   for (const alvo of alvos) {
     const [sai, entra] = [alvo.children[para - 1], alvo.children[para]];
-    if (!sai || !entra) continue;
-    virar(linha, sai, { visibility: "hidden" }, quando);
-    virar(linha, entra, { visibility: "inherit" }, quando);
+    if (sai && entra) trocar(linha, sai, entra, quando);
   }
 }
 
@@ -55,7 +57,7 @@ function procurar(linha: Linha, $: Buscar) {
   const cartao = $(".tela-busca .tela-solta");
   const letras = $(".tela-letra");
   const ritmo = 1.1 / letras.length;
-  letras.forEach((letra, i) => virar(linha, letra, { display: "block" }, 0.7 + i * ritmo));
+  letras.forEach((letra, i) => linha.to(letra, { display: "block", ...SECA }, 0.7 + i * ritmo));
   linha
     .fromTo(
       $(".celular"),
@@ -99,27 +101,63 @@ function iluminar(linha: Linha, $: Buscar) {
 }
 
 /** Uma linha do tempo de 10,5 partes, levada pela rolagem enquanto o palco está preso. */
+function montarLinha($: Buscar): Linha {
+  const [palco] = $(".como-palco") as HTMLElement[];
+  const topo = () => parseFloat(getComputedStyle(palco!).top);
+  const linha = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: $(".como-trilho")[0],
+      start: "top 65%",
+      end: () => `bottom ${topo() + palco!.offsetHeight}px`,
+      scrub: 0.5,
+    },
+  });
+  procurar(linha, $);
+  escolher(linha, $);
+  enviar(linha, $);
+  iluminar(linha, $);
+  return linha
+    .fromTo($(".como-andamento i"), { scaleX: 0 }, { scaleX: 1, duration: 9 }, 1)
+    .set({}, {}, PARTES);
+}
+
+/** O ScrollTrigger mede a página uma vez; o catálogo acima muda de altura depois disso. */
+function medirQuandoAPaginaMudar(medir: () => void): () => void {
+  if (!window.ResizeObserver) return () => {};
+  let quadro = 0;
+  // só depois de um quadro inteiro parado: altura animada muda a cada quadro
+  const esperar = () => {
+    cancelAnimationFrame(quadro);
+    quadro = requestAnimationFrame(() => (quadro = requestAnimationFrame(medir)));
+  };
+  const observador = new ResizeObserver(esperar);
+  observador.observe(document.body);
+  return () => {
+    observador.disconnect();
+    cancelAnimationFrame(quadro);
+  };
+}
+
 export const montarCena: Cena = (secao) => {
+  let pararDeMedir = () => {};
+  let quebra: unknown;
+  // o erro não pode sair do contexto: o GSAP o deixaria aberto para as próximas animações
   const contexto = gsap.context(() => {
-    const $ = gsap.utils.selector(secao);
-    const [palco] = $(".como-palco") as HTMLElement[];
-    const topo = () => parseFloat(getComputedStyle(palco!).top);
-    const linha = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: $(".como-trilho")[0],
-        start: "top 65%",
-        end: () => `bottom ${topo() + palco!.offsetHeight}px`,
-        scrub: 0.5,
-      },
-    });
-    procurar(linha, $);
-    escolher(linha, $);
-    enviar(linha, $);
-    iluminar(linha, $);
-    linha
-      .fromTo($(".como-andamento i"), { scaleX: 0 }, { scaleX: 1, duration: 9 }, 1)
-      .set({}, {}, 10.5);
+    try {
+      const linha = montarLinha(gsap.utils.selector(secao));
+      pararDeMedir = medirQuandoAPaginaMudar(() => linha.scrollTrigger?.refresh());
+    } catch (erro) {
+      quebra = erro;
+    }
   }, secao);
-  return () => contexto.revert();
+  const desfazer = () => {
+    pararDeMedir();
+    contexto.revert();
+  };
+  if (quebra) {
+    desfazer();
+    throw quebra;
+  }
+  return desfazer;
 };
