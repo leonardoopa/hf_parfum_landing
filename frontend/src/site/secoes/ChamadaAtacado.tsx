@@ -13,8 +13,7 @@ export function ChamadaAtacado() {
         <div className="chamada-texto">
           <h2 id="chamada-titulo">Compra para revender?</h2>
           <p>
-            A partir de {minimo} unidades, somando qualquer perfume e tamanho, o preço é melhor. A
-            loja informa o valor por unidade no WhatsApp.
+            A partir de {minimo} unidades, o preço é melhor, e a loja informa o valor no WhatsApp.
           </p>
           <Ligacao para="/atacado" className="botao botao-principal">
             Ir para o atacado
