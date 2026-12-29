@@ -8,6 +8,9 @@ from fastapi.testclient import TestClient
 
 from hf.config import Configuracao
 
+PRECO_RECUSADO = "O preço vai de R$ 1 a R$ 100.000, em centavos inteiros."
+SEM_INVISIVEIS = "Tire os caracteres invisíveis deste texto."
+
 
 @pytest.fixture
 def pedido(dono: TestClient) -> int:
@@ -69,17 +72,26 @@ def test_preco_novo_vale_na_pagina_e_nao_muda_pedido_antigo(
 
 
 @pytest.mark.parametrize(
-    "precos",
+    ("campo", "valor"),
     [
-        {"100": 99, "30": 5000},
-        {"100": 12000, "30": 10_000_001},
-        {"100": 12000},
-        {"100": 120.5, "30": 5000},
+        ("100", 99),
+        ("30", 10_000_001),
+        ("100", 120.5),
+        ("100", "13000"),
+        ("100", 13000.0),
+        ("30", True),
     ],
 )
-def test_preco_invalido(dono: TestClient, precos: dict[str, Any]) -> None:
-    assert dono.put("/api/painel/precos", json=precos).status_code == 422
+def test_preco_invalido_diz_o_limite(dono: TestClient, campo: str, valor: Any) -> None:
+    resposta = dono.put("/api/painel/precos", json={"100": 12000, "30": 5000} | {campo: valor})
+
+    assert resposta.status_code == 422
+    assert resposta.json() == {"erro": PRECO_RECUSADO, "campo": campo}
     assert dono.get(ROTA).json()["precos"] == {"100": 12000, "30": 5000}
+
+
+def test_preco_que_falta(dono: TestClient) -> None:
+    assert dono.put("/api/painel/precos", json={"100": 12000}).json()["campo"] == "30"
 
 
 def test_precos_nos_limites(dono: TestClient) -> None:
@@ -138,6 +150,39 @@ def test_perfume_invalido(dono: TestClient, campo: str, valor: str) -> None:
     resposta = dono.post(ROTA, json=NOVO | {campo: valor})
 
     assert (resposta.status_code, resposta.json()["campo"]) == (422, campo)
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor", "erro"),
+    [
+        ("ref", "   ", "A referência tem de 1 a 60 caracteres."),
+        ("ref", "a" * 61, "A referência tem de 1 a 60 caracteres."),
+        ("notas", "", "As características têm de 1 a 80 caracteres."),
+        ("notas", "a" * 81, "As características têm de 1 a 80 caracteres."),
+        ("ref", "\u200b", SEM_INVISIVEIS),
+        ("ref", "Sauvage\u202eroiD", SEM_INVISIVEIS),
+        ("ref", "Sauvage\nDior", SEM_INVISIVEIS),
+        ("notas", "Doce\x00", SEM_INVISIVEIS),
+        ("notas", "Doce\tForte", SEM_INVISIVEIS),
+    ],
+)
+def test_texto_recusado_diz_o_motivo(dono: TestClient, campo: str, valor: str, erro: str) -> None:
+    for resposta in (
+        dono.post(ROTA, json=NOVO | {campo: valor}),
+        dono.put(f"{ROTA}/HF05", json=alteracao(**{campo: valor})),
+    ):
+        assert (resposta.status_code, resposta.json()) == (422, {"erro": erro, "campo": campo})
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor"),
+    [("esgotado", [30.0]), ("esgotado", ["30"]), ("oculto", "yes"), ("oculto", 1)],
+)
+def test_alteracao_sem_conversao_de_tipo(dono: TestClient, campo: str, valor: Any) -> None:
+    resposta = dono.put(f"{ROTA}/HF05", json=alteracao(**{campo: valor}))
+
+    assert (resposta.status_code, resposta.json()["campo"]) == (422, campo)
+    assert no_painel(dono, "HF05")["oculto"] is False
 
 
 def test_texto_que_nao_grava(dono: TestClient) -> None:

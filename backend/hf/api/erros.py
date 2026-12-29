@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from hf.api.cabecalhos import TODOS_OS_CABECALHOS
+from hf.api.esquemas.texto import PARA_A_PESSOA
 from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
 
 MENSAGENS_HTTP = {
@@ -48,7 +49,9 @@ async def _de_negocio(_: Request, erro: ErroDeNegocio) -> JSONResponse:
 async def _de_validacao(_: Request, erro: RequestValidationError) -> JSONResponse:
     primeiro = erro.errors()[0]
     campo = _campo(primeiro["loc"])
-    return _resposta(422, _mensagem_de_validacao(primeiro["type"]), campo)
+    tipo = primeiro["type"]
+    mensagem = primeiro["msg"] if tipo == PARA_A_PESSOA else _mensagem_de_validacao(tipo)
+    return _resposta(422, mensagem, campo)
 
 
 async def responder_erro_http(_: Request, erro: HTTPException) -> JSONResponse:

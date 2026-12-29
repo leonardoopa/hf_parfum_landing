@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
 from hf.api.esquemas.pedidos import ItemComRefResposta, ItemEntrada
+from hf.api.esquemas.texto import gravavel, visiveis_em_linhas
 from hf.dominio.paginas import Pagina, cursor_invalido
 from hf.dominio.pedidos import ITENS_MAXIMOS, Item, Tipo
 from hf.dominio.vendas import (
@@ -24,13 +25,12 @@ FORMATO_DO_CURSOR = re.compile(rf"({FORMATO_DO_DIA})\.([0-9]{{1,19}})")
 ID_MAXIMO = 2**63 - 1
 
 
-def gravavel(texto: str) -> str:
-    """Metade solta de um par UTF-16 passa pelo JSON, mas não entra no banco."""
-    texto.encode()
-    return texto
-
-
-Observacao = Annotated[str, Field(max_length=OBSERVACAO_MAXIMA), AfterValidator(gravavel)]
+Observacao = Annotated[
+    str,
+    Field(max_length=OBSERVACAO_MAXIMA),
+    AfterValidator(gravavel),
+    AfterValidator(visiveis_em_linhas),
+]
 
 
 def _dia_por_extenso(valor: object) -> object:

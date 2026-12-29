@@ -184,3 +184,16 @@ def test_venda_que_nao_existe_ou_foi_excluida(dono: TestClient, venda: dict[str,
 
 def test_primeiro_dia_aceito(dono: TestClient) -> None:
     assert lancar(dono, data="2020-01-01")["data"] == "2020-01-01"
+
+
+@pytest.mark.parametrize("observacao", ["a\x00b", "a\u200bb", "a\u202eb", "a\tb"])
+def test_observacao_sem_caracteres_invisiveis(dono: TestClient, observacao: str) -> None:
+    resposta = dono.post("/api/painel/vendas", json=nova_venda(observacao=observacao))
+
+    assert (resposta.status_code, resposta.json()["campo"]) == (422, "observacao")
+
+
+def test_observacao_com_quebras_de_linha(dono: TestClient) -> None:
+    venda = lancar(dono, observacao="Pagou em dinheiro.\r\nVolta sexta.\n")
+
+    assert venda["observacao"] == "Pagou em dinheiro.\r\nVolta sexta.\n"

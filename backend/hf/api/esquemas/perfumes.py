@@ -1,32 +1,60 @@
 """Formato dos perfumes e preços do painel, conforme docs/contrato-api.md."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringConstraints
 
 from hf.api.esquemas.catalogo import PerfumeResposta
-from hf.api.esquemas.vendas import gravavel
+from hf.api.esquemas.pedidos import Mililitros
+from hf.api.esquemas.texto import gravavel, recusa, so_visiveis
 from hf.dominio.catalogo import DadosDoPerfume, Genero, PerfumeNoPainel, Precos
 
 PRECO_MINIMO = 100
 PRECO_MAXIMO = 10_000_000
+PRECO_RECUSADO = "O preço vai de R$ 1 a R$ 100.000, em centavos inteiros."
+REFERENCIA_MAXIMA = 60
+NOTAS_MAXIMAS = 80
 
 # O padrão é conferido antes de passar para maiúsculas.
 Codigo = Annotated[
     str,
     StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[Hh][Ff][0-9]{2,4}$"),
 ]
+
+
+def _texto_curto(maximo: int, mensagem: str) -> object:
+    def conferir(texto: str) -> str:
+        if not 1 <= len(texto) <= maximo:
+            raise recusa(mensagem)
+        return texto
+
+    return AfterValidator(conferir)
+
+
 Referencia = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=60),
+    StringConstraints(strip_whitespace=True),
     AfterValidator(gravavel),
+    AfterValidator(so_visiveis),
+    _texto_curto(REFERENCIA_MAXIMA, f"A referência tem de 1 a {REFERENCIA_MAXIMA} caracteres."),
 ]
 Notas = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=80),
+    StringConstraints(strip_whitespace=True),
     AfterValidator(gravavel),
+    AfterValidator(so_visiveis),
+    _texto_curto(NOTAS_MAXIMAS, f"As características têm de 1 a {NOTAS_MAXIMAS} caracteres."),
 ]
-Preco = Annotated[int, Field(ge=PRECO_MINIMO, le=PRECO_MAXIMO)]
+
+
+def _preco(valor: object) -> object:
+    """`true`, "100" e 100.0 passariam como número."""
+    if type(valor) is not int or not PRECO_MINIMO <= valor <= PRECO_MAXIMO:
+        raise recusa(PRECO_RECUSADO)
+    return valor
+
+
+Preco = Annotated[int, BeforeValidator(_preco)]
 
 
 class PerfumeNovo(BaseModel):
@@ -43,8 +71,8 @@ class PerfumeEditado(BaseModel):
     ref: Referencia
     notas: Notas
     genero: Genero
-    esgotado: list[Literal[100, 30]]
-    oculto: bool
+    esgotado: list[Mililitros]
+    oculto: bool = Field(strict=True)
 
     def para_dominio(self) -> DadosDoPerfume:
         return DadosDoPerfume(
