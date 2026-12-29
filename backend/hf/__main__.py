@@ -17,6 +17,14 @@ from hf.dependencias import montar_servico_acesso
 from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
 from hf.servicos.copia import copiar, limpar, restaurar
 
+BANCO_FECHADO = "Não foi possível abrir o banco de dados. Confira HF_BANCO."
+ERROS_DE_ARQUIVO_DO_SQLITE = (
+    sqlite3.SQLITE_FULL,
+    sqlite3.SQLITE_IOERR,
+    sqlite3.SQLITE_READONLY,
+    sqlite3.SQLITE_PERM,
+)
+
 
 def _ler_senha(da_entrada_padrao: bool) -> str:
     if da_entrada_padrao:
@@ -83,6 +91,20 @@ def _falhar(mensagem: str) -> int:
     return 1
 
 
+def _falhar_no_arquivo(erro: OSError | sqlite3.Error) -> int:
+    motivo = (erro.strerror if isinstance(erro, OSError) else None) or str(erro)
+    arquivo = f" ({erro.filename})" if isinstance(erro, OSError) and erro.filename else ""
+    return _falhar(
+        f"Não foi possível ler ou gravar o arquivo{arquivo}: {motivo}. "
+        "Confira o espaço em disco e as permissões."
+    )
+
+
+def _e_de_arquivo(erro: sqlite3.Error) -> bool:
+    codigo = getattr(erro, "sqlite_errorcode", 0) & 0xFF
+    return codigo in ERROS_DE_ARQUIVO_DO_SQLITE
+
+
 def main(argv: list[str] | None = None) -> int:
     argumentos = _ler_argumentos(argv)
     try:
@@ -91,8 +113,12 @@ def main(argv: list[str] | None = None) -> int:
         return _falhar(erro.mensagem)
     except ValidationError:
         return _falhar("A configuração está errada. Confira as variáveis que começam com HF_.")
-    except (BancoIndisponivel, SQLAlchemyError, sqlite3.Error, OSError):
-        return _falhar("Não foi possível abrir o banco de dados. Confira HF_BANCO.")
+    except OSError as erro:
+        return _falhar_no_arquivo(erro)
+    except sqlite3.Error as erro:
+        return _falhar_no_arquivo(erro) if _e_de_arquivo(erro) else _falhar(BANCO_FECHADO)
+    except (BancoIndisponivel, SQLAlchemyError):
+        return _falhar(BANCO_FECHADO)
     except (KeyboardInterrupt, EOFError):
         return _falhar("Operação cancelada.")
     return 0

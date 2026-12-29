@@ -85,6 +85,33 @@ def _integra(arquivo: Path) -> bool:
     return resultado == [("ok",)]
 
 
+def _exigir_banco_livre(banco: Path) -> None:
+    """Sair do WAL pede o banco só para si: com o site no ar, o SQLite responde que está ocupado.
+
+    Qualquer outro erro é de banco estragado, que precisa poder ser restaurado.
+    """
+    try:
+        with closing(_abrir(banco, "rw")) as conexao:
+            conexao.execute("PRAGMA journal_mode=DELETE")
+    except sqlite3.DatabaseError as erro:
+        if erro.sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY:
+            raise ErroDeNegocio(
+                "O banco está em uso. Pare o site antes de restaurar "
+                "(docker compose stop) e tente de novo. Nada foi mudado."
+            ) from erro
+
+
+def _substituir(banco: Path, copia: Path) -> None:
+    parcial = banco.with_name(f"{banco.name}.parcial")
+    try:
+        shutil.copyfile(copia, parcial)
+        for sufixo in ("-wal", "-shm"):
+            Path(f"{banco}{sufixo}").unlink(missing_ok=True)
+        os.replace(parcial, banco)
+    finally:
+        parcial.unlink(missing_ok=True)
+
+
 def _guardar_atual(banco: Path, agora: datetime) -> Path:
     try:
         return copiar(banco, banco.parent, agora, PREFIXO_ANTES_DE_RESTAURAR)
@@ -98,14 +125,14 @@ def _guardar_atual(banco: Path, agora: datetime) -> Path:
 
 def restaurar(copia: Path, banco: Path, agora: datetime | None = None) -> Path | None:
     """Com o servidor parado. Devolve onde o banco que estava em uso ficou guardado."""
+    if copia.exists():
+        copia.open("rb").close()  # falta de permissão é erro de arquivo, não cópia estragada
     if not _integra(copia):
         raise ErroDeNegocio("Este arquivo não é uma cópia íntegra do banco. Nada foi mudado.")
+    if banco.exists():
+        _exigir_banco_livre(banco)
     guardado = _guardar_atual(banco, agora or agora_atual()) if banco.exists() else None
-    parcial = banco.with_name(f"{banco.name}.parcial")
-    shutil.copyfile(copia, parcial)
-    for sufixo in ("-wal", "-shm"):
-        Path(f"{banco}{sufixo}").unlink(missing_ok=True)
-    os.replace(parcial, banco)
+    _substituir(banco, copia)
     return guardado
 
 

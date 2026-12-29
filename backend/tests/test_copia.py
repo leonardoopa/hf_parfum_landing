@@ -4,6 +4,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from itertools import count
 from pathlib import Path
 
 import pytest
@@ -124,6 +125,82 @@ def test_restaurar_recusa_arquivo_ruim(banco: Path, tmp_path: Path, conteudo: by
     assert not list(tmp_path.glob("antes-da-restauracao-*"))
 
 
+def test_restaurar_recusa_com_o_banco_em_uso(banco: Path, tmp_path: Path) -> None:
+    feita = copia.copiar(banco, tmp_path / "copias", AGORA)
+    anotar(banco, "nova")
+
+    with closing(sqlite3.connect(banco)) as aberta:
+        aberta.execute("SELECT * FROM notas").fetchall()
+        with pytest.raises(ErroDeNegocio, match="docker compose stop"):
+            copia.restaurar(feita, banco, AGORA)
+
+    assert notas(banco) == ["antiga", "nova"]
+    assert not list(tmp_path.glob("antes-da-restauracao-*"))
+
+
+def test_comando_restaurar_recusa_com_o_site_no_ar(
+    config: Configuracao, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("HF_BANCO", config.banco)
+    monkeypatch.setenv("HF_DADOS", str(config.dados))
+
+    with TestClient(criar_app(config)) as cliente:
+        feita = next((config.dados / "copias").glob("hf-*.db"))
+        assert comandos.main(["restaurar", str(feita)]) == 1
+        assert cliente.get("/saude").status_code == 200
+
+    saida = capsys.readouterr()
+    assert "Banco restaurado" not in saida.out
+    assert "docker compose stop" in saida.err
+
+
+def test_restaurar_com_paginas_do_banco_estragadas(banco: Path, tmp_path: Path) -> None:
+    feita = copia.copiar(banco, tmp_path / "copias", AGORA)
+    with closing(sqlite3.connect(banco)) as conexao:
+        conexao.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    inteiro = banco.read_bytes()
+    banco.write_bytes(inteiro[:100] + b"\xff" * (len(inteiro) - 100))
+
+    copia.restaurar(feita, banco, AGORA)
+
+    assert notas(banco) == ["antiga"]
+
+
+@pytest.mark.parametrize("argumentos", [["copia"], ["restaurar", "qualquer.db"]])
+def test_erro_de_arquivo_tem_mensagem_propria(
+    config: Configuracao,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argumentos: list[str],
+) -> None:
+    def sem_espaco(*_: object) -> None:
+        raise OSError(28, "No space left on device", "/dados/copias")
+
+    monkeypatch.setenv("HF_BANCO", config.banco)
+    monkeypatch.setattr(comandos, "copiar", sem_espaco)
+    monkeypatch.setattr(comandos, "restaurar", sem_espaco)
+
+    assert comandos.main(argumentos) == 1
+
+    erro = capsys.readouterr().err
+    assert "No space left on device" in erro
+    assert "espaço em disco" in erro
+    assert "HF_BANCO" not in erro
+
+
+def test_o_laco_repete_a_copia(banco: Path, tmp_path: Path) -> None:
+    destino = tmp_path / "copias"
+    momentos = (AGORA + timedelta(days=dia) for dia in count())
+
+    async def esperar_tres() -> None:
+        async with copia.copias_diarias(banco, destino, lambda: next(momentos), intervalo=0.01):
+            async with asyncio.timeout(5):
+                while len(list(destino.glob("hf-*.db"))) < 3:
+                    await asyncio.sleep(0.01)
+
+    asyncio.run(esperar_tres())
+
+
 def test_copia_diaria(banco: Path, tmp_path: Path, relogio: Relogio) -> None:
     destino = tmp_path / "copias"
 
@@ -178,7 +255,7 @@ def test_banco_que_nao_e_sqlite_avisa_e_nao_copia(
 def test_comandos_copia_e_restaurar(
     config: Configuracao, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    criar_app(config)
+    criar_app(config).state.sessoes.kw["bind"].dispose()  # o site parado
     monkeypatch.setenv("HF_BANCO", config.banco)
     monkeypatch.setenv("HF_DADOS", str(config.dados))
 
