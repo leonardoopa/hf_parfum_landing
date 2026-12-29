@@ -37,6 +37,7 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
 ```
 
 - `total` é o que o visitante viu, ou `null` no atacado.
+- `codigo` tem 4 caracteres de `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
 - `201 {"codigo": "K7P2"}` quando cria. `200` com o mesmo corpo se o `id` já existe, sem criar outro.
 - `422` para item inexistente, `qtd` fora de 1 a 999, lista vazia ou com mais de 200 itens. Itens iguais são somados. Perfume oculto ou esgotado é aceito, porque o visitante podia estar com a página antiga.
 - `413` acima de 64 KB. `429` acima de 60 pedidos em 10 minutos por endereço.
