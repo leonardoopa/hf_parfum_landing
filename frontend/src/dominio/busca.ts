@@ -1,0 +1,88 @@
+import type { Genero, Perfume } from "./tipos";
+
+const DESTAQUES = "HF05,HF21,HF01,HF20,HF13,HF45,HF44,HF25,HF12,HF33,HF48,HF31".split(",");
+
+export function normalizar(texto: string): string {
+  return texto
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f'’‘´`]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const numeroDe = (codigo: string) => Number(codigo.slice(2));
+
+export function emDestaque(perfumes: Perfume[]): Perfume[] {
+  const posicao = ({ codigo }: Perfume) => {
+    const indice = DESTAQUES.indexOf(codigo);
+    return indice < 0 ? DESTAQUES.length : indice;
+  };
+  return [...perfumes].sort(
+    (a, b) => posicao(a) - posicao(b) || numeroDe(a.codigo) - numeroDe(b.codigo),
+  );
+}
+
+function palavrasDe({ ref, notas, codigo }: Perfume): string[] {
+  const texto = normalizar(`${ref} ${notas}`).split(" ");
+  return [...texto, codigo.toLowerCase(), codigo.slice(2)];
+}
+
+// Termo curto só vale como começo, para "5" não achar qualquer número que tenha 5.
+function contem(palavra: string, termo: string): boolean {
+  return termo.length < 3 ? palavra.startsWith(termo) : palavra.includes(termo);
+}
+
+function tolerancia(termo: string): number {
+  if (/\d/.test(termo) || termo.length < 4) return 0;
+  return termo.length < 7 ? 1 : 2;
+}
+
+/** Menor distância de edição, com troca de vizinhas, entre o termo e um começo da palavra. */
+function distancia(termo: string, palavra: string): number {
+  let antes: number[] = [];
+  let linha = Array.from({ length: palavra.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= termo.length; i++) {
+    const nova = [i];
+    for (let j = 1; j <= palavra.length; j++) {
+      const troca = termo[i - 1] === palavra[j - 1] ? 0 : 1;
+      let custo = Math.min(linha[j]! + 1, nova[j - 1]! + 1, linha[j - 1]! + troca);
+      if (termo[i - 1] === palavra[j - 2] && termo[i - 2] === palavra[j - 1]) {
+        custo = Math.min(custo, antes[j - 2]! + 1);
+      }
+      nova.push(custo);
+    }
+    [antes, linha] = [linha, nova];
+  }
+  return Math.min(...linha);
+}
+
+const parecida = (palavra: string, termo: string) =>
+  contem(palavra, termo) || distancia(termo, palavra) <= tolerancia(termo);
+
+function comTodos(perfumes: Perfume[], termos: string[], bate: typeof contem): Perfume[] {
+  return perfumes.filter((perfume) => {
+    const palavras = palavrasDe(perfume);
+    return termos.every((termo) => palavras.some((palavra) => bate(palavra, termo)));
+  });
+}
+
+function porTexto(perfumes: Perfume[], texto: string): Perfume[] {
+  // "hf 5" é um código, não duas palavras
+  const consulta = normalizar(texto).replace(/\bhf (?=\d)/g, "hf");
+  if (!consulta) return perfumes;
+  const termos = consulta.split(" ");
+  const numero = /^(?:hf)?(\d{1,4})$/.exec(consulta)?.[1];
+  const doCodigo = perfumes.filter((p) => numeroDe(p.codigo) === Number(numero));
+  const exatos = comTodos(perfumes, termos, contem);
+  if (doCodigo.length || exatos.length) return [...new Set([...doCodigo, ...exatos])];
+  return comTodos(perfumes, termos, parecida);
+}
+
+export function filtrar(
+  perfumes: Perfume[],
+  { texto, genero }: { texto: string; genero: Genero | null },
+): Perfume[] {
+  const doGenero = genero ? perfumes.filter((p) => p.genero === genero) : perfumes;
+  return porTexto(doGenero, texto);
+}
