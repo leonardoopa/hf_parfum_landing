@@ -13,6 +13,23 @@ test("Logo tem nome acessível e segue a cor do texto", () => {
   expect(logo.innerHTML).toContain('fill="currentColor"');
 });
 
+test("Botao sem href é um link desabilitado, alcançável pelo teclado e sem ação", async () => {
+  const aoClicar = vi.fn();
+  render(
+    <Botao href={undefined} onClick={aoClicar}>
+      Enviar
+    </Botao>,
+  );
+
+  await userEvent.tab();
+  const link = screen.getByRole("link", { name: "Enviar" });
+  expect(document.activeElement).toBe(link);
+  expect(link.getAttribute("aria-disabled")).toBe("true");
+  expect(link.hasAttribute("href")).toBe(false);
+  await userEvent.click(link);
+  expect(aoClicar).not.toHaveBeenCalled();
+});
+
 test("Botao é botão, ou link quando recebe href", () => {
   render(
     <>
