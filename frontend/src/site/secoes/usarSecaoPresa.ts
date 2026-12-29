@@ -15,16 +15,20 @@ function useCabeNaTela(): boolean {
   const [cabe, setCabe] = useState(cabeNaTela);
   useEffect(() => {
     let largura = window.innerWidth;
-    const rever = () => {
+    const rever = () => setCabe(cabeNaTela());
+    const aoRedimensionar = () => {
       // no toque, a barra do navegador e o teclado mudam só a altura, no meio da rolagem
-      const soAltura = window.innerWidth === largura && combina(MOVIMENTO);
-      if (soAltura && combina(TOQUE)) return;
+      if (window.innerWidth === largura && combina(TOQUE)) return;
       largura = window.innerWidth;
-      setCabe(cabeNaTela());
+      rever();
     };
-    const consulta = window.matchMedia(CABE);
-    consulta.addEventListener("change", rever);
-    return () => consulta.removeEventListener("change", rever);
+    const movimento = window.matchMedia(MOVIMENTO);
+    movimento.addEventListener("change", rever);
+    window.addEventListener("resize", aoRedimensionar);
+    return () => {
+      movimento.removeEventListener("change", rever);
+      window.removeEventListener("resize", aoRedimensionar);
+    };
   }, []);
   return cabe;
 }
@@ -47,13 +51,14 @@ export function useSecaoPresa(
       try {
         const cena = await carregarCena();
         if (!saiu) desfazer = cena(elemento);
-      } catch {
+      } catch (erro) {
+        console.error("A cena do celular não montou", erro);
         if (!saiu) setFalhou(true);
       }
     };
     const observador = new IntersectionObserver(
-      ([entrada]) => {
-        if (!entrada?.isIntersecting) return;
+      (entradas) => {
+        if (!entradas.some((entrada) => entrada.isIntersecting)) return;
         observador.disconnect();
         void montar();
       },

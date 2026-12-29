@@ -1,44 +1,16 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { mensagemDoPedido } from "../../dominio/mensagem";
 import type { Catalogo } from "../../dominio/tipos";
 import { catalogo } from "../../testes/catalogo";
+import { ObservadorFalso, simularTela } from "../../testes/telaSimulada";
 import { ProvedorDoCatalogo } from "../contexto";
 import { ALoja } from "./ALoja";
 import { ChamadaAtacado } from "./ChamadaAtacado";
 import { ComoFunciona } from "./ComoFunciona";
 import { Duvidas } from "./Duvidas";
-import { useSecaoPresa, type Cena } from "./usarSecaoPresa";
-
-type Tela = { altura: number; reduzido?: boolean; toque?: boolean };
-
-let avisarTela = () => {};
-
-function simularTela({ altura, reduzido = false, toque = false }: Tela) {
-  vi.stubGlobal("matchMedia", (consulta: string) => {
-    const minima = Number(/min-height: (\d+)px/.exec(consulta)?.[1] ?? 0);
-    const recusada =
-      (consulta.includes("no-preference") && reduzido) || (consulta.includes("coarse") && !toque);
-    return {
-      matches: altura >= minima && !recusada,
-      addEventListener: (_: string, ouvir: () => void) => (avisarTela = ouvir),
-      removeEventListener: () => {},
-    };
-  });
-}
-
-let aproximar = () => {};
-
-class ObservadorFalso {
-  constructor(avisar: IntersectionObserverCallback) {
-    aproximar = () =>
-      avisar([{ isIntersecting: true } as IntersectionObserverEntry], this as never);
-  }
-  observe() {}
-  disconnect() {}
-}
 
 beforeEach(() => vi.stubGlobal("IntersectionObserver", ObservadorFalso));
 afterEach(() => vi.unstubAllGlobals());
@@ -48,7 +20,6 @@ const mostrar = (secao: ReactNode, dados: Catalogo = catalogo) =>
 
 const passos = () => within(screen.getByRole("list")).getAllByRole("listitem");
 const telas = () => screen.getAllByRole("img", { name: /^Exemplo/ });
-const estaPresa = () => document.getElementById("como-funciona")!.hasAttribute("data-presa");
 
 test("três passos em lista, todos no HTML", () => {
   simularTela({ altura: 900 });
@@ -60,7 +31,6 @@ test("três passos em lista, todos no HTML", () => {
   expect(escolher!.textContent).toContain("Escolha o tamanho e a quantidade.");
   expect(enviar!.textContent).toContain("Envie o pedido pronto.");
   expect(outros).toEqual([]);
-  expect(estaPresa()).toBe(true);
   expect(telas()).toHaveLength(3);
 });
 
@@ -91,83 +61,13 @@ test("o exemplo continua de pé quando o dono oculta os perfumes dele", () => {
   expect(conversa!.textContent).toContain("HF01 (ref. One Million), 100 mL: 2");
 });
 
-test.each([
-  ["movimento reduzido", { altura: 900, reduzido: true }],
-  ["altura menor que 560 px", { altura: 559 }],
-])("%s: conteúdo comum, sem prender", (_, tela) => {
-  simularTela(tela);
-  mostrar(<ComoFunciona />);
-
-  expect(estaPresa()).toBe(false);
-  for (const passo of passos()) {
-    expect(within(passo).getAllByRole("img", { name: /^Exemplo/ })).toHaveLength(1);
-  }
-});
-
-test("navegador sem IntersectionObserver: conteúdo comum, sem prender", () => {
-  vi.stubGlobal("IntersectionObserver", undefined);
-  simularTela({ altura: 900 });
-  mostrar(<ComoFunciona />);
-
-  expect(estaPresa()).toBe(false);
-  expect(passos()).toHaveLength(3);
-});
-
-test("a barra do navegador que aparece no toque não solta a seção", () => {
-  simularTela({ altura: 600, toque: true });
-  mostrar(<ComoFunciona />);
-
-  simularTela({ altura: 540, toque: true });
-  act(() => avisarTela());
-
-  expect(estaPresa()).toBe(true);
-});
-
-test("janela que diminui no computador solta a seção", () => {
-  simularTela({ altura: 900 });
-  mostrar(<ComoFunciona />);
-
-  simularTela({ altura: 500 });
-  act(() => avisarTela());
-
-  expect(estaPresa()).toBe(false);
-});
-
-function SecaoDeTeste({ carregar }: { carregar: () => Promise<Cena> }) {
-  const secao = useRef<HTMLElement>(null);
-  const presa = useSecaoPresa(secao, carregar);
-  return <section ref={secao}>{presa ? "presa" : "comum"}</section>;
-}
-
-test("a cena só carrega quando a seção se aproxima, e é desfeita ao sair", async () => {
-  simularTela({ altura: 900 });
-  const desfazer = vi.fn();
-  const cena = vi.fn(() => desfazer);
-  const carregar = vi.fn(async () => cena);
-  const { unmount } = render(<SecaoDeTeste carregar={carregar} />);
-  expect(carregar).not.toHaveBeenCalled();
-
-  aproximar();
-
-  await waitFor(() => expect(cena).toHaveBeenCalledWith(screen.getByText("presa")));
-  unmount();
-  expect(desfazer).toHaveBeenCalledOnce();
-});
-
-test("cena que não carrega vira conteúdo comum", async () => {
-  simularTela({ altura: 900 });
-  render(<SecaoDeTeste carregar={() => Promise.reject(new Error("sem rede"))} />);
-
-  aproximar();
-
-  expect(await screen.findByText("comum")).toBeTruthy();
-});
-
-test("chamada leva a /atacado", async () => {
+test("chamada tem uma frase e leva a /atacado", async () => {
   vi.stubGlobal("scrollTo", vi.fn());
   mostrar(<ChamadaAtacado />);
   expect(screen.getByRole("heading", { name: "Compra para revender?" })).toBeTruthy();
-  expect(screen.getByText(/A partir de 10 unidades/).textContent).not.toContain("R$");
+  const frase = screen.getByText(/A partir de 10 unidades/).textContent;
+  expect(frase).toMatch(/^[^.]+\.$/);
+  expect(frase).not.toContain("R$");
 
   await userEvent.click(screen.getByRole("link", { name: "Ir para o atacado" }));
 
