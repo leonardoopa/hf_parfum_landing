@@ -10,9 +10,16 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from hf.api.esquemas.catalogo import CatalogoResposta
+from hf.api.esquemas.pedidos import PedidoEntrada, PedidoResposta
 from hf.config import Configuracao
-from hf.dependencias import obter_config, obter_servico_catalogo, verificar_banco
+from hf.dependencias import (
+    obter_config,
+    obter_servico_catalogo,
+    obter_servico_pedidos,
+    verificar_banco,
+)
 from hf.servicos.catalogo import ServicoCatalogo
+from hf.servicos.pedidos import ServicoPedidos
 
 CACHE_DE_UM_ANO = "public, max-age=31536000, immutable"
 
@@ -27,6 +34,18 @@ def catalogo(
     return CatalogoResposta.de(
         servico.publico(), whatsapp=config.whatsapp, originais=config.originais
     )
+
+
+@rotas.post("/api/pedidos", status_code=201)
+def registrar_pedido(
+    entrada: PedidoEntrada,
+    resposta: Response,
+    servico: Annotated[ServicoPedidos, Depends(obter_servico_pedidos)],
+) -> PedidoResposta:
+    codigo, criado = servico.registrar(entrada.para_dominio())
+    if not criado:
+        resposta.status_code = 200
+    return PedidoResposta(codigo=codigo)
 
 
 @rotas.get("/saude", dependencies=[Depends(verificar_banco)])

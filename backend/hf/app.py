@@ -8,9 +8,11 @@ from hf.api.esquemas.catalogo import ENDERECO_DAS_FOTOS
 from hf.api.publico import fotos_estaticas, rotas
 from hf.config import Configuracao, ler_configuracao
 from hf.dados.base import criar_sessoes, migrar
+from hf.dados.repositorios.pedidos import RepositorioPedidosSQL
 from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
 from hf.dados.semente import semear
 from hf.servicos.catalogo import ServicoCatalogo
+from hf.servicos.pedidos import ServicoPedidos
 
 
 def _preparar_banco(config: Configuracao) -> sessionmaker[Session]:
@@ -26,8 +28,10 @@ def criar_app(config: Configuracao) -> FastAPI:
     app = FastAPI(title="HF Parfum")
     app.state.config = config
     app.state.sessoes = sessoes
-    app.state.servico_catalogo = ServicoCatalogo(RepositorioPerfumesSQL(sessoes), config.originais)
+    perfumes = RepositorioPerfumesSQL(sessoes)
+    app.state.servico_catalogo = ServicoCatalogo(perfumes, config.originais)
     app.state.servico_catalogo.publico()  # guarda a primeira cópia boa
+    app.state.servico_pedidos = ServicoPedidos(RepositorioPedidosSQL(sessoes), perfumes)
     registrar_erros(app)
     app.include_router(rotas)
     if config.originais:
