@@ -4,14 +4,14 @@ import hashlib
 import hmac
 import secrets
 import threading
-from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Protocol
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 
 from hf.dominio.erros import ErroDeNegocio
+from hf.dominio.periodo import Relogio, agora
 
 DURACAO_DA_SESSAO = timedelta(days=30)
 SENHA_MINIMA = 10
@@ -40,10 +40,6 @@ class RepositorioContas(Protocol):
     def apagar_sessao(self, token_hash: str) -> None: ...
 
     def apagar_vencidas(self, agora: datetime) -> None: ...
-
-
-def _agora() -> datetime:
-    return datetime.now(UTC)
 
 
 def _em_bytes(senha: str) -> bytes:
@@ -83,9 +79,7 @@ def _atual_nao_confere() -> ErroDeNegocio:
 
 
 class ServicoAcesso:
-    def __init__(
-        self, contas: RepositorioContas, chave: str, relogio: Callable[[], datetime] = _agora
-    ) -> None:
+    def __init__(self, contas: RepositorioContas, chave: str, relogio: Relogio = agora) -> None:
         self._contas = contas
         self._chave = chave.encode()
         self._relogio = relogio

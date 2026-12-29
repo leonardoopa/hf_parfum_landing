@@ -101,6 +101,9 @@ def test_itens_iguais_somados(cliente: TestClient, sessao: Session) -> None:
         [{"codigo": "HF05", "ml": 100, "qtd": 0}],
         [{"codigo": "HF05", "ml": 100, "qtd": 1000}],
         [{"codigo": "HF05", "ml": 100, "qtd": 1}] * 201,
+        [{"codigo": "HF05", "ml": 100, "qtd": True}],
+        [{"codigo": "HF05", "ml": 100, "qtd": "1"}],
+        [{"codigo": "HF05", "ml": 100.0, "qtd": 1}],
     ],
 )
 def test_recusa_invalido(cliente: TestClient, sessao: Session, itens: list[dict[str, Any]]) -> None:
@@ -122,6 +125,9 @@ def test_recusa_invalido(cliente: TestClient, sessao: Session, itens: list[dict[
         {"codigo": "K7P22"},
         {"total": -1},
         {"total": 10**20},
+        {"total": True},
+        {"total": "24000"},
+        {"total": 24000.0},
     ],
 )
 def test_recusa_campo_fora_do_formato(cliente: TestClient, campos: dict[str, Any]) -> None:

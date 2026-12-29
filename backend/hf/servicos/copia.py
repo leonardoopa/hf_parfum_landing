@@ -12,6 +12,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from hf.dominio.erros import ErroDeNegocio
+from hf.dominio.periodo import Relogio
+from hf.dominio.periodo import agora as agora_atual
 
 PREFIXO = "hf"
 PREFIXO_ANTES_DE_RESTAURAR = "antes-da-restauracao"
@@ -22,12 +24,6 @@ FORMATO_DA_DATA = "%Y%m%d-%H%M%S"
 NOME_DE_COPIA = re.compile(rf"{PREFIXO}-(\d{{8}}-\d{{6}})\.db")
 
 registro = logging.getLogger(__name__)
-
-Relogio = Callable[[], datetime]
-
-
-def _agora() -> datetime:
-    return datetime.now(UTC)
 
 
 def _abrir(banco: Path, modo: str) -> sqlite3.Connection:
@@ -104,7 +100,7 @@ def restaurar(copia: Path, banco: Path, agora: datetime | None = None) -> Path |
     """Com o servidor parado. Devolve onde o banco que estava em uso ficou guardado."""
     if not _integra(copia):
         raise ErroDeNegocio("Este arquivo não é uma cópia íntegra do banco. Nada foi mudado.")
-    guardado = _guardar_atual(banco, agora or _agora()) if banco.exists() else None
+    guardado = _guardar_atual(banco, agora or agora_atual()) if banco.exists() else None
     parcial = banco.with_name(f"{banco.name}.parcial")
     shutil.copyfile(copia, parcial)
     for sufixo in ("-wal", "-shm"):
@@ -130,7 +126,7 @@ async def _repetir(tentar: Callable[[], None], intervalo: float) -> None:
 async def copias_diarias(
     banco: Path | None,
     destino: Path,
-    relogio: Relogio = _agora,
+    relogio: Relogio = agora_atual,
     intervalo: float = INTERVALO_DE_CONFERENCIA,
 ) -> AsyncIterator[None]:
     """Enquanto o site está no ar, garante uma cópia a cada 24 horas."""

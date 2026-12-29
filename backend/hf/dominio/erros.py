@@ -11,3 +11,7 @@ class ErroDeNegocio(Exception):
 
 class BancoIndisponivel(Exception):
     """O banco não respondeu."""
+
+
+class ReferenciaRecusada(Exception):
+    """O banco recusou a gravação porque algo referido não existe mais."""

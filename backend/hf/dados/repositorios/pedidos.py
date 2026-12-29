@@ -1,7 +1,6 @@
 """Pedidos do site no banco."""
 
 from collections.abc import Sequence
-from datetime import UTC, datetime
 from typing import cast
 
 from sqlalchemy import select, update
@@ -12,6 +11,7 @@ from hf.dados.modelos import ItemPedidoDB, PedidoDB, VendaDB
 from hf.dados.repositorios.conexao import abrindo
 from hf.dados.repositorios.perfumes import refs_de
 from hf.dominio.pedidos import Estado, ItemDoPedido, NovoPedido, PedidoRegistrado, Tipo
+from hf.dominio.periodo import agora
 
 
 def _para_linha(pedido: NovoPedido) -> PedidoDB:
@@ -112,6 +112,10 @@ class RepositorioPainelPedidosSQL:
             linhas = sessao.scalars(consulta.order_by(PedidoDB.id.desc()).limit(limite))
             return _montar(sessao, linhas.all())
 
+    def existe(self, pedido_id: int) -> bool:
+        with abrindo(self._sessoes) as sessao:
+            return sessao.scalar(select(PedidoDB.id).where(PedidoDB.id == pedido_id)) is not None
+
     def obter(self, pedido_id: int) -> PedidoRegistrado | None:
         with abrindo(self._sessoes) as sessao:
             linha = sessao.get(PedidoDB, pedido_id)
@@ -131,5 +135,5 @@ class RepositorioPainelPedidosSQL:
         )
         with abrindo(self._sessoes) as sessao:
             marcar(sessao, pedido_id, "aguardando")
-            sessao.execute(venda_do_pedido.values(excluida_em=datetime.now(UTC)))
+            sessao.execute(venda_do_pedido.values(excluida_em=agora()))
             sessao.commit()

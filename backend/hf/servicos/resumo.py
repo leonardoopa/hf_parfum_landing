@@ -1,10 +1,9 @@
 """Resumo de um período."""
 
-from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Protocol
 
-from hf.dominio.periodo import Periodo, hoje, mes_de, periodo_entre
+from hf.dominio.periodo import Periodo, Relogio, agora, hoje, mes_de, periodo_entre
 from hf.dominio.resumo import MAIS_VENDIDOS_MOSTRADOS, Resumo
 
 
@@ -12,12 +11,8 @@ class RepositorioResumo(Protocol):
     def resumir(self, periodo: Periodo, limite_de_mais_vendidos: int) -> Resumo: ...
 
 
-def _agora() -> datetime:
-    return datetime.now(UTC)
-
-
 class ServicoResumo:
-    def __init__(self, repo: RepositorioResumo, relogio: Callable[[], datetime] = _agora) -> None:
+    def __init__(self, repo: RepositorioResumo, relogio: Relogio = agora) -> None:
         self._repo = repo
         self._relogio = relogio
 

@@ -8,11 +8,16 @@ from fastapi.testclient import TestClient
 
 from hf.dominio.periodo import hoje
 
-HOJE = hoje(datetime.now(UTC))
-AMANHA = HOJE + timedelta(days=1)
-
 SAUVAGE = {"codigo": "HF05", "ml": 100, "qtd": 2}
 OUTRO = {"codigo": "HF22", "ml": 30, "qtd": 1}
+
+
+def dia_de_hoje() -> date:
+    return hoje(datetime.now(UTC))
+
+
+def amanha() -> date:
+    return dia_de_hoje() + timedelta(days=1)
 
 
 def registrar(
@@ -36,7 +41,7 @@ def fechamento(**campos: Any) -> dict[str, Any]:
     return {
         "itens": [SAUVAGE],
         "valor": 24000,
-        "data": HOJE.isoformat(),
+        "data": dia_de_hoje().isoformat(),
         "tipo": "varejo",
         "observacao": "",
     } | campos
@@ -50,6 +55,10 @@ def vender(dono: TestClient, pedido_id: int, **campos: Any) -> dict[str, Any]:
     resposta = dono.post(f"/api/painel/pedidos/{pedido_id}/vendido", json=fechamento(**campos))
     assert resposta.status_code == 201, resposta.text
     return dict(resposta.json())
+
+
+def edicao(**campos: Any) -> dict[str, Any]:
+    return fechamento(canal="whatsapp", itens=[OUTRO], valor=4500) | campos
 
 
 def lancar(dono: TestClient, **campos: Any) -> dict[str, Any]:

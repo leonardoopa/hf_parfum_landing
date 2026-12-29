@@ -183,3 +183,10 @@ def test_exige_sessao(cliente: TestClient) -> None:
     assert cliente.get("/api/painel/pedidos").status_code == 401
     assert cliente.get("/api/painel/vendas").status_code == 401
     assert cliente.get("/api/painel/resumo").status_code == 401
+
+
+@pytest.mark.parametrize("antes", ["", "abc", "0", "999", "2025-01-01.1"])
+def test_cursor_de_pedidos_invalido(dono: TestClient, pedido: int, antes: str) -> None:
+    resposta = dono.get("/api/painel/pedidos", params={"antes": antes})
+
+    assert (resposta.status_code, resposta.json()["campo"]) == (422, "antes")

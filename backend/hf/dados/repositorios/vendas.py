@@ -1,7 +1,7 @@
 """Vendas no banco. Excluir só marca a venda, para poder desfazer."""
 
-from collections.abc import Sequence
-from datetime import UTC, datetime
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from typing import cast
 
 from sqlalchemy import ColumnElement, and_, or_, select, update
@@ -12,9 +12,10 @@ from hf.dados.modelos import ItemVendaDB, PedidoDB, VendaDB
 from hf.dados.repositorios.conexao import abrindo
 from hf.dados.repositorios.pedidos import marcar
 from hf.dados.repositorios.perfumes import refs_de
+from hf.dominio.erros import ReferenciaRecusada
 from hf.dominio.pedidos import ItemComRef, Tipo
-from hf.dominio.periodo import Periodo
-from hf.dominio.vendas import CANAL_DO_SITE, Canal, DadosDaVenda, Venda
+from hf.dominio.periodo import Periodo, agora
+from hf.dominio.vendas import CANAL_DO_SITE, Canal, CursorDeVendas, DadosDaVenda, Venda
 
 
 def _itens(dados: DadosDaVenda) -> list[ItemVendaDB]:
@@ -63,10 +64,18 @@ def _montar(sessao: Session, linhas: Sequence[VendaDB]) -> list[Venda]:
     ]
 
 
-def _depois_de(sessao: Session, venda_id: int) -> ColumnElement[bool]:
-    """O que vem depois desta venda na ordem da lista: data e, no mesmo dia, id."""
-    dia = sessao.scalar(select(VendaDB.data).where(VendaDB.id == venda_id))
-    return or_(VendaDB.data < dia, and_(VendaDB.data == dia, VendaDB.id < venda_id))
+def _depois_de(cursor: CursorDeVendas) -> ColumnElement[bool]:
+    """O que vem depois desta posição na ordem da lista."""
+    no_mesmo_dia = and_(VendaDB.data == cursor.data, VendaDB.id < cursor.id)
+    return or_(VendaDB.data < cursor.data, no_mesmo_dia)
+
+
+@contextmanager
+def _traduzindo_recusa() -> Iterator[None]:
+    try:
+        yield
+    except IntegrityError as erro:
+        raise ReferenciaRecusada from erro
 
 
 class RepositorioVendasSQL:
@@ -86,7 +95,11 @@ class RepositorioVendasSQL:
             return None if linha is None else _montar(sessao, [linha])[0]
 
     def listar(
-        self, periodo: Periodo | None, canal: Canal | None, antes: int | None, limite: int
+        self,
+        periodo: Periodo | None,
+        canal: Canal | None,
+        antes: CursorDeVendas | None,
+        limite: int,
     ) -> list[Venda]:
         consulta = (
             select(VendaDB)
@@ -97,11 +110,15 @@ class RepositorioVendasSQL:
             consulta = consulta.where(VendaDB.data.between(periodo.de, periodo.ate))
         if canal is not None:
             consulta = consulta.where(VendaDB.canal == canal)
+        if antes is not None:
+            consulta = consulta.where(_depois_de(antes))
         with abrindo(self._sessoes) as sessao:
-            if antes is not None:
-                consulta = consulta.where(_depois_de(sessao, antes))
             ordem = consulta.order_by(VendaDB.data.desc(), VendaDB.id.desc())
             return _montar(sessao, sessao.scalars(ordem.limit(limite)).all())
+
+    def existe(self, venda_id: int) -> bool:
+        with abrindo(self._sessoes) as sessao:
+            return sessao.scalar(select(VendaDB.id).where(VendaDB.id == venda_id)) is not None
 
     def criar(self, dados: DadosDaVenda, canal: Canal, chave: str) -> int | None:
         """Nulo quando o banco recusa: chave já usada ou perfume que não existe mais."""
@@ -116,7 +133,7 @@ class RepositorioVendasSQL:
 
     def fechar_pedido(self, pedido_id: int, dados: DadosDaVenda) -> int | None:
         """Marca o pedido e grava a venda juntos. Nulo quando ele já está vendido ou não existe."""
-        with abrindo(self._sessoes) as sessao:
+        with abrindo(self._sessoes) as sessao, _traduzindo_recusa():
             if not marcar(sessao, pedido_id, "vendido", exceto_vendido=True):
                 return None
             linha = _nova_linha(dados, CANAL_DO_SITE, pedido_id=pedido_id)
@@ -127,7 +144,7 @@ class RepositorioVendasSQL:
     def editar(self, venda_id: int, canal: Canal, dados: DadosDaVenda) -> bool:
         """Falso quando a venda está excluída."""
         mudanca = update(VendaDB).where(VendaDB.id == venda_id, VendaDB.excluida_em.is_(None))
-        with abrindo(self._sessoes) as sessao:
+        with abrindo(self._sessoes) as sessao, _traduzindo_recusa():
             if sessao.scalar(mudanca.values(_campos(dados, canal)).returning(VendaDB.id)) is None:
                 return False
             sessao.get_one(VendaDB, venda_id).itens = _itens(dados)
@@ -139,7 +156,7 @@ class RepositorioVendasSQL:
         mudanca = update(VendaDB).where(VendaDB.id == venda_id, VendaDB.excluida_em.is_(None))
         with abrindo(self._sessoes) as sessao:
             excluida = sessao.execute(
-                mudanca.values(excluida_em=datetime.now(UTC)).returning(VendaDB.pedido_id)
+                mudanca.values(excluida_em=agora()).returning(VendaDB.pedido_id)
             ).first()
             if excluida is not None and excluida.pedido_id is not None:
                 marcar(sessao, excluida.pedido_id, "aguardando")

@@ -9,7 +9,7 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
 - `tipo` é `varejo` ou `atacado`. `canal` é `site`, `whatsapp`, `instagram` ou `feira`.
 - Erro: `{"erro": "frase em português para a pessoa", "campo": "nome do campo" | null}`. Vale também para validação (422).
 - Escritas em `/api/painel/*` exigem `Origin` igual ao endereço do site. Senão, 403.
-- Listas do painel vêm da mais nova para a mais antiga, em páginas de 30. `proximo` é o valor de `antes` da página seguinte, ou `null`.
+- Listas do painel vêm da mais nova para a mais antiga, em páginas de 30. `proximo` é o valor de `antes` da página seguinte, ou `null`. Ele é opaco: deve voltar como veio, sem ser lido nem montado. Em pedidos é um número; em vendas, um texto. `antes` malformado ou desconhecido devolve `422` com `campo: "antes"`.
 
 ## Público
 
@@ -62,7 +62,7 @@ Sessão no cookie `hf_sessao` (HttpOnly, SameSite=Lax, 30 dias, Secure em produ�
 | `POST /api/painel/pedidos/{id}/vendido` | `Fechamento` | `201 Venda`, `409` se já está vendido |
 | `POST /api/painel/pedidos/{id}/nao-fechou` | | `200 Pedido`, `409` se está vendido |
 | `POST /api/painel/pedidos/{id}/reabrir` | | `200 Pedido`. Desfaz as duas marcas. A venda ligada sai do resumo |
-| `GET /api/painel/vendas?de=&ate=&canal=&antes=` | | `{"itens": [Venda], "proximo": null}` |
+| `GET /api/painel/vendas?de=&ate=&canal=&antes=` | | `{"itens": [Venda], "proximo": "2026-12-29.41"}` |
 | `POST /api/painel/vendas` | `NovaVenda` | `201 Venda`. `200` com a mesma venda se a `chave` já existe |
 | `PUT /api/painel/vendas/{id}` | `NovaVenda` sem `chave` | `200 Venda`. Venda do site envia `canal: "site"`, que não muda |
 | `DELETE /api/painel/vendas/{id}` | | `204`. Venda de pedido devolve o pedido para `aguardando` |
@@ -112,5 +112,5 @@ type PerfumePainel = {
 };
 ```
 
-- `valor` vai de 1 a 100.000.000 centavos. `data` não pode ser futura. `observacao` tem até 500 caracteres. `codigo` de perfume segue `HF` e 2 a 4 dígitos.
+- `valor` vai de 1 a 100.000.000 centavos. `data` não pode ser futura nem anterior a `2020-01-01`. Números são inteiros JSON (`true`, `"10"` e `10.0` são recusados) e datas são texto `AAAA-MM-DD`. `observacao` tem até 500 caracteres. `codigo` de perfume segue `HF` e 2 a 4 dígitos.
 - `de` e `ate` são incluídos no período. `de` depois de `ate` devolve `422`.

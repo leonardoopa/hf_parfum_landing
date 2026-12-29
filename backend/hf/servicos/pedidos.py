@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from hf.dominio.erros import ErroDeNegocio
-from hf.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, paginar
+from hf.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, cursor_invalido, paginar
 from hf.dominio.pedidos import (
     EntradaPedido,
     Estado,
@@ -30,6 +30,8 @@ class RepositorioPainelPedidos(LeitorDePedidos, Protocol):
     def listar(
         self, estado: Estado | None, busca: str, antes: int | None, limite: int
     ) -> list[PedidoRegistrado]: ...
+
+    def existe(self, pedido_id: int) -> bool: ...
 
     def marcar_nao_fechou(self, pedido_id: int) -> bool: ...
 
@@ -81,8 +83,11 @@ class ServicoPainelPedidos:
 
     def listar(
         self, estado: Estado | None, busca: str, antes: int | None
-    ) -> Pagina[PedidoRegistrado]:
-        return paginar(self._pedidos.listar(estado, busca, antes, TAMANHO_DA_PAGINA + 1))
+    ) -> Pagina[PedidoRegistrado, int]:
+        if antes is not None and not self._pedidos.existe(antes):
+            raise cursor_invalido()
+        lidos = self._pedidos.listar(estado, busca, antes, TAMANHO_DA_PAGINA + 1)
+        return paginar(lidos, lambda pedido: pedido.id)
 
     def nao_fechou(self, pedido_id: int) -> PedidoRegistrado:
         mudou = self._pedidos.marcar_nao_fechou(pedido_id)

@@ -1,13 +1,19 @@
 """Vendas: as confirmadas a partir de um pedido e as lançadas pelo dono."""
 
-from collections.abc import Callable
-from datetime import UTC, datetime
 from typing import Protocol
 
-from hf.dominio.erros import ErroDeNegocio
-from hf.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, paginar
-from hf.dominio.periodo import Periodo, hoje
-from hf.dominio.vendas import Canal, DadosDaVenda, Venda, canal_apos_edicao, conferir
+from hf.dominio.erros import ErroDeNegocio, ReferenciaRecusada
+from hf.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, cursor_invalido, paginar
+from hf.dominio.periodo import Periodo, Relogio, agora, hoje
+from hf.dominio.vendas import (
+    Canal,
+    CursorDeVendas,
+    DadosDaVenda,
+    Venda,
+    canal_apos_edicao,
+    conferir,
+    cursor_de,
+)
 from hf.servicos.catalogo import RepositorioPerfumes, exigir_conhecidos
 from hf.servicos.pedidos import LeitorDePedidos, exigir_pedido
 
@@ -18,8 +24,14 @@ class RepositorioVendas(Protocol):
     def da_chave(self, chave: str) -> Venda | None: ...
 
     def listar(
-        self, periodo: Periodo | None, canal: Canal | None, antes: int | None, limite: int
+        self,
+        periodo: Periodo | None,
+        canal: Canal | None,
+        antes: CursorDeVendas | None,
+        limite: int,
     ) -> list[Venda]: ...
+
+    def existe(self, venda_id: int) -> bool: ...
 
     def criar(self, dados: DadosDaVenda, canal: Canal, chave: str) -> int | None: ...
 
@@ -30,10 +42,6 @@ class RepositorioVendas(Protocol):
     def excluir(self, venda_id: int) -> None: ...
 
     def restaurar(self, venda_id: int) -> bool: ...
-
-
-def _agora() -> datetime:
-    return datetime.now(UTC)
 
 
 def _venda_inexistente() -> ErroDeNegocio:
@@ -50,7 +58,7 @@ class ServicoVendas:
         vendas: RepositorioVendas,
         perfumes: RepositorioPerfumes,
         pedidos: LeitorDePedidos,
-        relogio: Callable[[], datetime] = _agora,
+        relogio: Relogio = agora,
     ) -> None:
         self._vendas = vendas
         self._perfumes = perfumes
@@ -58,9 +66,12 @@ class ServicoVendas:
         self._relogio = relogio
 
     def listar(
-        self, periodo: Periodo | None, canal: Canal | None, antes: int | None
-    ) -> Pagina[Venda]:
-        return paginar(self._vendas.listar(periodo, canal, antes, TAMANHO_DA_PAGINA + 1))
+        self, periodo: Periodo | None, canal: Canal | None, antes: CursorDeVendas | None
+    ) -> Pagina[Venda, CursorDeVendas]:
+        if antes is not None and not self._vendas.existe(antes.id):
+            raise cursor_invalido()
+        lidos = self._vendas.listar(periodo, canal, antes, TAMANHO_DA_PAGINA + 1)
+        return paginar(lidos, cursor_de)
 
     def lancar(self, dados: DadosDaVenda, canal: Canal, chave: str) -> tuple[Venda, bool]:
         """Devolve a venda da chave e se ela foi criada agora."""
@@ -77,7 +88,11 @@ class ServicoVendas:
         return guardada, False
 
     def fechar_pedido(self, pedido_id: int, dados: DadosDaVenda) -> Venda:
-        venda_id = self._vendas.fechar_pedido(pedido_id, self._conferida(dados))
+        conferidos = self._conferida(dados)
+        try:
+            venda_id = self._vendas.fechar_pedido(pedido_id, conferidos)
+        except ReferenciaRecusada as recusa:
+            raise _item_inexistente() from recusa
         if venda_id is None:
             exigir_pedido(self._pedidos, pedido_id)
             raise ErroDeNegocio("Este pedido já está vendido.", status=409)
@@ -85,7 +100,12 @@ class ServicoVendas:
 
     def editar(self, venda_id: int, dados: DadosDaVenda, canal: Canal) -> Venda:
         canal = canal_apos_edicao(self._existente(venda_id).canal, canal)
-        if not self._vendas.editar(venda_id, canal, self._conferida(dados)):
+        conferidos = self._conferida(dados)
+        try:
+            editada = self._vendas.editar(venda_id, canal, conferidos)
+        except ReferenciaRecusada as recusa:
+            raise _item_inexistente() from recusa
+        if not editada:
             raise _venda_inexistente()
         return self._existente(venda_id)
 

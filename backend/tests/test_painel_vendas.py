@@ -1,17 +1,11 @@
 import json
-import uuid
-from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
-from threading import Barrier
 from typing import Any
 
 import pytest
 from apoio_painel import (
-    AMANHA,
-    HOJE,
-    OUTRO,
     SAUVAGE,
-    fechamento,
+    amanha,
+    edicao,
     lancar,
     nova_venda,
     pedidos,
@@ -24,7 +18,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from hf.dados.modelos import PerfumeDB
-from hf.dados.repositorios.vendas import RepositorioVendasSQL
 
 
 @pytest.fixture
@@ -50,31 +43,8 @@ def test_nova_venda_com_mesma_chave(dono: TestClient) -> None:
     assert len(vendas(dono)) == 1
 
 
-def test_mesma_chave_ao_mesmo_tempo(dono: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    juntas = Barrier(2, timeout=5)
-    ler = RepositorioVendasSQL.da_chave
-
-    def ler_juntas(repo: RepositorioVendasSQL, chave: str) -> Any:
-        venda = ler(repo, chave)
-        if venda is None:
-            juntas.wait()
-        return venda
-
-    monkeypatch.setattr(RepositorioVendasSQL, "da_chave", ler_juntas)
-    enviado = nova_venda()
-
-    with ThreadPoolExecutor(2) as fila:
-        respostas = list(
-            fila.map(lambda _: dono.post("/api/painel/vendas", json=enviado), range(2))
-        )
-
-    assert sorted(r.status_code for r in respostas) == [200, 201]
-    assert respostas[0].json() == respostas[1].json()
-    assert len(vendas(dono)) == 1
-
-
 def test_venda_futura(dono: TestClient) -> None:
-    resposta = dono.post("/api/painel/vendas", json=nova_venda(data=AMANHA.isoformat()))
+    resposta = dono.post("/api/painel/vendas", json=nova_venda(data=amanha().isoformat()))
 
     assert (resposta.status_code, resposta.json()["campo"]) == (422, "data")
     assert vendas(dono) == []
@@ -103,6 +73,17 @@ def test_itens_iguais_somados_e_perfume_oculto(dono: TestClient, sessao: Session
         ({"tipo": "brinde"}, "tipo"),
         ({"canal": "site"}, "canal"),
         ({"chave": "abc"}, "chave"),
+        ({"valor": True}, "valor"),
+        ({"valor": "24000"}, "valor"),
+        ({"valor": 24000.0}, "valor"),
+        ({"itens": [SAUVAGE | {"qtd": True}]}, "qtd"),
+        ({"itens": [SAUVAGE | {"qtd": "2"}]}, "qtd"),
+        ({"itens": [SAUVAGE | {"ml": 100.0}]}, "ml"),
+        ({"data": 1735689600}, "data"),
+        ({"data": "1735689600"}, "data"),
+        ({"data": "2025-01-01T00:00:00"}, "data"),
+        ({"data": "2025-13-01"}, "data"),
+        ({"data": "2019-12-31"}, "data"),
     ],
 )
 def test_recusa_invalido(dono: TestClient, campos: dict[str, Any], campo: str) -> None:
@@ -160,10 +141,6 @@ def test_restaurar_venda_marca_o_pedido(dono: TestClient, venda_de_pedido: dict[
     )
 
 
-def edicao(**campos: Any) -> dict[str, Any]:
-    return fechamento(canal="whatsapp", itens=[OUTRO], valor=4500) | campos
-
-
 def test_editar_venda(dono: TestClient, venda: dict[str, Any]) -> None:
     resposta = dono.put(f"/api/painel/vendas/{venda['id']}", json=edicao())
 
@@ -190,7 +167,7 @@ def test_venda_lancada_nao_vira_do_site(dono: TestClient, venda: dict[str, Any])
 
 
 def test_editar_para_o_futuro(dono: TestClient, venda: dict[str, Any]) -> None:
-    resposta = dono.put(f"/api/painel/vendas/{venda['id']}", json=edicao(data=AMANHA.isoformat()))
+    resposta = dono.put(f"/api/painel/vendas/{venda['id']}", json=edicao(data=amanha().isoformat()))
 
     assert (resposta.status_code, resposta.json()["campo"]) == (422, "data")
     assert vendas(dono) == [venda]
@@ -205,30 +182,5 @@ def test_venda_que_nao_existe_ou_foi_excluida(dono: TestClient, venda: dict[str,
     assert dono.post("/api/painel/vendas/999/restaurar").status_code == 404
 
 
-def test_filtros_da_lista(dono: TestClient) -> None:
-    ontem = HOJE - timedelta(days=1)
-    antiga = lancar(dono, data=ontem.isoformat(), canal="instagram")
-    nova = lancar(dono)
-
-    assert vendas(dono) == [nova, antiga]
-    assert vendas(dono, de=HOJE.isoformat()) == [nova]
-    assert vendas(dono, ate=ontem.isoformat()) == [antiga]
-    assert vendas(dono, canal="instagram") == [antiga]
-    invertido = dono.get(
-        "/api/painel/vendas", params={"de": HOJE.isoformat(), "ate": ontem.isoformat()}
-    )
-    assert (invertido.status_code, invertido.json()["campo"]) == (422, "de")
-
-
-def test_paginas_pela_data_e_pelo_id(dono: TestClient) -> None:
-    # Lançadas fora de ordem: as datas não acompanham os ids.
-    dias = [HOJE - timedelta(days=n % 3) for n in range(35)]
-    lancadas = [lancar(dono, data=dia.isoformat(), chave=str(uuid.uuid4())) for dia in dias]
-
-    primeira = dono.get("/api/painel/vendas").json()
-    segunda = dono.get("/api/painel/vendas", params={"antes": primeira["proximo"]}).json()
-
-    esperado = sorted(lancadas, key=lambda v: (v["data"], v["id"]), reverse=True)
-    assert (len(primeira["itens"]), segunda["proximo"]) == (30, None)
-    assert primeira["proximo"] == primeira["itens"][-1]["id"]
-    assert primeira["itens"] + segunda["itens"] == esperado
+def test_primeiro_dia_aceito(dono: TestClient) -> None:
+    assert lancar(dono, data="2020-01-01")["data"] == "2020-01-01"

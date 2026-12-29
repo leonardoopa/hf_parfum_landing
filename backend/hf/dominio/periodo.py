@@ -1,13 +1,19 @@
 """Dias civis de São Paulo."""
 
 from calendar import monthrange
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
 from hf.dominio.erros import ErroDeNegocio
 
 FUSO = ZoneInfo("America/Sao_Paulo")
+Relogio = Callable[[], datetime]
+
+
+def agora() -> datetime:
+    return datetime.now(UTC)
 
 
 @dataclass(frozen=True)

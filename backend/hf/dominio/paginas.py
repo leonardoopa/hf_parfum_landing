@@ -1,25 +1,25 @@
 """Listas do painel, uma página por vez."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+
+from hf.dominio.erros import ErroDeNegocio
 
 TAMANHO_DA_PAGINA = 30
 
 
-class Numerado(Protocol):
-    @property
-    def id(self) -> int: ...
-
-
 @dataclass(frozen=True)
-class Pagina[T: Numerado]:
+class Pagina[T, C]:
     itens: tuple[T, ...]
-    proximo: int | None
+    proximo: C | None  # onde a próxima página começa
 
 
-def paginar[T: Numerado](lidos: Sequence[T]) -> Pagina[T]:
+def cursor_invalido() -> ErroDeNegocio:
+    return ErroDeNegocio("Não foi possível continuar a lista. Recarregue a página.", campo="antes")
+
+
+def paginar[T, C](lidos: Sequence[T], cursor_de: Callable[[T], C]) -> Pagina[T, C]:
     """Recebe um a mais que a página: se ele veio, há próxima."""
     itens = tuple(lidos[:TAMANHO_DA_PAGINA])
-    proximo = itens[-1].id if len(lidos) > TAMANHO_DA_PAGINA else None
+    proximo = cursor_de(itens[-1]) if len(lidos) > TAMANHO_DA_PAGINA else None
     return Pagina(itens, proximo)

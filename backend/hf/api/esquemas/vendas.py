@@ -1,30 +1,67 @@
 """Formato das vendas e do resumo do painel, conforme docs/contrato-api.md."""
 
 import datetime as dt
+import re
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
 from hf.api.esquemas.pedidos import ItemComRefResposta, ItemEntrada
-from hf.dominio.paginas import Pagina
+from hf.dominio.paginas import Pagina, cursor_invalido
 from hf.dominio.pedidos import ITENS_MAXIMOS, Item, Tipo
-from hf.dominio.vendas import OBSERVACAO_MAXIMA, VALOR_MAXIMO, Canal, DadosDaVenda, Venda
+from hf.dominio.vendas import (
+    OBSERVACAO_MAXIMA,
+    VALOR_MAXIMO,
+    Canal,
+    CursorDeVendas,
+    DadosDaVenda,
+    Venda,
+)
+
+FORMATO_DO_DIA = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+FORMATO_DO_CURSOR = re.compile(rf"({FORMATO_DO_DIA})\.([0-9]{{1,19}})")
+ID_MAXIMO = 2**63 - 1
 
 
-def _gravavel(texto: str) -> str:
+def gravavel(texto: str) -> str:
     """Metade solta de um par UTF-16 passa pelo JSON, mas não entra no banco."""
     texto.encode()
     return texto
 
 
-Observacao = Annotated[str, Field(max_length=OBSERVACAO_MAXIMA), AfterValidator(_gravavel)]
+Observacao = Annotated[str, Field(max_length=OBSERVACAO_MAXIMA), AfterValidator(gravavel)]
+
+
+def _dia_por_extenso(valor: object) -> object:
+    """Só o texto AAAA-MM-DD: número de segundos ou data com hora não são um dia."""
+    if not isinstance(valor, str) or not re.fullmatch(FORMATO_DO_DIA, valor):
+        raise ValueError("Use uma data AAAA-MM-DD.")
+    return valor
+
+
+Dia = Annotated[dt.date, BeforeValidator(_dia_por_extenso)]
+
+
+def ler_cursor(texto: str) -> CursorDeVendas:
+    partes = FORMATO_DO_CURSOR.fullmatch(texto)
+    if partes is None or not 1 <= int(partes[2]) <= ID_MAXIMO:
+        raise cursor_invalido()
+    try:
+        data = dt.date.fromisoformat(partes[1])
+    except ValueError as erro:
+        raise cursor_invalido() from erro
+    return CursorDeVendas(data, int(partes[2]))
+
+
+def escrever_cursor(cursor: CursorDeVendas) -> str:
+    return f"{cursor.data.isoformat()}.{cursor.id}"
 
 
 class Fechamento(BaseModel):
     itens: list[ItemEntrada] = Field(min_length=1, max_length=ITENS_MAXIMOS)
-    valor: int = Field(ge=1, le=VALOR_MAXIMO)
-    data: dt.date
+    valor: int = Field(strict=True, ge=1, le=VALOR_MAXIMO)
+    data: Dia
     tipo: Tipo
     observacao: Observacao
 
@@ -63,13 +100,13 @@ class VendaResposta(BaseModel):
 
 class PaginaDeVendas(BaseModel):
     itens: list[VendaResposta]
-    proximo: int | None
+    proximo: str | None
 
     @classmethod
-    def de(cls, pagina: Pagina[Venda]) -> Self:
+    def de(cls, pagina: Pagina[Venda, CursorDeVendas]) -> Self:
         return cls(
             itens=[VendaResposta.model_validate(venda) for venda in pagina.itens],
-            proximo=pagina.proximo,
+            proximo=None if pagina.proximo is None else escrever_cursor(pagina.proximo),
         )
 
 

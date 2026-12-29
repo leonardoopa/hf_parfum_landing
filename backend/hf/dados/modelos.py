@@ -1,15 +1,12 @@
 """Tabelas do banco."""
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 
 from sqlalchemy import JSON, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from hf.dados.base import Base, DataHoraUTC
-
-
-def _agora() -> datetime:
-    return datetime.now(UTC)
+from hf.dominio.periodo import agora
 
 
 class PerfumeDB(Base):
@@ -41,7 +38,7 @@ class PedidoDB(Base):
     estado: Mapped[str] = mapped_column(String(10), default="aguardando", index=True)
     total: Mapped[int | None]
     total_visto: Mapped[int | None]
-    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=_agora)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
 
     itens: Mapped[list["ItemPedidoDB"]] = relationship(cascade="all, delete-orphan")
 
@@ -68,7 +65,7 @@ class VendaDB(Base):
     valor: Mapped[int]
     data: Mapped[date] = mapped_column(index=True)
     observacao: Mapped[str] = mapped_column(String(500), default="")
-    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=_agora)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
     excluida_em: Mapped[datetime | None] = mapped_column(DataHoraUTC)
 
     itens: Mapped[list["ItemVendaDB"]] = relationship(cascade="all, delete-orphan")
@@ -95,5 +92,5 @@ class SessaoDB(Base):
     __tablename__ = "sessoes"
 
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    criada_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=_agora)
+    criada_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
     expira_em: Mapped[datetime] = mapped_column(DataHoraUTC)

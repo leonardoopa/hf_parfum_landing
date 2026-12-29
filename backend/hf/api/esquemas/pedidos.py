@@ -1,10 +1,10 @@
 """Formato dos pedidos, conforme docs/contrato-api.md."""
 
 from datetime import datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from hf.dominio.paginas import Pagina
 from hf.dominio.pedidos import (
@@ -24,16 +24,26 @@ FORMATO_DO_CODIGO = f"^[{LETRAS_DO_CODIGO}]{{{TAMANHO_DO_CODIGO}}}$"
 TOTAL_MAXIMO = 10**12
 
 
+def _inteiro(valor: object) -> object:
+    """`true`, "100" e 100.0 passariam como número."""
+    if type(valor) is not int:
+        raise ValueError("Envie um número inteiro.")
+    return valor
+
+
+Mililitros = Annotated[Literal[100, 30], BeforeValidator(_inteiro)]
+
+
 class ItemEntrada(BaseModel):
     codigo: str
-    ml: Literal[100, 30]
-    qtd: int = Field(ge=1, le=QTD_MAXIMA)
+    ml: Mililitros
+    qtd: int = Field(strict=True, ge=1, le=QTD_MAXIMA)
 
 
 class PedidoEntrada(BaseModel):
     id: UUID
     codigo: str = Field(pattern=FORMATO_DO_CODIGO)
-    total: int | None = Field(ge=0, le=TOTAL_MAXIMO)
+    total: int | None = Field(strict=True, ge=0, le=TOTAL_MAXIMO)
     itens: list[ItemEntrada] = Field(min_length=1, max_length=ITENS_MAXIMOS)
 
     def para_dominio(self) -> EntradaPedido:
@@ -82,7 +92,7 @@ class PaginaDePedidos(BaseModel):
     proximo: int | None
 
     @classmethod
-    def de(cls, pagina: Pagina[PedidoRegistrado]) -> Self:
+    def de(cls, pagina: Pagina[PedidoRegistrado, int]) -> Self:
         return cls(
             itens=[PedidoDoPainel.model_validate(pedido) for pedido in pagina.itens],
             proximo=pagina.proximo,

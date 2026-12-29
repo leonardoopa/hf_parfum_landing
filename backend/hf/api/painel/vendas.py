@@ -1,11 +1,17 @@
 """Vendas do painel: as do site e as lançadas."""
 
-from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 
-from hf.api.esquemas.vendas import NovaVenda, PaginaDeVendas, VendaEditada, VendaResposta
+from hf.api.esquemas.vendas import (
+    Dia,
+    NovaVenda,
+    PaginaDeVendas,
+    VendaEditada,
+    VendaResposta,
+    ler_cursor,
+)
 from hf.api.painel.parametros import Id
 from hf.dependencias import obter_servico_vendas
 from hf.dominio.periodo import periodo_entre
@@ -20,12 +26,13 @@ Servico = Annotated[ServicoVendas, Depends(obter_servico_vendas)]
 @rotas.get("")
 def listar(
     servico: Servico,
-    de: date | None = None,
-    ate: date | None = None,
+    de: Dia | None = None,
+    ate: Dia | None = None,
     canal: Canal | None = None,
-    antes: Id | None = None,
+    antes: str | None = None,
 ) -> PaginaDeVendas:
-    return PaginaDeVendas.de(servico.listar(periodo_entre(de, ate), canal, antes))
+    cursor = None if antes is None else ler_cursor(antes)
+    return PaginaDeVendas.de(servico.listar(periodo_entre(de, ate), canal, cursor))
 
 
 @rotas.post("", status_code=201)
