@@ -1,0 +1,44 @@
+version: 2
+
+# O GitHub lê este arquivo no ramo principal; os pedidos de atualização vão para a staging.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      npm:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /backend
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      uv:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      docker:
+        patterns: ["*"]
