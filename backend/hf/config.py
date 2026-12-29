@@ -1,5 +1,6 @@
 """Configuração lida do ambiente."""
 
+import re
 from ipaddress import IPv4Network, IPv6Network, ip_network
 from pathlib import Path
 from typing import Self
@@ -10,10 +11,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 TAMANHO_MINIMO_DA_CHAVE = 32
 ENDERECOS_DA_PROPRIA_MAQUINA = ("localhost", "127.0.0.1")
+NUMERO_DO_WHATSAPP = re.compile(r"[0-9]{10,15}")
+# Esquema, nome e porta. Só a barra final é tolerada; caminho, consulta e espaço, não.
+SO_A_ORIGEM = re.compile(r"https?://[^/?#@\s]+/?")
 
 
 def _endereco_publico_valido(endereco: str) -> bool:
-    """Endereço completo. Sem https, só na própria máquina."""
+    """Só a origem. Sem https, só na própria máquina."""
+    if not SO_A_ORIGEM.fullmatch(endereco):
+        return False
     try:
         partes = urlsplit(endereco)
         _ = partes.port  # acusa porta que não é número
@@ -56,15 +62,15 @@ class Configuracao(BaseSettings):
     def _exigir_em_producao(self) -> Self:
         if not self.producao:
             return self
-        if not self.whatsapp:
-            raise ValueError("Em produção, defina HF_WHATSAPP.")
-        if len(self.chave) < TAMANHO_MINIMO_DA_CHAVE:
+        if not NUMERO_DO_WHATSAPP.fullmatch(self.whatsapp):
+            raise ValueError("Em produção, HF_WHATSAPP precisa de 10 a 15 dígitos, sem mais nada.")
+        if len(self.chave.strip()) < TAMANHO_MINIMO_DA_CHAVE:
             raise ValueError(f"Em produção, HF_CHAVE precisa de {TAMANHO_MINIMO_DA_CHAVE} letras.")
         # O padrão aponta para a própria máquina: em produção o endereço tem de ser dito.
         informada = "url_publica" in self.model_fields_set
         if not informada or not _endereco_publico_valido(self.url_publica):
             raise ValueError(
-                "Em produção, defina HF_URL_PUBLICA com o endereço completo do site, "
+                "Em produção, defina HF_URL_PUBLICA com o endereço do site, sem caminho, "
                 "como https://loja.com.br. Sem https, só em localhost ou 127.0.0.1."
             )
         return self

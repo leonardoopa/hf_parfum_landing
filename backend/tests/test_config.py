@@ -32,6 +32,12 @@ def test_producao_completa_e_aceita() -> None:
         "http://loja.exemplo",
         "http://localhost.exemplo",
         "https://loja.exemplo:porta",
+        "https://loja.exemplo/painel",
+        "https://loja.exemplo?a=1",
+        "https://loja.exemplo#a",
+        "https://dono@loja.exemplo",
+        "https://loja .exemplo",
+        " https://loja.exemplo",
     ],
 )
 def test_producao_exige_o_endereco_publico(
@@ -47,10 +53,38 @@ def test_producao_exige_o_endereco_publico(
 
 
 @pytest.mark.parametrize(
-    "endereco", ["https://loja.exemplo", "http://localhost:8080", "http://127.0.0.1:8100"]
+    "endereco",
+    [
+        "https://loja.exemplo",
+        "https://loja.exemplo/",
+        "http://localhost:8080",
+        "http://127.0.0.1:81",
+    ],
 )
 def test_producao_aceita_https_e_a_propria_maquina(endereco: str) -> None:
     Configuracao(producao=True, whatsapp="5581999030349", chave="x" * 32, url_publica=endereco)
+
+
+@pytest.mark.parametrize(
+    ("variaveis", "nome"),
+    [
+        ({"whatsapp": "+5581999030349"}, "HF_WHATSAPP"),
+        ({"whatsapp": "81 99903-0349"}, "HF_WHATSAPP"),
+        ({"whatsapp": "123456789"}, "HF_WHATSAPP"),
+        ({"whatsapp": "1" * 16}, "HF_WHATSAPP"),
+        ({"chave": " " * 40}, "HF_CHAVE"),
+    ],
+)
+def test_producao_recusa_numero_e_chave_mal_escritos(
+    monkeypatch: pytest.MonkeyPatch, variaveis: dict[str, str], nome: str
+) -> None:
+    validas = {"whatsapp": "5581999030349", "chave": "x" * 32}
+    for chave, valor in (validas | variaveis).items():
+        monkeypatch.setenv(f"HF_{chave.upper()}", valor)
+    monkeypatch.setenv("HF_URL_PUBLICA", "https://loja.exemplo")
+
+    with pytest.raises(ValidationError, match=nome):
+        Configuracao(producao=True)
 
 
 def test_le_variaveis_com_prefixo(monkeypatch: pytest.MonkeyPatch) -> None:
