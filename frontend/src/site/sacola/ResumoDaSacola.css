@@ -4,27 +4,8 @@
   background: var(--s1);
 }
 
-.resumo-medidor {
-  display: block;
-  width: 100%;
-  height: 3px;
+.resumo .medidor {
   margin-block: 14px 18px;
-  border: 0;
-  background: var(--ln);
-  appearance: none;
-}
-
-.resumo-medidor::-webkit-progress-bar {
-  background: var(--ln);
-}
-
-.resumo-medidor::-webkit-progress-value {
-  background: var(--br);
-  transition: width 0.6s var(--e);
-}
-
-.resumo-medidor::-moz-progress-bar {
-  background: var(--br);
 }
 
 .resumo-total {
@@ -52,20 +33,6 @@
   font-size: 18px;
 }
 
-.resumo-enviado {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 16px;
-}
-
-.resumo-enviado .botao {
-  min-height: var(--alvo);
-  padding: 0 16px;
-}
-
 @media (max-width: 760px) {
   .resumo {
     padding-inline: var(--margem);
@@ -79,7 +46,7 @@
     line-height: 1.4;
   }
 
-  .resumo-medidor {
+  .resumo .medidor {
     margin-block: 10px;
   }
 
@@ -94,9 +61,5 @@
 
   .resumo > .botao {
     min-height: 52px;
-  }
-
-  .resumo-enviado {
-    margin-top: 10px;
   }
 }
