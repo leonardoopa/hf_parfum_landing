@@ -1,5 +1,6 @@
 import type { SyntheticEvent } from "react";
 import { filtrar } from "../../dominio/busca";
+import { plural } from "../../dominio/texto";
 import type { Genero } from "../../dominio/tipos";
 import { useCatalogo } from "../contexto";
 import "../segmentos.css";
@@ -15,6 +16,11 @@ const GENEROS: [Genero | null, string][] = [
   ["f", "Femininos"],
 ];
 
+const contagem = (quantos: number) =>
+  quantos === 0
+    ? "Nenhum perfume encontrado"
+    : `${quantos} ${plural(quantos, "perfume encontrado", "perfumes encontrados")}`;
+
 // A lista já mudou enquanto se digitava: enviar só recolhe o teclado do celular.
 function recolherTeclado(evento: SyntheticEvent<HTMLFormElement>) {
   evento.preventDefault();
@@ -26,6 +32,7 @@ type Props = { filtro: Filtro; aoMudar: (filtro: Filtro) => void };
 export function Filtros({ filtro, aoMudar }: Props) {
   const { perfumes } = useCatalogo();
   const { texto, genero } = filtro;
+  const quantos = (opcao: Genero | null) => filtrar(perfumes, { texto, genero: opcao }).length;
   return (
     <>
       <form className="busca" role="search" onSubmit={recolherTeclado}>
@@ -51,10 +58,13 @@ export function Filtros({ filtro, aoMudar }: Props) {
             aria-pressed={genero === opcao}
             onClick={() => aoMudar({ ...filtro, genero: opcao })}
           >
-            {nome}, {filtrar(perfumes, { texto, genero: opcao }).length}
+            {nome}, {quantos(opcao)}
           </button>
         ))}
       </div>
+      <p className="vh" role="status">
+        {texto.trim() !== "" && contagem(quantos(genero))}
+      </p>
     </>
   );
 }

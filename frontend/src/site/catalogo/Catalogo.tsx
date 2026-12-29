@@ -14,11 +14,6 @@ import { SemResultado } from "./SemResultado";
 
 const PRIMEIROS = 12;
 
-const contagem = (quantos: number) =>
-  quantos === 0
-    ? "Nenhum perfume encontrado"
-    : `${quantos} ${plural(quantos, "perfume encontrado", "perfumes encontrados")}`;
-
 export function Catalogo() {
   const { perfumes } = useCatalogo();
   const { itens, mudar } = useSacola();
@@ -68,9 +63,6 @@ export function Catalogo() {
           </div>
           <Filtros filtro={filtro} aoMudar={setFiltro} />
         </div>
-        <p className="vh" role="status">
-          {buscando && contagem(achados.length)}
-        </p>
         <p className="vh" role="status">
           {aviso}
         </p>
