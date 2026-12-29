@@ -7,8 +7,12 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from hf.config import Configuracao
+from hf.dados.base import criar_sessoes
 from hf.dados.modelos import PerfumeDB, PrecoDB
+from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
 from hf.dados.semente import semear
+from hf.dominio.erros import BancoIndisponivel
+from hf.servicos.catalogo import ServicoCatalogo
 
 
 def _catalogo(cliente: TestClient) -> Any:
@@ -78,13 +82,31 @@ def test_banco_fora_do_ar_usa_ultima_copia(
     assert resposta.status_code == 200 and len(resposta.json()["perfumes"]) == 52
 
 
-def test_banco_fora_do_ar_sem_copia(cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_copia_existe_antes_do_primeiro_pedido(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _derrubar_banco(monkeypatch)
 
     resposta = cliente.get("/api/catalogo")
 
-    assert resposta.status_code == 503
-    assert resposta.json()["campo"] is None and resposta.json()["erro"]
+    assert resposta.status_code == 200 and len(resposta.json()["perfumes"]) == 52
+
+
+def test_sem_copia_o_servico_repassa_a_falha(
+    config: Configuracao, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    servico = ServicoCatalogo(RepositorioPerfumesSQL(criar_sessoes(config.banco)))
+    _derrubar_banco(monkeypatch)
+
+    with pytest.raises(BancoIndisponivel):
+        servico.publico()
+
+
+def test_todos_os_perfumes_semeados_tem_foto(cliente: TestClient) -> None:
+    fotos = [p["foto"] for p in _catalogo(cliente)["perfumes"]]
+
+    assert len(fotos) == 52 and all(fotos)
+    assert all(cliente.get(foto).status_code == 200 for foto in fotos)
 
 
 def test_saude(cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -92,7 +114,10 @@ def test_saude(cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
 
     _derrubar_banco(monkeypatch)
 
-    assert cliente.get("/saude").status_code == 503
+    resposta = cliente.get("/saude")
+
+    assert resposta.status_code == 503
+    assert resposta.json()["campo"] is None and resposta.json()["erro"]
 
 
 def test_semente_nao_repete(sessao: Session, config: Configuracao) -> None:

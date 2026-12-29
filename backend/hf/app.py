@@ -27,6 +27,7 @@ def criar_app(config: Configuracao) -> FastAPI:
     app.state.config = config
     app.state.sessoes = sessoes
     app.state.servico_catalogo = ServicoCatalogo(RepositorioPerfumesSQL(sessoes), config.originais)
+    app.state.servico_catalogo.publico()  # guarda a primeira cópia boa
     registrar_erros(app)
     app.include_router(rotas)
     if config.originais:
