@@ -144,6 +144,23 @@ test("mexer no formulário durante a gravação não libera um segundo envio", a
   expect(api.enviados("POST /pedidos/1/vendido")).toHaveLength(1);
 });
 
+test("fechar à força durante a gravação não perde a falha", async () => {
+  const api = abrirPainel("/painel/pedidos", { pedidos: [varejo] });
+  await conferir("K7P2");
+  const soltar = api.segurar("POST /pedidos/1/vendido");
+  api.falhar("POST /pedidos/1/vendido", "sem rede");
+  await tocar("Confirmar venda");
+
+  await userEvent.keyboard("{Escape}{Escape}");
+  expect(await folha()).toBeTruthy();
+  await act(async () => soltar());
+
+  expect(await screen.findByText(/Não houve resposta/)).toBeTruthy();
+  expect(botao("Tentar de novo")).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 test("erro de um campo aparece no campo, venha da tela ou do servidor", async () => {
   const api = abrirPainel("/painel/pedidos", { pedidos: [varejo] });
   await conferir("K7P2");

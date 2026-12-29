@@ -20,8 +20,8 @@ afterEach(() => {
 
 const tarefas = () => act(async () => void (await new Promise((pronto) => setTimeout(pronto, 5))));
 
-const folha = (aoFechar: () => void) => (
-  <Folha titulo="Conferir venda" aoFechar={aoFechar} rodape={null}>
+const folha = (aoFechar: () => void, ocupada = false) => (
+  <Folha titulo="Conferir venda" aoFechar={aoFechar} ocupada={ocupada} rodape={null}>
     conteúdo
   </Folha>
 );
@@ -45,4 +45,22 @@ test("fecha pelo botão e pelo teclado", async () => {
   screen.getByRole<HTMLDialogElement>("dialog").close();
   await tarefas();
   expect(aoFechar).toHaveBeenCalledTimes(2);
+});
+
+// o Chrome fecha na segunda vez seguida, mesmo com "cancel" impedido
+test("ocupada, continua aberta mesmo que o navegador feche", async () => {
+  const aoFechar = vi.fn();
+  const { rerender } = render(folha(aoFechar, true));
+  const dialogo = screen.getByRole<HTMLDialogElement>("dialog");
+  expect(dialogo.getAttribute("closedby")).toBe("none");
+
+  dialogo.close();
+  await tarefas();
+  expect(dialogo.open).toBe(true);
+  expect(aoFechar).not.toHaveBeenCalled();
+
+  rerender(folha(aoFechar));
+  dialogo.close();
+  await tarefas();
+  expect(aoFechar).toHaveBeenCalledOnce();
 });

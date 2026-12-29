@@ -17,13 +17,17 @@ export function Folha({ titulo, subtitulo, aoFechar, ocupada, rodape, children }
   const id = useId();
   const dialogo = useRef<HTMLDialogElement>(null);
   const cabeca = useRef<HTMLHeadingElement>(null);
-  const aoFecharSozinha = useEffectEvent(aoFechar);
+  const fechouSozinha = useEffectEvent(() => {
+    // navegador sem `closedby`: o segundo Esc seguido fecha, mesmo com "cancel" impedido
+    if (ocupada) dialogo.current?.showModal();
+    else aoFechar();
+  });
 
   // antes de sair do documento, para o navegador devolver o foco a quem abriu
   useLayoutEffect(() => {
     const elemento = dialogo.current!;
     // "close" chega atrasado: pode ser de antes de reabrir
-    const fechou = () => elemento.open || aoFecharSozinha();
+    const fechou = () => elemento.open || fechouSozinha();
     elemento.showModal();
     elemento.addEventListener("close", fechou);
     cabeca.current?.focus();
@@ -38,6 +42,7 @@ export function Folha({ titulo, subtitulo, aoFechar, ocupada, rodape, children }
       ref={dialogo}
       className="folha"
       aria-labelledby={id}
+      closedby={ocupada ? "none" : "closerequest"}
       onCancel={(evento) => ocupada && evento.preventDefault()}
     >
       <header>
