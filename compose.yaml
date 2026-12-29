@@ -3,7 +3,8 @@ services:
     build: .
     env_file: .env
     ports:
-      - "8080:8000"
+      # Só a própria máquina alcança: de fora, o caminho é o proxy com HTTPS.
+      - "127.0.0.1:8080:8000"
     volumes:
       - dados:/dados
     restart: unless-stopped

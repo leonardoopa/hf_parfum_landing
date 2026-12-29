@@ -14,8 +14,10 @@ docker compose up -d --build
 ```
 
 O site abre em http://localhost:8080 e o painel em http://localhost:8080/painel.
+A porta só atende a própria máquina.
 
-Fora da própria máquina, o site precisa de HTTPS, normalmente com um proxy reverso na frente.
+Para publicar, o site precisa de HTTPS, com um proxy reverso na mesma máquina apontando para
+`127.0.0.1:8080`.
 Coloque o endereço público em `HF_URL_PUBLICA`: o painel só aceita mudanças vindas dele.
 
 ### Atrás de um proxy reverso
@@ -25,6 +27,13 @@ Defina `HF_PROXIES_CONFIAVEIS` com o endereço ou a rede do proxy, e faça o pro
 para todos juntos, e qualquer um consegue trancar o dono para fora do painel errando a senha.
 Liste só o que é mesmo o proxy, porque quem está nessa lista pode dizer qual é o endereço do
 visitante.
+
+Com o proxy na mesma máquina, o site o enxerga pelo endereço de saída da rede do Docker.
+Para ver qual é:
+
+```sh
+docker inspect "$(docker compose ps -q site)" -f '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}'
+```
 
 ## Criar a conta ou trocar a senha
 
