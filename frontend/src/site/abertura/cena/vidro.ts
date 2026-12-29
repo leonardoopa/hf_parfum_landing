@@ -7,7 +7,7 @@ export const px = (medida: number) => medida / 144;
 export const CORPO = { largura: px(283), altura: px(426), fundura: px(118), canto: px(20) };
 const LIQUIDO = {
   topo: CORPO.altura / 2 - px(27),
-  base: -CORPO.altura / 2 + px(40),
+  base: -CORPO.altura / 2 + px(26),
   meiaLargura: CORPO.largura / 2 - px(16),
   meiaFundura: CORPO.fundura / 2 - px(15),
 };
@@ -31,7 +31,7 @@ const FORMAS = /* glsl */ `
     p.y -= MEIO;
     float v = p.y / LIQUIDO.y, h = p.x / LIQUIDO.x;
     p.x += sign(p.x) * (.046 * (1. - v * v) + .005 * sin(p.y * 6. + p.z * 5.));
-    p.y -= .062 * (1. - h * h) * smoothstep(.55, 1., -v);
+    p.y -= .115 * (1. - h * h) * smoothstep(.55, 1., -v);
     return p;
   }
   float cavidade(vec3 p) { return caixa(moldar(p), LIQUIDO, .11); }
@@ -56,8 +56,8 @@ const FORMAS = /* glsl */ `
     float t = .012;
     for (int i = 0; i < 14; i++) {
       float s = -cavidade(o + d * t);
-      if (s < .0012) break;
-      t += s * .94;
+      if (s < -.001) break;
+      t += max(s * .94, .006);
     }
     return t;
   }
@@ -76,15 +76,16 @@ const FORMAS = /* glsl */ `
 const OPTICA = /* glsl */ `
   uniform mat3 giro;
   float ponto; // tamanho de um pixel da tela sobre o vidro
-  const vec3 ABSORVE = vec3(.12, .10, .62);
+  const vec3 ABSORVE = vec3(.12, .10, .55);
   const vec3 GRAFITE = vec3(.050, .058, .066);
 
   vec3 contraluz(vec3 q) {
-    vec2 d = (q.xy - vec2(-.3, -.4)) * vec2(.80, .50);
-    return vec3(1., .985, .93) * (.50 + .40 * exp(-dot(d, d) * 1.3));
+    vec2 d = (q.xy - vec2(-.3, 0.)) * vec2(.80, .50);
+    return vec3(1., .985, .93) * (.60 + .28 * exp(-dot(d, d) * 1.3));
   }
   vec3 atrasDoFrasco(vec3 q, vec3 d) {
-    return (GRAFITE + .07 * contraluz(q)) * detras(d);
+    float painel = smoothstep(1.35, 2.3, abs(atan(d.x, d.z))) * (1. - smoothstep(.75, .98, abs(d.y)));
+    return (GRAFITE + .88 * contraluz(q) * vec3(.94, .98, 1.05)) * mix(.4, 1., painel);
   }
   // Luzes estreitas, que só aparecem como fios nas quinas arredondadas.
   vec3 fios(vec3 d) {
@@ -116,11 +117,12 @@ const OPTICA = /* glsl */ `
     vec3 q = saida(o, d, normal);
     vec3 fora = refract(d, -normal, VIDRO);
     float nitido = longeDaQuina(q);
+    vec3 fio = .75 * contraluz(q);
     if (dot(fora, fora) > .5) {
-      float passa = smoothstep(0., .45, dot(fora, normal));
+      float passa = .45 + .55 * smoothstep(0., .45, dot(fora, normal));
       fora = giro * fora;
-      vec3 luz = nitido * (estudio(fora, .16) + .35 * fios(fora)) + atrasDoFrasco(q, fora);
-      return passa * luz * vec3(.93, .97, .95);
+      vec3 luz = estudio(fora, .16) + .35 * fios(fora) + atrasDoFrasco(q, fora);
+      return mix(fio, passa * luz * vec3(.93, .97, .95), nitido);
     }
     vec3 volta = reflect(d, normal);
     vec3 r = saida(q - normal * .002, volta, normal);
@@ -128,8 +130,9 @@ const OPTICA = /* glsl */ `
     float molhado = 1. - smoothstep(-.05, .05, cavidade(meio));
     fora = refract(volta, -normal, VIDRO);
     fora = giro * (dot(fora, fora) > .5 ? fora : volta);
-    vec3 limpo = nitido * (.6 * estudio(fora, .16) + .25 * fios(fora)) + atrasDoFrasco(r, fora);
-    return mix(limpo, contraluz(meio) * exp(-ABSORVE * 1.4), molhado) * vec3(.88, .94, .90);
+    vec3 limpo = .6 * estudio(fora, .16) + .25 * fios(fora) + atrasDoFrasco(r, fora);
+    vec3 cor = mix(limpo, contraluz(meio) * exp(-ABSORVE * 1.4), molhado);
+    return mix(fio, cor * vec3(.88, .94, .90), nitido);
   }
   float tubo(vec3 o, vec3 d) {
     vec3 p = o - d * (o.z / d.z);
@@ -150,22 +153,34 @@ const OPTICA = /* glsl */ `
     float menisco = (1. - smoothstep(.030, .050, borda)) * noTopo;
     vec3 cor = contraluz(q) * exp(-ABSORVE * (caminho * 1.2 + menisco * 2.6));
     cor *= mix(vec3(1.), vec3(.40, .35, .14), menisco);
-    cor *= 1. - vec3(.16, .17, .34) * (1. - abs(paredeDeDentro(q).z));
-    cor *= 1. - .38 * (1. - smoothstep(.012, .030, borda)) * (1. - menisco);
+    cor *= 1. - vec3(.04, .04, .12) * (1. - abs(paredeDeDentro(q).z));
+    float contorno = (1. - smoothstep(.012, .030, borda)) * smoothstep(.3, .9, abs(parede.z));
+    cor *= 1. - .38 * contorno * (1. - menisco);
     cor *= 1. - tubo(o, d);
-    cor += .5 * pow(rente, 4.) * estudio(giro * reflect(d, parede), .2);
+    cor += .2 * pow(rente, 4.) * estudio(giro * reflect(d, parede), .2);
     float fundura = -cavidade(o + d * caminho * .5);
     return mix(atraves(q, d), cor, smoothstep(0., 1.5 * ponto, fundura));
   }
-  // Fora do perfume, a parede grossa dobra a imagem dele em riscos.
+  // Fora do perfume, a parede grossa dobra a luz em faixas claras e fios escuros.
   vec3 parede(vec3 o, vec3 d, float perto) {
-    float risco = faixa(perto, .020, .009, .006) + .55 * faixa(perto, .062, .010, .008);
-    float claro = faixa(perto, .040, .008, .008);
-    float base = o.y + CORPO.y;
-    float sombra = faixa(base, .125, .022, .03);
-    claro += 1.3 * faixa(base, .045, .012, .02);
-    vec3 reflexo = vec3(.42, .40, .12) * sombra * (.10 + .35 * smoothstep(.55, .95, abs(o.x)));
-    return atraves(o, d) * (1. - .55 * risco - .4 * sombra) + (.16 * claro + reflexo) * contraluz(o);
+    float risco = faixa(perto, .018, .006, .006) + .5 * faixa(perto, .060, .005, .006);
+    float claro = faixa(perto, .038, .008, .008);
+    float base = o.y + CORPO.y, h = abs(o.x) / CORPO.x;
+    float quina = smoothstep(.72, .95, h);
+    float degrau = faixa(base, .150 + .016 * (1. - h * h), .003 + .020 * quina, .012);
+    claro += 1.6 * faixa(base, .092, .026, .016);
+    risco += .5 * faixa(base, .052, .002, .006) * (1. - smoothstep(.2, .5, h));
+    vec3 cor = atraves(o, d) * (1. - .5 * risco) + .16 * claro * contraluz(o);
+    return cor * mix(vec3(1.), mix(vec3(.58, .58, .44), vec3(.36, .37, .14), quina), degrau);
+  }
+  // Nas quinas de baixo e nos ombros o vidro quebra a luz em pontos claros e escuros.
+  vec3 quebrar(vec3 cor, vec3 o, vec3 d) {
+    vec2 r = vec2(CORPO.x - abs(o.x) - .17, CORPO.y - abs(o.y) - .17) / vec2(.15, .11);
+    float peso = exp(-1.1 * dot(r, r)) * (o.y < 0. ? 1. : .55);
+    float onda = sin(r.x * 5.5 + 2.4 * sin(r.y * 4.3 + d.x * 5.) + sign(o.x) * 1.3)
+      * sin(r.y * 6.5 + 2.1 * sin(r.x * 3.1 - d.y * 6.) + r.x * 2.5);
+    cor *= 1. - .55 * peso * smoothstep(.45, .9, -onda);
+    return cor + vec3(.95, .95, .90) * peso * smoothstep(.62, .95, onda);
   }
 `;
 
@@ -184,7 +199,7 @@ const FRAGMENTO = /* glsl */ `
     float perto;
     float t = ateOLiquido(lugar, dentro, perto);
     vec3 cor = t < 0. ? parede(lugar, dentro, perto) : perfume(lugar + dentro * t, dentro);
-    cor = gargalo(lugar, dentro, cor);
+    cor = gargalo(lugar, dentro, quebrar(cor, lugar, dentro));
     float raso = clamp(1. - dot(-vista, normal), 0., 1.);
     float brilho = .04 + .96 * pow(raso, 5.);
     vec3 volta = giro * reflect(vista, normal);
