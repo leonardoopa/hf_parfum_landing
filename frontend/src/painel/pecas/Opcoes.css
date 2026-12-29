@@ -1,0 +1,51 @@
+.opcoes {
+  display: flex;
+}
+
+.opcoes button {
+  flex: 1 1 auto;
+  min-height: 46px;
+  margin-left: -1px;
+  padding: 0 8px;
+  border: 1px solid var(--bd);
+  border-radius: 0;
+  background: none;
+  color: var(--t2);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--e),
+    color 0.2s var(--e);
+}
+
+.opcoes button:first-child {
+  margin-left: 0;
+}
+
+.opcoes button:hover {
+  color: var(--tx);
+}
+
+.opcoes button:focus-visible {
+  z-index: 1;
+}
+
+.opcoes button[aria-pressed="true"] {
+  border-color: var(--tx);
+  background: var(--tx);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .opcoes {
+    display: inline-flex;
+  }
+
+  .opcoes button {
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+}
