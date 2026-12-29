@@ -1,5 +1,6 @@
+import { reais } from "../dominio/dinheiro";
 import type { Tipo } from "../dominio/tipos";
-import type { Canal, EstadoDoPedido } from "./api";
+import type { Canal, EstadoDoPedido, Pedido } from "./api";
 
 export const NOME_DO_CANAL: Record<Canal, string> = {
   site: "Site",
@@ -22,3 +23,20 @@ export function contar(quantos: number, um: string, varios = `${um}s`): string {
 }
 
 export const contarUnidades = (quantas: number) => contar(quantas, "unidade");
+
+/** O valor no meio de uma frase, sem quebrar a linha entre "R$" e o número. */
+export const reaisNaFrase = (centavos: number) => reais(centavos).replace(" ", "\u00a0");
+
+/** O preço pode mudar entre o cliente abrir a página e enviar o pedido. */
+export function avisoDeTotal({ divergente, total, total_visto }: Pedido): string | null {
+  if (!divergente) return null;
+  const visto =
+    total_visto === null
+      ? "O cliente não viu o total no site."
+      : `O cliente viu ${reaisNaFrase(total_visto)} no site.`;
+  const calculado =
+    total === null
+      ? "Com 10 ou mais unidades, o pedido é de atacado."
+      : `Pelos preços da loja, são ${reaisNaFrase(total)}.`;
+  return `${visto} ${calculado}`;
+}

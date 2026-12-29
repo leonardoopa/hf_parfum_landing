@@ -1,0 +1,45 @@
+.pedidos {
+  display: grid;
+  gap: 20px;
+}
+
+.pedidos-filtros {
+  display: grid;
+  gap: 16px;
+}
+
+.pedidos-aviso {
+  padding: 14px 16px;
+  border: 1px solid var(--tx);
+  font-weight: 500;
+}
+
+.pedidos-vazio {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-block: 24px;
+}
+
+.pedidos-vazio > :first-child {
+  font-size: 21px;
+}
+
+.pedidos > .botao {
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .pedidos-filtros {
+    grid-template-columns: 1fr 260px;
+    align-items: end;
+  }
+
+  .pedidos-filtros .opcoes {
+    justify-self: start;
+  }
+
+  .pedidos-filtros .campo input {
+    min-height: 46px;
+  }
+}

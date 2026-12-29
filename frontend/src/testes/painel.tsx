@@ -1,10 +1,13 @@
-import { render } from "@testing-library/react";
+import { configure, render } from "@testing-library/react";
 import { vi } from "vitest";
 import { App } from "../painel/App";
 import { ProvedorDaSessao } from "../painel/sessao";
 import { criarApiFalsa, type ApiFalsa } from "./apiFalsa";
 import "./dialogo";
 import type { Banco } from "./rotasFalsas";
+
+// a primeira tela de cada arquivo demora mais de 1 s quando a máquina está ocupada
+configure({ asyncUtilTimeout: 4000 });
 
 /** Terça, 29 de dezembro de 2026, 15:00 em São Paulo. */
 export const AGORA = new Date("2026-12-29T18:00:00Z");

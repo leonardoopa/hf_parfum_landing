@@ -1,4 +1,4 @@
-import { total, unidades } from "../dominio/sacola";
+import { mudar, total, unidades } from "../dominio/sacola";
 import type { Item } from "../dominio/tipos";
 import type { Canal, Pedido, Venda } from "../painel/api";
 import { diaDe } from "../painel/periodo";
@@ -16,12 +16,12 @@ const codigoDe = (n: number) => letra(n * 7 + 9) + letra(n * 3 + 25) + letra(n *
 
 function itensDe(n: number): Item[] {
   const atacado = n % 6 === 2;
-  const linhas = atacado ? 9 : 1 + (n % 3);
-  return Array.from({ length: linhas }, (_, i) => ({
-    codigo: i ? perfumes[(n * 5 + i * 7) % perfumes.length]!.codigo : PREFERIDOS[n % 8]!,
-    ml: (n + i) % 3 === 0 ? 30 : 100,
-    qtd: atacado ? 2 + ((n + i) % 4) : 1 + ((n + i) % 2),
-  }));
+  const linhas = Array.from({ length: atacado ? 9 : 1 + (n % 3) }, (_, i) => i);
+  return linhas.reduce<Item[]>((itens, i) => {
+    const codigo = i ? perfumes[(n * 5 + i * 7) % perfumes.length]!.codigo : PREFERIDOS[n % 8]!;
+    const ml = (n + i) % 3 === 0 ? 30 : 100;
+    return mudar(itens, codigo, ml, atacado ? 2 + ((n + i) % 4) : 1 + ((n + i) % 2));
+  }, []);
 }
 
 function pedidoDe(n: number, agora: Date): Pedido {
