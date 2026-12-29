@@ -8,6 +8,7 @@ import {
   estado,
   mergulho,
   saidaDoTexto,
+  visaoDoTexto,
 } from "./tempo";
 
 test("ciclo de 3,6 s sem emenda", () => {
@@ -47,18 +48,38 @@ test("o texto sai antes de a névoa fechar, e a cena só dorme depois de abrir",
   expect(cenaNaTela(1.9)).toBe(false);
 });
 
-test("só acusa lentidão com média acima de 24 ms em 60 quadros", () => {
-  const medir = (ms: number) => {
-    const lento = criarMedidor();
-    return Array.from({ length: 60 }, () => lento(ms));
-  };
-  expect(medir(16)).not.toContain(true);
-  expect(medir(24)).not.toContain(true);
-  expect(medir(30).indexOf(true)).toBe(59);
+test("em pé, o texto some na metade do caminho", () => {
+  expect(visaoDoTexto(0, true)).toBe(1);
+  expect(visaoDoTexto(0.31, false)).toBeCloseTo(0.5);
+  expect(visaoDoTexto(0.31, true)).toBeCloseTo(0);
+  expect(visaoDoTexto(0.4, true)).toBe(0);
+  expect(visaoDoTexto(0.5, false)).toBe(0);
 });
 
-test("a volta de uma pausa não conta como quadro lento", () => {
+/** Em qual quadro sai o primeiro aviso de lentidão; -1 se não sai. */
+function primeiroAviso(duracoes: number[]) {
   const lento = criarMedidor();
-  lento(8000);
-  expect(Array.from({ length: 60 }, () => lento(16))).not.toContain(true);
+  return duracoes.map((ms) => lento(ms)).indexOf(true);
+}
+const quadros = (quantos: number, ms: number) => Array.from({ length: quantos }, () => ms);
+
+test("só acusa lentidão com média acima de 24 ms em 60 quadros", () => {
+  expect(primeiroAviso(quadros(600, 16))).toBe(-1);
+  expect(primeiroAviso(quadros(600, 24))).toBe(-1);
+  expect(primeiroAviso(quadros(60, 25))).toBeGreaterThan(50);
+});
+
+test("quadros muito longos contam, e o aviso não espera os 60", () => {
+  expect(primeiroAviso(quadros(60, 300))).toBeGreaterThan(5);
+  expect(primeiroAviso(quadros(60, 300))).toBeLessThan(20);
+});
+
+test("um tranco isolado não decide sozinho", () => {
+  expect(primeiroAviso([8000, ...quadros(59, 16)])).toBe(-1);
+});
+
+test("30 quadros por segundo firmes são o ritmo da tela, não lentidão", () => {
+  expect(primeiroAviso(quadros(600, 1000 / 30))).toBe(-1);
+  const oscilando = quadros(300, 0).map((_, i) => (i % 2 ? 50 : 1000 / 60));
+  expect(primeiroAviso(oscilando)).toBeGreaterThan(0);
 });

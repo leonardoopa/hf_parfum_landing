@@ -17,23 +17,35 @@ export function estado(segundos: number) {
 // Daqui para baixo, `p` é a rolagem medida em alturas de tela.
 export const mergulho = (p: number) => suave(0, 0.95, p);
 export const saidaDoTexto = (p: number) => suave(0.12, 0.5, p);
+/** Opacidade do texto. Em pé o frasco desce sobre ele, que sai na metade do caminho. */
+export const visaoDoTexto = (p: number, emPe: boolean) =>
+  Math.max(0, 1 - saidaDoTexto(p) * (emPe ? 2 : 1));
 export const cobertura = (p: number) => suave(0.42, 0.98, p);
 export const clareira = (p: number) => suave(1.12, 1.82, p);
 export const cenaNaTela = (p: number) => p < 1.9;
 
-const INTERVALO_DE_PAUSA = 250;
+/** Teto por quadro, para um tranco isolado não decidir a média sozinho. */
+const QUADRO_MAXIMO = 120;
 
-/** Devolve uma função que recebe a duração de cada quadro e acusa média lenta. */
+// Com economia de bateria, o celular segura a tela em 30 quadros por segundo.
+const ritmoDe30 = (ms: number) => Math.abs(ms - 1000 / 30) < 3;
+
+/**
+ * Devolve uma função que recebe a duração de cada quadro e acusa média lenta.
+ * Avisa assim que a média dos `quadros` já não tem como ficar no limite.
+ */
 export function criarMedidor(limite = 24, quadros = 60) {
   let soma = 0;
   let contados = 0;
+  let a30 = 0;
   return (ms: number): boolean => {
-    if (ms > INTERVALO_DE_PAUSA) return false;
-    soma += ms;
+    soma += Math.min(ms, QUADRO_MAXIMO);
     contados += 1;
-    if (contados < quadros) return false;
-    const lento = soma / contados > limite;
-    soma = contados = 0;
+    if (ritmoDe30(ms)) a30 += 1;
+    const estourou = soma > limite * quadros;
+    if (!estourou && contados < quadros) return false;
+    const lento = estourou && a30 < contados * 0.9;
+    soma = contados = a30 = 0;
     return lento;
   };
 }

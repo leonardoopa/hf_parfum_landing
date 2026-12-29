@@ -18,6 +18,8 @@ export type OpcoesDaCena = {
 };
 
 const PASSO_MAXIMO = 50;
+/** Os trancos da abertura da página, em ms, não dizem nada sobre o aparelho. */
+const AQUECIMENTO = 1000;
 
 async function carregarRotulo() {
   const textura = await new TextureLoader().loadAsync(rotuloPreto);
@@ -34,6 +36,7 @@ export function iniciarCena(canvas: HTMLCanvasElement, opcoes: OpcoesDaCena): Ce
   let correndo = true;
   let agendado = 0;
   let anterior = 0;
+  let desenhado = 0;
 
   const rolagem = () => window.scrollY / canvas.clientHeight;
 
@@ -52,6 +55,7 @@ export function iniciarCena(canvas: HTMLCanvasElement, opcoes: OpcoesDaCena): Ce
     const naTela = cenaNaTela(p);
     canvas.style.visibility = naTela ? "visible" : "hidden";
     if (naTela) palco?.desenhar(tempo, p);
+    if (fim.signal.aborted) return false;
     opcoes.aoRolar(p);
     return naTela;
   }
@@ -59,8 +63,9 @@ export function iniciarCena(canvas: HTMLCanvasElement, opcoes: OpcoesDaCena): Ce
   function passar(agora: number) {
     const ms = anterior ? agora - anterior : 0;
     agendado = 0;
+    desenhado += ms;
     if (correndo) tempo += Math.min(ms, PASSO_MAXIMO) / 1000;
-    if (correndo && medirLentidao(ms)) palco?.aliviar();
+    if (correndo && desenhado > AQUECIMENTO && medirLentidao(ms)) palco?.aliviar();
     const continua = mostrar() && correndo;
     anterior = continua ? agora : 0;
     if (continua) agendar();
@@ -69,7 +74,7 @@ export function iniciarCena(canvas: HTMLCanvasElement, opcoes: OpcoesDaCena): Ce
   async function preparar() {
     const rotulo = await carregarRotulo();
     if (fim.signal.aborted) return rotulo.dispose();
-    const novo = montarPalco(canvas, rotulo);
+    const novo = montarPalco(canvas, rotulo, falhar);
     palco = novo;
     novo.remedir();
     await novo.compilar();
@@ -81,6 +86,7 @@ export function iniciarCena(canvas: HTMLCanvasElement, opcoes: OpcoesDaCena): Ce
   }
   const falhar = () => {
     if (fim.signal.aborted) return;
+    fim.abort();
     parar();
     opcoes.aoFalhar?.();
   };

@@ -9,6 +9,8 @@ const gpu = vi.hoisted(() => ({
   dispose: vi.fn(),
   forceContextLoss: vi.fn(),
   compileAsync: vi.fn(() => Promise.resolve()),
+  debug: { onShaderError: undefined as undefined | ((...erro: unknown[]) => void) },
+  info: { programs: [] as { getUniforms: () => void }[] },
 }));
 
 vi.mock("three", async (original) => ({
@@ -28,6 +30,7 @@ const aoRolar = vi.fn();
 const aoFalhar = vi.fn();
 const rotulo = new Texture<HTMLImageElement>();
 const canvas = document.createElement("canvas");
+const contexto = { getProgramInfoLog: () => "", getShaderInfoLog: () => "" };
 Object.defineProperties(canvas, {
   clientWidth: { value: 400 },
   clientHeight: { value: ALTURA },
@@ -119,10 +122,20 @@ test("dorme com a aba escondida", () => {
   expect(quadros.size).toBe(1);
 });
 
-test("aparelho lento perde resolução, no máximo duas vezes", () => {
+test.each([
+  ["lento", 400, 40],
+  ["lentíssimo", 60, 300],
+])("aparelho %s perde resolução, no máximo duas vezes", (_, quantos, ms) => {
   gpu.setPixelRatio.mockClear();
-  for (let i = 0; i < 400; i++) passarQuadro(40);
+  for (let i = 0; i < quantos; i++) passarQuadro(ms);
   expect(gpu.setPixelRatio).toHaveBeenCalledTimes(2);
+});
+
+test("os trancos do primeiro segundo não contam", () => {
+  gpu.setPixelRatio.mockClear();
+  for (let i = 0; i < 10; i++) passarQuadro(110);
+  for (let i = 0; i < 200; i++) passarQuadro(16);
+  expect(gpu.setPixelRatio).not.toHaveBeenCalled();
 });
 
 test("encerrar deixa zero quadros agendados e libera a placa de vídeo", async () => {
@@ -136,6 +149,63 @@ test("encerrar deixa zero quadros agendados e libera a placa de vídeo", async (
   rolarAte(0.2);
   cena.continuar();
   document.dispatchEvent(new Event("visibilitychange"));
+  expect(quadros.size).toBe(0);
+});
+
+async function reiniciar() {
+  cena.encerrar();
+  await vi.waitFor(() => expect(gpu.forceContextLoss).toHaveBeenCalled());
+  vi.clearAllMocks();
+  quadros.clear();
+  cena = iniciarCena(canvas, { aoRolar, aoFalhar });
+}
+
+test("sair enquanto o rótulo carrega não cria a cena e solta o rótulo", async () => {
+  let entregar = () => {};
+  vi.spyOn(TextureLoader.prototype, "loadAsync").mockReturnValue(
+    new Promise((pronto) => (entregar = () => pronto(rotulo))),
+  );
+  const soltarRotulo = vi.spyOn(rotulo, "dispose");
+  await reiniciar();
+  soltarRotulo.mockClear();
+
+  cena.encerrar();
+  entregar();
+  await vi.waitFor(() => expect(soltarRotulo).toHaveBeenCalledOnce());
+  expect(gpu.setSize).not.toHaveBeenCalled();
+  expect(quadros.size).toBe(0);
+  expect(aoFalhar).not.toHaveBeenCalled();
+});
+
+test("sair enquanto os shaders compilam só solta a placa depois de compilar", async () => {
+  let compilar = () => {};
+  gpu.compileAsync.mockReturnValueOnce(new Promise((pronto) => (compilar = pronto)));
+  await reiniciar();
+  await vi.waitFor(() => expect(gpu.compileAsync).toHaveBeenCalledOnce());
+
+  cena.encerrar();
+  await Promise.resolve();
+  expect(gpu.dispose).not.toHaveBeenCalled();
+
+  compilar();
+  await vi.waitFor(() => expect(gpu.forceContextLoss).toHaveBeenCalledOnce());
+  expect(gpu.dispose).toHaveBeenCalledOnce();
+  expect(quadros.size).toBe(0);
+  expect(aoFalhar).not.toHaveBeenCalled();
+});
+
+test("shader recusado pelo aparelho avisa antes do primeiro quadro", async () => {
+  const recusar = () => gpu.debug.onShaderError?.(contexto, {}, {}, {});
+  gpu.info.programs = [{ getUniforms: recusar }];
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await reiniciar();
+  await vi.waitFor(() => expect(aoFalhar).toHaveBeenCalledOnce());
+  gpu.info.programs = [];
+
+  expect(quadros.size).toBe(0);
+  expect(aoRolar).not.toHaveBeenCalled();
+  cena.continuar();
+  rolarAte(0.2);
   expect(quadros.size).toBe(0);
 });
 

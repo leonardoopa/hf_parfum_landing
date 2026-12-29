@@ -38,8 +38,12 @@ function soltarObjetos(cena: Scene) {
 }
 
 /** Junta frasco, névoa, cortina e câmera, e desenha um instante qualquer deles. */
-export function montarPalco(canvas: HTMLCanvasElement, rotulo: Texture) {
+export function montarPalco(canvas: HTMLCanvasElement, rotulo: Texture, aoFalhar: () => void) {
   const renderizador = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderizador.debug.onShaderError = (gl, programa, _, fragmento) => {
+    console.error(gl.getProgramInfoLog(programa), gl.getShaderInfoLog(fragmento));
+    aoFalhar();
+  };
   const cena = new Scene();
   const frasco = criarFrasco(rotulo);
   const nevoa = criarNevoa(canvas.clientWidth < TELA_PEQUENA);
@@ -93,7 +97,11 @@ export function montarPalco(canvas: HTMLCanvasElement, rotulo: Texture) {
       dimensionar();
       return true;
     },
-    compilar: () => renderizador.compileAsync(cena, camera),
+    async compilar() {
+      await renderizador.compileAsync(cena, camera);
+      // o three só confere um shader no primeiro uso, e o da cortina seria no meio da rolagem
+      renderizador.info.programs?.forEach((programa) => programa.getUniforms());
+    },
     desenhar(tempo: number, p: number) {
       const dentro = mergulho(p);
       const fechada = cobertura(p);
