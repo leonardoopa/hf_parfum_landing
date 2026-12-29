@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { emDestaque, filtrar } from "../../dominio/busca";
-import { unidades } from "../../dominio/sacola";
+import { LIMITE_POR_ITEM, quantidade, unidades } from "../../dominio/sacola";
 import { plural } from "../../dominio/texto";
 import type { Ml } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
@@ -42,6 +42,10 @@ export function Catalogo() {
   const alternar = (codigo: string, abrir: boolean) =>
     setAberto((atual) => (abrir ? codigo : atual === codigo ? null : atual));
   const por = (codigo: string, ml: Ml) => {
+    if (quantidade(itens, codigo, ml) >= LIMITE_POR_ITEM) {
+      setAviso(`${codigo} de ${ml} mL já está no limite de ${LIMITE_POR_ITEM} unidades.`);
+      return;
+    }
     mudar(codigo, ml, 1);
     const total = unidades(itens) + 1;
     setAviso(

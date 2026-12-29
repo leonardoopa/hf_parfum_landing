@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import type { Perfume } from "../../dominio/tipos";
 import { catalogo } from "../../testes/catalogo";
 import { ProvedorDoCatalogo } from "../contexto";
+import { CHAVE, gravar } from "../sacola/guardado";
 import { Catalogo } from "./Catalogo";
 
 const comFoto = (perfume: Perfume) => ({ ...perfume, foto: `/fotos/${perfume.codigo}-1.webp` });
@@ -111,6 +112,18 @@ test("pôr na sacola anuncia e marca a quantidade no tamanho", async () => {
   const avisos = screen.getAllByRole("status").map((aviso) => aviso.textContent);
   expect(avisos).toContain("HF05 de 100 mL na sacola. Total de 2 unidades.");
   expect(botao.textContent).toContain("100 mL (2)");
+});
+
+test("no limite de 999, avisa em vez de anunciar mais uma", async () => {
+  const itens = [{ codigo: "HF05", ml: 100 as const, qtd: 999 }];
+  gravar(localStorage, { itens, enviado: null, rascunho: null });
+  window.dispatchEvent(new StorageEvent("storage", { key: CHAVE }));
+  abrir();
+
+  await userEvent.click(within(cartao("HF05")).getByRole("button", { name: /100 mL/ }));
+
+  expect(screen.getByText("HF05 de 100 mL já está no limite de 999 unidades.")).toBeTruthy();
+  expect(screen.queryByText(/1000/)).toBeNull();
 });
 
 test("busca filtra ao digitar, junto com o gênero, e anuncia a contagem", async () => {
