@@ -1,14 +1,11 @@
 """Pedidos do site no banco."""
 
-from collections.abc import Iterator
-from contextlib import contextmanager
-
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from hf.dados.modelos import ItemPedidoDB, PedidoDB
-from hf.dominio.erros import BancoIndisponivel
+from hf.dados.repositorios.conexao import abrindo
 from hf.dominio.pedidos import NovoPedido
 
 
@@ -36,23 +33,15 @@ class RepositorioPedidosSQL:
         self._sessoes = sessoes
 
     def codigo_de(self, uid: str) -> str | None:
-        with self._abrindo() as sessao:
+        with abrindo(self._sessoes) as sessao:
             return sessao.scalar(select(PedidoDB.codigo).where(PedidoDB.uid == uid))
 
     def gravar(self, pedido: NovoPedido) -> bool:
         """Falso quando o banco recusa: `uid` já gravado ou perfume que não existe mais."""
-        with self._abrindo() as sessao:
+        with abrindo(self._sessoes) as sessao:
             sessao.add(_para_linha(pedido))
             try:
                 sessao.commit()
             except IntegrityError:
                 return False
         return True
-
-    @contextmanager
-    def _abrindo(self) -> Iterator[Session]:
-        try:
-            with self._sessoes() as sessao:
-                yield sessao
-        except SQLAlchemyError as erro:
-            raise BancoIndisponivel from erro
