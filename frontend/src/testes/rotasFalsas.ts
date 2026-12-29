@@ -1,7 +1,6 @@
 import { unidades } from "../dominio/sacola";
 import type { Tipo } from "../dominio/tipos";
 import type { Canal, Fechamento, Pedido, Resumo, Venda } from "../painel/api";
-import { diaDe } from "../painel/periodo";
 import {
   erro,
   ok,
@@ -14,6 +13,7 @@ import {
   type Rotas,
 } from "./bancoFalso";
 import { comRef } from "./exemplos";
+import { recusaDaVenda, somarIguais } from "./regrasDeVenda";
 import { ROTAS_DE_PERFUMES } from "./rotasDePerfumes";
 import { ROTAS_DE_VENDAS } from "./rotasDeVendas";
 
@@ -21,10 +21,10 @@ export const SENHA = "senha-de-teste";
 const LIMITE_DE_ERROS = 10;
 
 const JA_VENDIDO = erro(409, "Este pedido já está vendido.");
-const pedidoDe = (banco: Banco, id: string) => banco.pedidos.find((p) => p.id === Number(id))!;
+const pedidoDe = (banco: Banco, id: string) => banco.pedidos.find((p) => p.id === Number(id));
 
-function trocarPedido(banco: Banco, id: string, mudanca: Partial<Pedido>): Pedido {
-  const novo = { ...pedidoDe(banco, id), ...mudanca };
+function trocarPedido(banco: Banco, pedido: Pedido, mudanca: Partial<Pedido>): Pedido {
+  const novo = { ...pedido, ...mudanca };
   banco.pedidos = banco.pedidos.map((pedido) => (pedido.id === novo.id ? novo : pedido));
   return novo;
 }
@@ -58,42 +58,57 @@ const trocarSenha: Rota = (banco, { corpo }) => {
   return vazio;
 };
 
+const CURSOR_DESCONHECIDO = erro(
+  422,
+  "Não foi possível continuar a lista. Recarregue a página.",
+  "antes",
+);
+
 const listarPedidos: Rota = (banco, { consulta }) => {
-  const estado = consulta.get("estado");
-  const busca = consulta.get("busca") ?? "";
-  const antes = Number(consulta.get("antes") ?? Infinity);
+  const [estado, antes] = [consulta.get("estado"), consulta.get("antes")];
+  const busca = (consulta.get("busca") ?? "").toUpperCase();
+  if (antes !== null && !pedidoDe(banco, antes)) return CURSOR_DESCONHECIDO;
   const achados = banco.pedidos
-    .filter((p) => (!estado || p.estado === estado) && p.codigo.includes(busca) && p.id < antes)
+    .filter((p) => (!estado || p.estado === estado) && p.codigo.startsWith(busca))
+    .filter((p) => antes === null || p.id < Number(antes))
     .sort((a, b) => b.id - a.id);
   const itens = achados.slice(0, POR_PAGINA);
   return ok({ itens, proximo: achados.length > POR_PAGINA ? itens.at(-1)!.id : null });
 };
 
+const PEDIDO_NAO_ENCONTRADO = erro(404, "Pedido não encontrado.");
+
 const vendido: Rota = (banco, { id, corpo }, agora) => {
-  if (pedidoDe(banco, id).estado === "vendido") return JA_VENDIDO;
   const fechamento = corpo as Fechamento;
-  if (fechamento.data > diaDe(agora)) return erro(422, "A data não pode ser futura.", "data");
+  const recusa = recusaDaVenda(fechamento, banco, agora);
+  if (recusa) return recusa;
+  const pedido = pedidoDe(banco, id);
+  if (!pedido) return PEDIDO_NAO_ENCONTRADO;
+  if (pedido.estado === "vendido") return JA_VENDIDO;
   const venda: Venda = {
     ...fechamento,
     id: proximoId(banco.vendas),
-    pedido_codigo: pedidoDe(banco, id).codigo,
+    pedido_codigo: pedido.codigo,
     canal: "site",
-    itens: comRef(fechamento.itens),
+    itens: comRef(somarIguais(fechamento.itens)),
   };
   banco.vendas.push(venda);
-  trocarPedido(banco, id, { estado: "vendido", venda_id: venda.id });
+  trocarPedido(banco, pedido, { estado: "vendido", venda_id: venda.id });
   return ok(venda, 201);
 };
 
 const naoFechou: Rota = (banco, { id }) => {
-  if (pedidoDe(banco, id).estado === "vendido") return JA_VENDIDO;
-  return ok(trocarPedido(banco, id, { estado: "nao_fechou" }));
+  const pedido = pedidoDe(banco, id);
+  if (!pedido) return PEDIDO_NAO_ENCONTRADO;
+  if (pedido.estado === "vendido") return JA_VENDIDO;
+  return ok(trocarPedido(banco, pedido, { estado: "nao_fechou" }));
 };
 
 const reabrir: Rota = (banco, { id }) => {
-  const { venda_id } = pedidoDe(banco, id);
-  banco.vendas = banco.vendas.map((v) => (v.id === venda_id ? { ...v, excluida: true } : v));
-  return ok(trocarPedido(banco, id, { estado: "aguardando", venda_id: null }));
+  const pedido = pedidoDe(banco, id);
+  if (!pedido) return PEDIDO_NAO_ENCONTRADO;
+  banco.vendas = banco.vendas.map((v) => (v.id === pedido.venda_id ? { ...v, excluida: true } : v));
+  return ok(trocarPedido(banco, pedido, { estado: "aguardando", venda_id: null }));
 };
 
 function somar(vendas: Venda[]) {

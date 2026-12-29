@@ -1,5 +1,4 @@
-import type { Fechamento, NovaVenda, Pedido, Venda, VendaEditada } from "../painel/api";
-import { diaDe } from "../painel/periodo";
+import type { NovaVenda, Pedido, Venda, VendaEditada } from "../painel/api";
 import {
   erro,
   ok,
@@ -12,6 +11,7 @@ import {
   type VendaGuardada,
 } from "./bancoFalso";
 import { comRef } from "./exemplos";
+import { recusaDaVenda, somarIguais } from "./regrasDeVenda";
 
 const cursorDe = ({ data, id }: Venda) => `${data}.${String(id).padStart(9, "0")}`;
 
@@ -34,22 +34,17 @@ const listar: Rota = (banco, { consulta }) => {
   return ok({ itens: itens.map(publica), proximo });
 };
 
-function recusaDe({ data }: Fechamento, agora: Date) {
-  if (data > diaDe(agora)) return erro(422, "A data da venda não pode ser no futuro.", "data");
-  return data < "2020-01-01" ? erro(422, "Confira o ano da data.", "data") : null;
-}
-
 const criar: Rota = (banco, { corpo }, agora) => {
   const nova = corpo as NovaVenda;
   const repetida = banco.vendas.find(({ chave }) => chave === nova.chave);
   if (repetida) return ok(publica(repetida));
-  const recusa = recusaDe(nova, agora);
+  const recusa = recusaDaVenda(nova, banco, agora);
   if (recusa) return recusa;
   const venda = {
     ...nova,
     id: proximoId(banco.vendas),
     pedido_codigo: null,
-    itens: comRef(nova.itens),
+    itens: comRef(somarIguais(nova.itens)),
   };
   banco.vendas.push(venda);
   return ok(publica(venda), 201);
@@ -65,13 +60,15 @@ const editar: Rota = (banco, { id, corpo }, agora) => {
   const atual = banco.vendas.find((v) => v.id === Number(id));
   if (!atual || atual.excluida) return erro(404, "Venda não encontrada.");
   const editada = corpo as VendaEditada;
-  const recusa = recusaDe(editada, agora);
+  const recusa = recusaDaVenda(editada, banco, agora);
   if (recusa) return recusa;
   if (editada.canal === "site" && atual.canal !== "site") {
     return erro(422, "Escolha WhatsApp, Instagram ou feira.", "canal");
   }
   const canal = atual.canal === "site" ? "site" : editada.canal;
-  return ok(publica(trocar(banco, id, { ...editada, canal, itens: comRef(editada.itens) })));
+  return ok(
+    publica(trocar(banco, id, { ...editada, canal, itens: comRef(somarIguais(editada.itens)) })),
+  );
 };
 
 function marcarPedidoDa(venda: Venda, banco: Banco, mudanca: Partial<Pedido>) {
