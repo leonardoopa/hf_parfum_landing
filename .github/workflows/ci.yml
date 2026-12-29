@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Um envio novo cancela o anterior do mesmo ramo. Chamada pela entrega, nada é cancelado.
+concurrency:
+  group: ci-${{ github.workflow == 'CI' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
+
+env:
+  UV_VERSION: "0.14.0"
+  NODE_VERSION: "24"
+  PRE_COMMIT_VERSION: "4.7.0"
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check
+      - run: uv run --frozen ruff format --check
+      - run: uv run --frozen mypy hf
+      - run: uv run --frozen pytest
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build -- --manifest
+      - name: Peso do JavaScript público
+        run: node ../.github/scripts/peso-do-javascript.mjs
+
+  ganchos:
+    name: Ganchos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Os que usam as ferramentas do projeto já rodam nos outros trabalhos.
+      SKIP: ruff-check,ruff-format,mypy,eslint,prettier,tsc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: uvx "pre-commit@$PRE_COMMIT_VERSION" run --all-files --show-diff-on-failure
+      - name: Segredos no histórico
+        run: >-
+          uvx "pre-commit@$PRE_COMMIT_VERSION" run gitleaks-historico
+          --hook-stage manual --all-files
+
+  conteiner:
+    name: Contêiner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: hf-parfum:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Subir em produção e conferir
+        run: .github/scripts/conferir-conteiner.sh hf-parfum:ci
