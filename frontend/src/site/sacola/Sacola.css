@@ -100,7 +100,7 @@
   color: var(--t2);
 }
 
-.sacola-conteudo > .sacola-retirados {
+.sacola-retirados {
   margin-top: 20px;
   padding: 14px 16px;
   border: 1px solid var(--bd);

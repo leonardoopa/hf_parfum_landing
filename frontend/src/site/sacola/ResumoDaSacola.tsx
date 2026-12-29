@@ -14,6 +14,7 @@ export function ResumoDaSacola() {
   const falta = faltam(itens, minimo);
   const soma = unidades(itens);
   const { codigo, enviadoEm } = pedidoAtual(precos);
+  const enviado = enviadoEm !== null;
   return (
     <div className="resumo">
       <div role="status">
@@ -27,18 +28,19 @@ export function ResumoDaSacola() {
           <span>
             {soma} {plural(soma, "unidade", "unidades")}
           </span>
-          <b>{atacado ? "Atacado" : reais(total(itens, precos))}</b>
+          {atacado ? <b>Atacado</b> : <b className="resumo-preco">{reais(total(itens, precos))}</b>}
         </p>
       </div>
       <BotaoEnviar>Enviar pelo WhatsApp</BotaoEnviar>
-      {enviadoEm !== null && (
-        <div className="resumo-enviado">
-          <p role="status">Pedido {codigo} aberto no WhatsApp</p>
+      {/* a região fica na página mesmo vazia: leitor de tela só lê o que muda dentro dela */}
+      <div className={enviado ? "resumo-enviado" : undefined}>
+        <p role="status">{enviado && `Pedido ${codigo} aberto no WhatsApp`}</p>
+        {enviado && (
           <Botao variante="contorno" onClick={esvaziar}>
             Esvaziar sacola
           </Botao>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

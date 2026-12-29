@@ -85,6 +85,26 @@ test("depois do envio a sacola continua, com 'Pedido K7P2 aberto no WhatsApp' e 
   expect(painel().queryByText(/aberto no WhatsApp/)).toBeNull();
 });
 
+test("os avisos entram em regiões que já estavam na página", async () => {
+  await abrirCom([{ ...DE_100, qtd: 1 }]);
+  const regioes = () => painel().getAllByRole("status");
+  const antes = regioes();
+
+  await userEvent.click(painel().getByRole("link", { name: /WhatsApp/ }));
+  expect(regioes().every((regiao, i) => regiao === antes[i])).toBe(true);
+  expect(antes.some((regiao) => /aberto no WhatsApp/.test(regiao.textContent!))).toBe(true);
+
+  await userEvent.click(painel().getByRole("button", { name: "Fechar" }));
+  gravar(localStorage, {
+    itens: [{ codigo: "HF99", ml: 100, qtd: 1 }],
+    enviado: null,
+    rascunho: null,
+  });
+  window.dispatchEvent(new StorageEvent("storage", { key: CHAVE }));
+  await userEvent.click(botaoDaSacola());
+  expect(antes.some((regiao) => /HF99 de 100 mL/.test(regiao.textContent!))).toBe(true);
+});
+
 test("mudar a sacola depois do envio tira o aviso, porque já é outro pedido", async () => {
   await abrirCom([{ ...DE_100, qtd: 1 }]);
   await userEvent.click(painel().getByRole("link", { name: /WhatsApp/ }));

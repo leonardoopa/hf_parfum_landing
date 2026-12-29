@@ -11,17 +11,13 @@ import "./Sacola.css";
 
 const emLista = new Intl.ListFormat("pt-BR");
 
-function Retirados({ itens }: { itens: Item[] }) {
+function avisoDeRetirados(itens: Item[]): string {
   const nomes = emLista.format(itens.map(({ codigo, ml }) => `${codigo} de ${ml} mL`));
   const [saiu, esta] = [
     plural(itens.length, "Saiu", "Saíram"),
     plural(itens.length, "está", "estão"),
   ];
-  return (
-    <p className="sacola-retirados" role="status">
-      {saiu} da sacola, porque não {esta} mais à venda: {nomes}.
-    </p>
-  );
+  return `${saiu} da sacola, porque não ${esta} mais à venda: ${nomes}.`;
 }
 
 /** Botão do cabeçalho e o painel que ele abre. */
@@ -68,7 +64,11 @@ export function Sacola() {
           </Botao>
         </div>
         <div className="sacola-conteudo">
-          {retirados.length > 0 && <Retirados itens={retirados} />}
+          <div role="status">
+            {retirados.length > 0 && (
+              <p className="sacola-retirados">{avisoDeRetirados(retirados)}</p>
+            )}
+          </div>
           {soma === 0 && <p>Sua sacola está vazia. Escolha um perfume na lista.</p>}
           <ul>
             {itens.map((item) => (
