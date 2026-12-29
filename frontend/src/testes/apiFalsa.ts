@@ -1,8 +1,16 @@
+import { erro, type Banco } from "./bancoFalso";
 import { perfumes } from "./catalogo";
 import { PRECOS } from "./exemplos";
-import { erro, responder, type Banco } from "./rotasFalsas";
+import { responder, SENHA } from "./rotasFalsas";
 
-type Combinado = { rota: string; status: number | "sem rede"; campo: string | null };
+/** "resposta perdida": o servidor grava, e a internet cai antes de ele responder. */
+type Falha = number | "sem rede" | "resposta perdida";
+type Combinado = { rota: string; status: Falha; campo: string | null };
+
+function corpoDe({ body }: RequestInit): unknown {
+  if (body instanceof FormData) return Object.fromEntries(body);
+  return typeof body === "string" ? JSON.parse(body) : null;
+}
 
 export type ApiFalsa = ReturnType<typeof criarApiFalsa>;
 
@@ -10,6 +18,7 @@ export type ApiFalsa = ReturnType<typeof criarApiFalsa>;
 export function criarApiFalsa(inicial: Partial<Banco> = {}, relogio = () => new Date()) {
   const banco: Banco = {
     dentro: true,
+    senha: SENHA,
     erros: 0,
     pedidos: [],
     vendas: [],
@@ -25,15 +34,17 @@ export function criarApiFalsa(inicial: Partial<Banco> = {}, relogio = () => new 
     const url = new URL(String(entrada), "http://painel.teste");
     const metodo = opcoes.method ?? "GET";
     const rota = `${metodo} ${url.pathname.replace("/api/painel", "")}`;
-    const corpo: unknown = typeof opcoes.body === "string" ? JSON.parse(opcoes.body) : null;
+    const corpo = corpoDe(opcoes);
     chamadas.push({ rota, consulta: url.search, corpo });
     await esperas.get(rota);
     const combinada = falhas.findIndex((f) => f.rota === rota);
     const falha = combinada < 0 ? undefined : falhas.splice(combinada, 1)[0];
     if (falha?.status === "sem rede") throw new TypeError("Failed to fetch");
-    const resposta = falha
-      ? erro(Number(falha.status), "Não foi possível concluir. Tente de novo.", falha.campo)
-      : responder(banco, metodo, url, corpo, relogio());
+    const resposta =
+      typeof falha?.status === "number"
+        ? erro(falha.status, "Não foi possível concluir. Tente de novo.", falha.campo)
+        : responder(banco, metodo, url, corpo, relogio());
+    if (falha?.status === "resposta perdida") throw new TypeError("Failed to fetch");
     const texto = resposta.corpo === undefined ? null : JSON.stringify(resposta.corpo);
     return new Response(texto, { status: resposta.status });
   }
@@ -43,7 +54,7 @@ export function criarApiFalsa(inicial: Partial<Banco> = {}, relogio = () => new 
     chamadas,
     fetch: buscar as typeof fetch,
     /** A próxima chamada da rota falha, uma vez. */
-    falhar(rota: string, status: Combinado["status"] = 500, campo: string | null = null) {
+    falhar(rota: string, status: Falha = 500, campo: string | null = null) {
       falhas.push({ rota, status, campo });
     },
     /** Deixa a rota sem resposta até chamar a função devolvida. */

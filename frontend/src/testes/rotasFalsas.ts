@@ -1,34 +1,24 @@
 import { unidades } from "../dominio/sacola";
-import type { Precos, Tipo } from "../dominio/tipos";
-import type { Canal, Fechamento, Pedido, PerfumePainel, Resumo, Venda } from "../painel/api";
+import type { Tipo } from "../dominio/tipos";
+import type { Canal, Fechamento, Pedido, Resumo, Venda } from "../painel/api";
 import { diaDe } from "../painel/periodo";
+import {
+  erro,
+  ok,
+  POR_PAGINA,
+  proximoId,
+  vazio,
+  type Banco,
+  type Resposta,
+  type Rota,
+  type Rotas,
+} from "./bancoFalso";
 import { comRef } from "./exemplos";
+import { ROTAS_DE_PERFUMES } from "./rotasDePerfumes";
+import { ROTAS_DE_VENDAS } from "./rotasDeVendas";
 
 export const SENHA = "senha-de-teste";
 const LIMITE_DE_ERROS = 10;
-const POR_PAGINA = 30;
-
-type VendaGuardada = Venda & { excluida?: boolean };
-
-export type Banco = {
-  dentro: boolean;
-  erros: number;
-  pedidos: Pedido[];
-  vendas: VendaGuardada[];
-  precos: Precos;
-  perfumes: PerfumePainel[];
-};
-
-type Chamada = { id: string; consulta: URLSearchParams; corpo: unknown };
-export type Resposta = { status: number; corpo?: unknown };
-type Rota = (banco: Banco, chamada: Chamada, agora: Date) => Resposta;
-
-const ok = (corpo: unknown, status = 200): Resposta => ({ status, corpo });
-const vazio: Resposta = { status: 204 };
-export const erro = (status: number, frase: string, campo: string | null = null): Resposta => ({
-  status,
-  corpo: { erro: frase, campo },
-});
 
 const JA_VENDIDO = erro(409, "Este pedido já está vendido.");
 const pedidoDe = (banco: Banco, id: string) => banco.pedidos.find((p) => p.id === Number(id))!;
@@ -39,9 +29,11 @@ function trocarPedido(banco: Banco, id: string, mudanca: Partial<Pedido>): Pedid
   return novo;
 }
 
+const MUITAS_TENTATIVAS = erro(429, "Muitas tentativas. Espere 15 minutos e tente de novo.");
+
 const entrar: Rota = (banco, { corpo }) => {
-  if (banco.erros >= LIMITE_DE_ERROS) return erro(429, "Limite de tentativas.");
-  if ((corpo as { senha: string }).senha !== SENHA) {
+  if (banco.erros >= LIMITE_DE_ERROS) return MUITAS_TENTATIVAS;
+  if ((corpo as { senha: string }).senha !== banco.senha) {
     banco.erros += 1;
     return erro(401, "Não autorizado.");
   }
@@ -51,6 +43,18 @@ const entrar: Rota = (banco, { corpo }) => {
 
 const sair: Rota = (banco) => {
   banco.dentro = false;
+  return vazio;
+};
+
+const trocarSenha: Rota = (banco, { corpo }) => {
+  const { atual, nova } = corpo as { atual: string; nova: string };
+  if (banco.erros >= LIMITE_DE_ERROS) return MUITAS_TENTATIVAS;
+  if (atual !== banco.senha) {
+    banco.erros += 1;
+    return erro(422, "A senha atual não confere.", "atual");
+  }
+  if (nova.length < 10) return erro(422, "A senha precisa ter entre 10 e 200 caracteres.", "nova");
+  banco.senha = nova;
   return vazio;
 };
 
@@ -71,7 +75,7 @@ const vendido: Rota = (banco, { id, corpo }, agora) => {
   if (fechamento.data > diaDe(agora)) return erro(422, "A data não pode ser futura.", "data");
   const venda: Venda = {
     ...fechamento,
-    id: Math.max(0, ...banco.vendas.map((v) => v.id)) + 1,
+    id: proximoId(banco.vendas),
     pedido_codigo: pedidoDe(banco, id).codigo,
     canal: "site",
     itens: comRef(fechamento.itens),
@@ -126,9 +130,7 @@ const resumo: Rota = (banco, { consulta }) => {
   } satisfies Resumo);
 };
 
-const listarPerfumes: Rota = (banco) => ok({ precos: banco.precos, perfumes: banco.perfumes });
-
-const ROTAS: [string, RegExp, Rota][] = [
+const ROTAS: Rotas = [
   ["POST", /^\/entrar$/, entrar],
   ["POST", /^\/sair$/, sair],
   ["GET", /^\/eu$/, () => ok({ ok: true })],
@@ -137,7 +139,9 @@ const ROTAS: [string, RegExp, Rota][] = [
   ["POST", /^\/pedidos\/(\d+)\/vendido$/, vendido],
   ["POST", /^\/pedidos\/(\d+)\/nao-fechou$/, naoFechou],
   ["POST", /^\/pedidos\/(\d+)\/reabrir$/, reabrir],
-  ["GET", /^\/perfumes$/, listarPerfumes],
+  ["POST", /^\/senha$/, trocarSenha],
+  ...ROTAS_DE_VENDAS,
+  ...ROTAS_DE_PERFUMES,
 ];
 
 export function responder(
