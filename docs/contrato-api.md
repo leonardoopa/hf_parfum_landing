@@ -51,6 +51,8 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
 
 Sessão no cookie `hf_sessao` (HttpOnly, SameSite=Lax, 30 dias, Secure em produção). Sem sessão: `401`.
 
+Corpo de até 256 KB em todas as rotas do painel, menos o envio de foto, que tem limite próprio. Acima disso, `413`, mesmo sem sessão.
+
 | Rota | Corpo | Resposta |
 |---|---|---|
 | `POST /api/painel/entrar` | `{"senha": "…"}` | `204`, `401`, `429` após 10 erros em 15 minutos |
