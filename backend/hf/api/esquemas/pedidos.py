@@ -1,17 +1,22 @@
-"""Formato de `POST /api/pedidos`, conforme docs/contrato-api.md."""
+"""Formato dos pedidos, conforme docs/contrato-api.md."""
 
-from typing import Literal
+from datetime import datetime
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from hf.dominio.paginas import Pagina
 from hf.dominio.pedidos import (
     ITENS_MAXIMOS,
     LETRAS_DO_CODIGO,
     QTD_MAXIMA,
     TAMANHO_DO_CODIGO,
     EntradaPedido,
+    Estado,
     Item,
+    PedidoRegistrado,
+    Tipo,
 )
 
 FORMATO_DO_CODIGO = f"^[{LETRAS_DO_CODIGO}]{{{TAMANHO_DO_CODIGO}}}$"
@@ -42,3 +47,43 @@ class PedidoEntrada(BaseModel):
 
 class PedidoResposta(BaseModel):
     codigo: str
+
+
+class ItemComRefResposta(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    codigo: str
+    ml: int
+    qtd: int
+    ref: str
+
+
+class ItemDoPedidoResposta(ItemComRefResposta):
+    preco: int
+
+
+class PedidoDoPainel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    codigo: str
+    tipo: Tipo
+    estado: Estado
+    total: int | None
+    total_visto: int | None
+    divergente: bool
+    criado_em: datetime
+    venda_id: int | None
+    itens: list[ItemDoPedidoResposta]
+
+
+class PaginaDePedidos(BaseModel):
+    itens: list[PedidoDoPainel]
+    proximo: int | None
+
+    @classmethod
+    def de(cls, pagina: Pagina[PedidoRegistrado]) -> Self:
+        return cls(
+            itens=[PedidoDoPainel.model_validate(pedido) for pedido in pagina.itens],
+            proximo=pagina.proximo,
+        )

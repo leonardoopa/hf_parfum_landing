@@ -22,6 +22,12 @@ def _para_dominio(linha: PerfumeDB) -> Perfume:
     )
 
 
+def refs_de(sessao: Session) -> dict[str, str]:
+    """Nome atual de cada perfume, para mostrar itens de pedidos e vendas."""
+    consulta = select(PerfumeDB.codigo, PerfumeDB.ref)
+    return {codigo: ref for codigo, ref in sessao.execute(consulta)}
+
+
 class RepositorioPerfumesSQL:
     def __init__(self, sessoes: sessionmaker[Session]) -> None:
         self._sessoes = sessoes

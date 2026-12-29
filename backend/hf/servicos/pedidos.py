@@ -1,17 +1,46 @@
-"""Registro do pedido que o visitante leva para o WhatsApp."""
+"""Pedidos: o registro feito pelo visitante e o acompanhamento no painel."""
 
 from collections.abc import Sequence
 from typing import Protocol
 
 from hf.dominio.erros import ErroDeNegocio
-from hf.dominio.pedidos import EntradaPedido, Item, NovoPedido, montar_pedido
-from hf.servicos.catalogo import RepositorioPerfumes
+from hf.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, paginar
+from hf.dominio.pedidos import (
+    EntradaPedido,
+    Estado,
+    Item,
+    NovoPedido,
+    PedidoRegistrado,
+    montar_pedido,
+)
+from hf.servicos.catalogo import RepositorioPerfumes, exigir_conhecidos
 
 
 class RepositorioPedidos(Protocol):
     def codigo_de(self, uid: str) -> str | None: ...
 
     def gravar(self, pedido: NovoPedido) -> bool: ...
+
+
+class LeitorDePedidos(Protocol):
+    def obter(self, pedido_id: int) -> PedidoRegistrado | None: ...
+
+
+class RepositorioPainelPedidos(LeitorDePedidos, Protocol):
+    def listar(
+        self, estado: Estado | None, busca: str, antes: int | None, limite: int
+    ) -> list[PedidoRegistrado]: ...
+
+    def marcar_nao_fechou(self, pedido_id: int) -> bool: ...
+
+    def reabrir(self, pedido_id: int) -> None: ...
+
+
+def exigir_pedido(pedidos: LeitorDePedidos, pedido_id: int) -> PedidoRegistrado:
+    pedido = pedidos.obter(pedido_id)
+    if pedido is None:
+        raise ErroDeNegocio("Pedido não encontrado.", status=404)
+    return pedido
 
 
 def _item_inexistente() -> ErroDeNegocio:
@@ -36,9 +65,7 @@ class ServicoPedidos:
 
     def _exigir_perfumes(self, itens: Sequence[Item]) -> None:
         """Oculto ou esgotado vale: o visitante podia estar com a página antiga."""
-        existentes = {perfume.codigo for perfume in self._perfumes.listar()}
-        if any(item.codigo not in existentes for item in itens):
-            raise _item_inexistente()
+        exigir_conhecidos(self._perfumes, itens, _item_inexistente())
 
     def _gravado_por_outro(self, uid: str) -> str:
         """Depois de uma recusa do banco: ou o mesmo `uid` chegou junto, ou o perfume sumiu."""
@@ -46,3 +73,24 @@ class ServicoPedidos:
         if guardado is None:
             raise _item_inexistente()
         return guardado
+
+
+class ServicoPainelPedidos:
+    def __init__(self, pedidos: RepositorioPainelPedidos) -> None:
+        self._pedidos = pedidos
+
+    def listar(
+        self, estado: Estado | None, busca: str, antes: int | None
+    ) -> Pagina[PedidoRegistrado]:
+        return paginar(self._pedidos.listar(estado, busca, antes, TAMANHO_DA_PAGINA + 1))
+
+    def nao_fechou(self, pedido_id: int) -> PedidoRegistrado:
+        mudou = self._pedidos.marcar_nao_fechou(pedido_id)
+        pedido = exigir_pedido(self._pedidos, pedido_id)
+        if not mudou:
+            raise ErroDeNegocio("Este pedido já está vendido. Reabra antes.", status=409)
+        return pedido
+
+    def reabrir(self, pedido_id: int) -> PedidoRegistrado:
+        self._pedidos.reabrir(pedido_id)
+        return exigir_pedido(self._pedidos, pedido_id)
