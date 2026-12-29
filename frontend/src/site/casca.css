@@ -15,3 +15,8 @@
   height: 34px;
   mask: url("../assets/palavra.svg") center / contain no-repeat;
 }
+
+/* o valor não quebra no meio, como na abertura que o React monta */
+[data-preco] {
+  white-space: nowrap;
+}

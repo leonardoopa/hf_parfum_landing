@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import casca from "../../index.html?raw";
+import { reais } from "../dominio/dinheiro";
 import { catalogo } from "../testes/catalogo";
 import { Cabecalho } from "./Cabecalho";
 import { ProvedorDoCatalogo } from "./contexto";
@@ -32,4 +33,17 @@ test("a casca do index.html repete o cabeçalho e traz a abertura", () => {
     "Perfumes inspirados nos importados que você já conhece.",
   );
   expect(pagina.querySelector(".abertura-acao")?.getAttribute("href")).toBe("#perfumes");
+});
+
+// O servidor lê estas marcas para adaptar a casca a cada rota e aos preços do banco.
+test("a casca tem as marcas que o servidor procura", () => {
+  const abertura = /<!--abertura-->([^]*)<!--\/abertura-->/.exec(casca)![1]!;
+
+  expect(abertura.trim()).toMatch(/^<section class="abertura">[^]*<\/section>$/);
+  expect(abertura).toContain(`<span data-total>${catalogo.perfumes.length}</span>`);
+  expect(abertura).toContain(`<span data-preco="100">${reais(catalogo.precos[100])}</span>`);
+  expect(abertura).toContain(`<span data-preco="30">${reais(catalogo.precos[30])}</span>`);
+  expect(casca).toContain('<a href="/" class="segmento" data-rota="/" aria-current="page">');
+  expect(casca).toContain('<a href="/atacado" class="segmento" data-rota="/atacado">');
+  expect(casca.match(/aria-current/g)).toHaveLength(1);
 });
