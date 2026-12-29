@@ -39,19 +39,43 @@ function Itens({ itens }: { itens: Pedido["itens"] }) {
 
 export const idDoPedido = (id: number) => `pedido-${id}`;
 
+type Marcar = (pedido: Pedido) => Promise<void>;
 type Props = {
   pedido: Pedido;
   aoVender: (pedido: Pedido) => void;
-  aoNaoFechar: (pedido: Pedido) => Promise<void>;
-  aoReabrir: (pedido: Pedido) => Promise<void>;
+  aoNaoFechar: Marcar;
+  aoReabrir: Marcar;
 };
 
-export function LinhaDePedido({ pedido, aoVender, aoNaoFechar, aoReabrir }: Props) {
-  const { id, codigo, tipo, estado, total, criado_em, itens } = pedido;
-  const aberto = estado === "aguardando";
-  const { rodando, erro, rodar } = useAcao(() =>
-    aberto ? aoNaoFechar(pedido) : aoReabrir(pedido),
+function Aberto({ pedido, aoVender, aoNaoFechar }: Omit<Props, "aoReabrir">) {
+  const { rodando, erro, rodar } = useAcao(() => aoNaoFechar(pedido));
+  return (
+    <div className="pedido-acoes">
+      {erro && <Falha texto={erro.mensagem} aoTentar={rodar} />}
+      <Botao disabled={rodando} onClick={() => aoVender(pedido)}>
+        Vendido
+      </Botao>
+      <Botao variante="contorno" disabled={rodando} onClick={rodar}>
+        Não fechou
+      </Botao>
+    </div>
   );
+}
+
+function Marcado({ pedido, aoReabrir }: Pick<Props, "pedido" | "aoReabrir">) {
+  const { rodando, erro, rodar } = useAcao(() => aoReabrir(pedido));
+  return (
+    <div className="pedido-acoes">
+      {erro && <Falha texto={erro.mensagem} aoTentar={rodar} />}
+      <button type="button" className="em-texto" disabled={rodando} onClick={rodar}>
+        {pedido.estado === "vendido" ? "Desfazer venda" : "Reabrir pedido"}
+      </button>
+    </div>
+  );
+}
+
+export function LinhaDePedido({ pedido, aoVender, aoNaoFechar, aoReabrir }: Props) {
+  const { id, codigo, tipo, estado, total, criado_em, itens, venda_id } = pedido;
   const aviso = avisoDeTotal(pedido);
   return (
     <li id={idDoPedido(id)} className="pedido" tabIndex={-1}>
@@ -69,23 +93,12 @@ export function LinhaDePedido({ pedido, aoVender, aoNaoFechar, aoReabrir }: Prop
         <Itens itens={itens} />
         {aviso && <p className="pedido-aviso">{aviso}</p>}
       </div>
-      <div className="pedido-acoes">
-        {erro && <Falha texto={erro.mensagem} aoTentar={rodar} />}
-        {aberto ? (
-          <>
-            <Botao disabled={rodando} onClick={() => aoVender(pedido)}>
-              Vendido
-            </Botao>
-            <Botao variante="contorno" disabled={rodando} onClick={rodar}>
-              Não fechou
-            </Botao>
-          </>
-        ) : (
-          <button type="button" className="em-texto" disabled={rodando} onClick={rodar}>
-            {estado === "vendido" ? "Desfazer venda" : "Reabrir pedido"}
-          </button>
-        )}
-      </div>
+      {estado === "aguardando" ? (
+        <Aberto pedido={pedido} aoVender={aoVender} aoNaoFechar={aoNaoFechar} />
+      ) : (
+        // "Tentar de novo" vale só para a marca em que a ação falhou, nunca para a seguinte
+        <Marcado key={`${estado} ${venda_id}`} pedido={pedido} aoReabrir={aoReabrir} />
+      )}
     </li>
   );
 }
