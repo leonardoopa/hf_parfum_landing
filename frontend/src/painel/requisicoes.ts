@@ -60,10 +60,10 @@ export function useAcao<Args extends unknown[]>(acao: (...args: Args) => Promise
   return { ...estado, rodar, esquecerErro: () => setEstado(PARADA) };
 }
 
-/** Para `.catch`: 409 é aviso de que a tela está velha. O resto continua sendo erro. */
-export const seConflito = (avisar: (frase: string) => void) => (erro: unknown) => {
+/** Para `.catch`: 409 quer dizer que a tela está velha. O resto continua sendo erro. */
+export const seConflito = (aoConflito: () => void) => (erro: unknown) => {
   if (!(erro instanceof ErroDaApi) || erro.status !== 409) throw erro;
-  avisar(erro.mensagem);
+  aoConflito();
 };
 
 /** O valor depois que ele para de mudar, para não buscar a cada letra. */

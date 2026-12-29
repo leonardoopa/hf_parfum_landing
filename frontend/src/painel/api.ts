@@ -75,6 +75,8 @@ export class ErroDaApi extends Error {
 
 const SEM_RESPOSTA = "Não houve resposta. Confira a internet e tente de novo.";
 const SEM_EXPLICACAO = "Algo falhou no servidor. Tente de novo em instantes.";
+/** Lida já depois da nova entrada, na tela que ficou esperando. */
+const SESSAO_VENCIDA = "A sessão tinha terminado. Tente de novo.";
 const ESPERA_MAXIMA = 30_000;
 const ESPERA_MAXIMA_DA_FOTO = 120_000;
 
@@ -104,8 +106,9 @@ async function chamar(caminho: string, opcoes: RequestInit, espera = ESPERA_MAXI
     signal: AbortSignal.timeout(espera),
   }).catch(semResposta);
   if (resposta.ok) return resposta;
-  if (resposta.status === 401 && caminho !== "/entrar") ouvintes.forEach((ouvir) => ouvir());
-  throw await erroDe(resposta);
+  if (resposta.status !== 401 || caminho === "/entrar") throw await erroDe(resposta);
+  ouvintes.forEach((ouvir) => ouvir());
+  throw new ErroDaApi(401, SESSAO_VENCIDA);
 }
 
 async function ler<T>(resposta: Promise<Response>): Promise<T> {

@@ -25,6 +25,8 @@ const NO_VAZIO: Record<EstadoDoPedido, string> = {
   nao_fechou: " marcado como não fechou",
 };
 
+const JA_VENDIDO = "Este pedido já foi marcado como vendido.";
+
 const lerEstado = (texto: string | null) =>
   FILTROS.map(([valor]) => valor).find((valor) => valor && valor === texto) || null;
 
@@ -76,9 +78,9 @@ export function Pedidos() {
     setAviso(null);
     setMarcado({ pedido, texto: `Pedido ${pedido.codigo} ${frase}` });
   };
-  const avisarConflito = (frase: string) => {
+  const avisarConflito = () => {
     setConferindo(null);
-    setAviso(frase);
+    setAviso(JA_VENDIDO);
     recarregar();
   };
   const vender = (pedido: Pedido, venda: Venda) => {

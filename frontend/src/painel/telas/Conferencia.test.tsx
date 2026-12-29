@@ -178,6 +178,7 @@ test("sessão vencida na conferência: entra de novo e encontra o que digitou", 
 
   await folha();
   expect(campo("Valor da venda").value).toBe("215");
+  expect(screen.getByText("A sessão tinha terminado. Tente de novo.")).toBeTruthy();
   await tocar("Tentar de novo");
   await waitFor(() => expect(api.banco.vendas).toMatchObject([{ valor: 21500 }]));
 });

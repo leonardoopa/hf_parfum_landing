@@ -47,7 +47,8 @@ type Props = {
   pedido: Pedido;
   aoFechar: () => void;
   aoVender: (venda: Venda) => void;
-  aoConflito: (frase: string) => void;
+  /** O pedido já estava vendido: em outra aba, por exemplo. */
+  aoConflito: () => void;
 };
 
 export function Conferencia({ pedido, aoFechar, aoVender, aoConflito }: Props) {

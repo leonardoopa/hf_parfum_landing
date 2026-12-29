@@ -30,7 +30,7 @@ export const erro = (status: number, frase: string, campo: string | null = null)
   corpo: { erro: frase, campo },
 });
 
-const JA_VENDIDO = erro(409, "Este pedido já foi marcado como vendido.");
+const JA_VENDIDO = erro(409, "Este pedido já está vendido.");
 const pedidoDe = (banco: Banco, id: string) => banco.pedidos.find((p) => p.id === Number(id))!;
 
 function trocarPedido(banco: Banco, id: string, mudanca: Partial<Pedido>): Pedido {
@@ -148,7 +148,7 @@ export function responder(
   agora: Date,
 ): Resposta {
   const caminho = url.pathname.replace("/api/painel", "");
-  if (!banco.dentro && caminho !== "/entrar") return erro(401, "Entre para continuar.");
+  if (!banco.dentro && caminho !== "/entrar") return erro(401, "Entre com a senha para continuar.");
   for (const [m, padrao, rota] of ROTAS) {
     const achou = m === metodo && padrao.exec(caminho);
     if (achou) return rota(banco, { id: achou[1] ?? "", consulta: url.searchParams, corpo }, agora);
