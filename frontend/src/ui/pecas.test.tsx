@@ -95,3 +95,36 @@ test("com tabSoNoCampo, Tab vai de um campo ao outro", async () => {
   await userEvent.tab();
   expect(document.activeElement).toBe(screen.getByLabelText("Quantidade de HF05 30 mL"));
 });
+
+test.each([
+  ["2,0", 2],
+  ["1,5", 1],
+  ["1.000", 1],
+  ["1e3", 1],
+  ["24 un", 24],
+  [" 24", 24],
+])("colar %j vale %i", async (texto, esperado) => {
+  const aoMudar = vi.fn();
+  render(<Controlada aoMudar={aoMudar} />);
+  const campo = screen.getByRole<HTMLInputElement>("textbox");
+
+  await userEvent.click(campo);
+  await userEvent.paste(texto);
+  expect(aoMudar).toHaveBeenLastCalledWith(esperado);
+  await userEvent.tab();
+
+  expect(campo.value).toBe(String(esperado));
+});
+
+test("digitar 2,0 tecla por tecla também vale 2", async () => {
+  const aoMudar = vi.fn();
+  render(<Controlada aoMudar={aoMudar} />);
+
+  await userEvent.type(screen.getByRole("textbox"), "2,0", {
+    initialSelectionStart: 0,
+    initialSelectionEnd: 1,
+  });
+
+  expect(aoMudar).toHaveBeenLastCalledWith(2);
+  expect(aoMudar).not.toHaveBeenCalledWith(20);
+});

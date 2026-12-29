@@ -19,10 +19,12 @@ export function Quantidade(props: Props) {
   const [rascunho, setRascunho] = useState<string | null>(null);
 
   const digitar = (texto: string) => {
-    const digitos = texto.replace(/\D/g, "");
-    if (!digitos) return setRascunho("");
-    const numero = Math.min(LIMITE_POR_ITEM, Number(digitos));
-    setRascunho(String(numero));
+    // corta no primeiro separador: "2,0" são 2 unidades, não 20
+    const [, inteiro, fracao = ""] = /(\d+)([.,]\d*)?/.exec(texto) ?? [];
+    if (!inteiro) return setRascunho("");
+    const numero = Math.min(LIMITE_POR_ITEM, Number(inteiro));
+    // a vírgula fica à vista até sair do campo: sem ela, o próximo algarismo entraria no número
+    setRascunho(`${numero}${fracao}`);
     aoMudar(numero);
   };
   const sair = () => {
