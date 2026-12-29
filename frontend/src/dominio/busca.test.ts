@@ -25,6 +25,12 @@ test.each([
   ["invictos", "HF12"],
   ["good gril", "HF21"],
   ["interdit", "HF26"],
+  ["Chanel Nº5", "HF32"],
+  ["chanel n5", "HF32"],
+  ["no5", "HF32"],
+  ["212vip", "HF02"],
+  ["hf05", "HF05"],
+  ["1 million", "HF01"],
 ])("busca %s acha %s", (texto, codigo) => {
   expect(buscar(texto)[0]).toBe(codigo);
 });
@@ -45,6 +51,13 @@ describe("código", () => {
     expect(buscar("hf99")).toEqual([]);
   });
 });
+
+test.each(["savage", "one milion", "invictos", "good gril", "la vie e bela"])(
+  "erro de digitação %s não traz o catálogo junto",
+  (texto) => {
+    expect(buscar(texto).length).toBeLessThanOrEqual(3);
+  },
+);
 
 test("doce acha pela característica", () => {
   expect(buscar("doce")).toEqual(expect.arrayContaining(["HF11", "HF15", "HF19", "HF20"]));

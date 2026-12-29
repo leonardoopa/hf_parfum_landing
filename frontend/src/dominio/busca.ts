@@ -23,9 +23,14 @@ export function emDestaque(perfumes: Perfume[]): Perfume[] {
   );
 }
 
+/** Separa letra de número, para "n5" e "212vip" valerem como duas palavras. */
+function palavras(texto: string): string {
+  return normalizar(texto).replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, "$1$2 ");
+}
+
 function palavrasDe({ ref, notas, codigo }: Perfume): string[] {
-  const texto = normalizar(`${ref} ${notas}`).split(" ");
-  return [...texto, codigo.toLowerCase(), codigo.slice(2)];
+  const texto = palavras(`${ref} ${notas}`).split(" ");
+  return [...texto, codigo.toLowerCase(), codigo.slice(2), String(numeroDe(codigo))];
 }
 
 // Termo curto só vale como começo, para "5" não achar qualquer número que tenha 5.
@@ -60,16 +65,20 @@ function distancia(termo: string, palavra: string): number {
 const parecida = (palavra: string, termo: string) =>
   contem(palavra, termo) || distancia(termo, palavra) <= tolerancia(termo);
 
+// Um algarismo no meio de outras palavras é do nome: "1 million" não é começo do código 19.
 function comTodos(perfumes: Perfume[], termos: string[], bate: typeof contem): Perfume[] {
+  const algarismoNoNome = (termo: string) => termos.length > 1 && /^\d$/.test(termo);
   return perfumes.filter((perfume) => {
-    const palavras = palavrasDe(perfume);
-    return termos.every((termo) => palavras.some((palavra) => bate(palavra, termo)));
+    const alvos = palavrasDe(perfume);
+    return termos.every((termo) =>
+      alvos.some((alvo) => (algarismoNoNome(termo) ? alvo === termo : bate(alvo, termo))),
+    );
   });
 }
 
 function porTexto(perfumes: Perfume[], texto: string): Perfume[] {
   // "hf 5" é um código, não duas palavras
-  const consulta = normalizar(texto).replace(/\bhf (?=\d)/g, "hf");
+  const consulta = palavras(texto).replace(/\bhf (?=\d)/g, "hf");
   if (!consulta) return perfumes;
   const termos = consulta.split(" ");
   const numero = /^(?:hf)?(\d{1,4})$/.exec(consulta)?.[1];
