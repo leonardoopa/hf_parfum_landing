@@ -1,0 +1,106 @@
+.celular {
+  position: relative;
+  flex: none;
+  width: 21.25em;
+  height: 44em;
+  font-size: var(--celular, 14px);
+  line-height: 1.35;
+  transform-style: preserve-3d;
+}
+
+.celular-costas,
+.celular-borda,
+.celular-frente {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.4em;
+}
+
+.celular-borda {
+  border: 0.24em solid;
+  border-color: #7b8288 #3d4247 #2b2f33 #5d646a;
+}
+
+.celular-borda:nth-child(2) {
+  transform: translateZ(-0.5em);
+}
+
+.celular-borda:nth-child(3) {
+  transform: translateZ(-0.17em);
+}
+
+.celular-borda:nth-child(4) {
+  transform: translateZ(0.17em);
+}
+
+.celular-borda:nth-child(5) {
+  transform: translateZ(0.5em);
+}
+
+/* faces de lado, para o aparelho não sumir quando fica de perfil */
+.celular-lado {
+  position: absolute;
+  top: var(--recuo);
+  bottom: var(--recuo);
+  left: calc(50% - 0.74em);
+  width: 1.48em;
+  background: linear-gradient(90deg, #2b2f33, #878e94 30%, #565c62 65%, #24282b);
+  transform: rotateY(90deg) translateZ(var(--centro));
+}
+
+.celular-frente {
+  padding: 0.62em;
+  border: 0.08em solid #6b7278;
+  background: #08090a;
+  transform: translateZ(0.8em);
+  transform-style: preserve-3d;
+}
+
+.celular-vidro {
+  position: relative;
+  height: 100%;
+  border-radius: 2.8em;
+  background: var(--bg);
+  transform-style: preserve-3d;
+}
+
+.celular-brilho {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.4em;
+  overflow: hidden;
+  transform: translateZ(0.04em);
+}
+
+.celular-brilho i {
+  position: absolute;
+  inset: -10% 0;
+  background: linear-gradient(
+    104deg,
+    transparent 18%,
+    rgb(214 224 230 / 0.13) 38%,
+    rgb(214 224 230 / 0.04) 52%,
+    transparent 53%
+  );
+}
+
+/* o verso repete o rótulo do frasco: quase preto, moldura dourada e a marca */
+.celular-costas {
+  display: grid;
+  place-items: center;
+  border: 0.08em solid #50565c;
+  background: linear-gradient(155deg, #1d2023, #0b0c0e 45%);
+  transform: translateZ(-0.8em) rotateY(180deg);
+}
+
+.celular-costas::before {
+  content: "";
+  position: absolute;
+  inset: 3.2em 2.6em;
+  border: 0.12em solid var(--br);
+}
+
+.celular-costas .logo svg {
+  width: 10.4em;
+  height: 15.3em;
+}

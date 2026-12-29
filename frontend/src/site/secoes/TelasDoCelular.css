@@ -1,0 +1,244 @@
+.tela,
+.tela-conteudo {
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.tela-conteudo {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5em 1.15em 1.6em;
+}
+
+.tela b {
+  font-weight: 500;
+}
+
+.tela small {
+  display: block;
+  color: var(--t2);
+  font-size: 0.95em;
+}
+
+.tela-codigo {
+  color: var(--br);
+}
+
+.tela-topo {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 3em;
+  margin-bottom: 1em;
+}
+
+.tela-topo .logo {
+  gap: 0.6em;
+}
+
+.tela-topo .logo > span:first-child svg {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+.tela-topo .logo > span:last-child {
+  display: block;
+}
+
+.tela-topo .logo > span:last-child svg {
+  width: 4.5em;
+  height: 2em;
+}
+
+.tela-titulo {
+  height: calc(3em / 1.7);
+  font-size: 1.7em;
+  letter-spacing: -0.02em;
+}
+
+.tela-placa {
+  display: grid;
+  place-items: center;
+  height: var(--altura);
+  background: radial-gradient(46% 42% at 50% 50%, #5a6167 0, #454b50 55%, #33383c 100%);
+}
+
+.tela-campo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 2.55em;
+  margin-bottom: 0.8em;
+  padding-inline: 0.7em;
+  border: 0.1em solid var(--br);
+  background: var(--s1);
+  font-size: 1.35em;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.tela-campo i {
+  width: 0.08em;
+  height: 1.2em;
+  margin-left: 0.06em;
+  background: var(--br);
+}
+
+.tela-cartao {
+  border: 0.07em solid var(--ln);
+  background: var(--bg);
+}
+
+.tela-cartao .tela-placa {
+  --altura: var(--placa, 13.4em);
+}
+
+.tela-placa img {
+  width: auto;
+  height: calc(var(--altura) * 0.89);
+}
+
+.tela-perfume {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  padding: 0.75em 1em 0.85em;
+}
+
+.tela-perfume .tela-codigo {
+  font-size: 2.35em;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.tela-perfume span {
+  font-size: 1.12em;
+  font-weight: 500;
+  text-align: right;
+}
+
+.tela-perfume small {
+  grid-column: 1 / -1;
+}
+
+.tela-precos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 0.07em solid var(--ln);
+  color: var(--t2);
+}
+
+.tela-precos span {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8em 0.7em;
+}
+
+.tela-precos span + span {
+  border-left: 0.07em solid var(--ln);
+}
+
+.tela-precos b,
+.tela-total b {
+  color: var(--br);
+  font-weight: 600;
+}
+
+.tela-outro {
+  margin-top: 0.8em;
+  padding: 0.8em 1em;
+  border: 0.07em solid var(--ln);
+}
+
+.tela-sequencia {
+  display: inline-grid;
+}
+
+.tela-sequencia > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.tela-sequencia > :not(:last-child) {
+  visibility: hidden;
+}
+
+.tela-item {
+  display: grid;
+  grid-template-columns: calc(var(--miniatura, 7.4em) * 0.8) 1fr auto;
+  gap: 0.9em;
+  align-items: center;
+  padding-block: 0.9em;
+  border-top: 0.07em solid var(--ln);
+}
+
+.tela-item .tela-placa {
+  --altura: var(--miniatura, 7.4em);
+}
+
+.tela-item .tela-codigo {
+  font-size: 1.7em;
+  line-height: 1.2;
+}
+
+.tela-item > .tela-sequencia {
+  justify-items: end;
+}
+
+.tela-total {
+  padding: 1em;
+  border: 0.07em solid var(--bd);
+  background: var(--s1);
+}
+
+.tela-total > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-block: 0.5em 0.8em;
+}
+
+.tela-total b {
+  font-size: 2.1em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.tela-total b .tela-sequencia {
+  justify-items: end;
+}
+
+.tela-botao {
+  display: block;
+  padding: 0.75em;
+  background: var(--tx);
+  color: var(--bg);
+  font-weight: 600;
+  text-align: center;
+}
+
+.tela-conversa .tela-topo {
+  margin: 0 -1.15em 1.3em;
+  padding: 0 1.15em 1em;
+  height: 4em;
+  border-bottom: 0.07em solid var(--ln);
+}
+
+.tela-mensagem {
+  align-self: flex-end;
+  width: max-content;
+  max-width: 19.4em;
+  padding: 0.85em 0.9em;
+  background: #30363b;
+  font-size: 0.95em;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.tela-escrever {
+  margin-top: auto;
+  padding: 0.7em 1em;
+  border: 0.07em solid var(--ln);
+  color: var(--t2);
+}
