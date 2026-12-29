@@ -43,6 +43,14 @@ abrir_navegador() {
   navegador network route '*api.whatsapp.com*' --abort >/dev/null
 }
 
+# Chamada à API de dentro da página, com a sessão do painel.
+api() { # método caminho corpo estado_esperado
+  local estado
+  estado=$(navegador eval "fetch('$2', { method: '$1', body: JSON.stringify($3),
+    headers: { 'Content-Type': 'application/json' } }).then((r) => r.status)")
+  igual "resposta de $1 $2" "$4" "$estado"
+}
+
 abrir() { navegador open "$BASE$1" >/dev/null; }
 
 esperar() { # o_que expressão_js
