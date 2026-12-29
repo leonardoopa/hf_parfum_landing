@@ -50,3 +50,17 @@ def test_rota_inexistente(cliente: TestClient) -> None:
 
     assert resposta.status_code == 404
     assert resposta.json() == {"erro": "Não encontramos o que você procura.", "campo": None}
+
+
+def test_erro_inesperado(app: FastAPI) -> None:
+    @app.get("/teste/quebrar")
+    def quebrar() -> None:
+        raise RuntimeError("detalhe interno")
+
+    resposta = TestClient(app, raise_server_exceptions=False).get("/teste/quebrar")
+
+    assert resposta.status_code == 500
+    assert resposta.json() == {"erro": "Não foi possível concluir. Tente de novo.", "campo": None}
+    # A exceção segue até o servidor, que registra o traceback.
+    with pytest.raises(RuntimeError, match="detalhe interno"):
+        TestClient(app).get("/teste/quebrar")

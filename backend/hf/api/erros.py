@@ -59,8 +59,14 @@ async def _sem_banco(_: Request, __: BancoIndisponivel) -> JSONResponse:
     return _resposta(503, MENSAGEM_BANCO)
 
 
+async def _inesperado(_: Request, __: Exception) -> JSONResponse:
+    # O Starlette relança a exceção depois desta resposta, e o servidor registra o traceback.
+    return _resposta(500, MENSAGEM_GENERICA)
+
+
 def registrar_erros(app: FastAPI) -> None:
     app.exception_handler(ErroDeNegocio)(_de_negocio)
     app.exception_handler(RequestValidationError)(_de_validacao)
     app.exception_handler(HTTPException)(_http)
     app.exception_handler(BancoIndisponivel)(_sem_banco)
+    app.exception_handler(Exception)(_inesperado)
