@@ -27,6 +27,7 @@
 }
 
 .item-preco {
+  color: var(--br);
   font-size: 18px;
   font-weight: 600;
   line-height: 34px;
