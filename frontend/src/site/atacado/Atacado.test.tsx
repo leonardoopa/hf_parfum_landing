@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MENSAGEM_TABELA } from "../../dominio/mensagem";
@@ -54,8 +54,10 @@ const esgotar = (codigo: string, ...esgotado: Ml[]) =>
   catalogo.perfumes.map((p) => (p.codigo === codigo ? { ...p, esgotado } : p));
 const codigos = () => screen.getAllByRole("rowheader").map((th) => th.textContent);
 const linha = (codigo: string) => screen.getByText(codigo, { selector: "th" }).closest("tr")!;
+const nomeDe = (codigo: string) =>
+  `${codigo} ${catalogo.perfumes.find((p) => p.codigo === codigo)!.ref}`;
 const campo = (codigo: string, ml: Ml) =>
-  screen.getByLabelText<HTMLInputElement>(`Quantidade de ${codigo} de ${ml} mL`);
+  screen.getByLabelText<HTMLInputElement>(`Quantidade de ${nomeDe(codigo)} de ${ml} mL`);
 const resumo = () => within(screen.getByRole("region", { name: "Resumo do pedido" }));
 const contagem = () => resumo().getAllByRole("status")[0]!.textContent;
 const enviar = () => resumo().getByText<HTMLAnchorElement>("Enviar pedido");
@@ -99,6 +101,8 @@ test("enviar só libera com 10", async () => {
   expect(resumo().getByText("Falta 1 para enviar.")).toBeTruthy();
   expect(enviar().getAttribute("aria-disabled")).toBe("true");
   expect(enviar().hasAttribute("href")).toBe(false);
+  const motivo = document.getElementById(enviar().getAttribute("aria-describedby")!);
+  expect(motivo?.textContent).toBe("Falta 1 para enviar.");
 
   await digitar("HF22", 30, "1");
 
@@ -141,7 +145,9 @@ test("digitar em um campo só redesenha a linha dele", async () => {
   await userEvent.keyboard("24");
 
   expect(campo("HF05", 100).value).toBe("24");
-  expect(new Set(desenhados)).toEqual(new Set(["HF05 de 100 mL", "HF05 de 30 mL"]));
+  expect(new Set(desenhados)).toEqual(
+    new Set(["HF05 Sauvage Dior de 100 mL", "HF05 Sauvage Dior de 30 mL"]),
+  );
 });
 
 test("tabela de preços abre mensagem simples e não registra pedido", async () => {
@@ -177,14 +183,20 @@ test("esgotado não aceita quantidade", () => {
   abrir([], esgotar("HF05", 30));
 
   expect(within(linha("HF05")).getByText("Esgotado")).toBeTruthy();
-  expect(screen.queryByLabelText("Quantidade de HF05 de 30 mL")).toBeNull();
+  expect(screen.queryByLabelText(/^Quantidade de HF05 .* 30 mL$/)).toBeNull();
   expect(campo("HF05", 100).disabled).toBe(false);
 });
 
 test("o que esgotou depois de entrar na sacola sai da conta, com aviso", () => {
+  const vigia = new MutationObserver(() => {});
+  vigia.observe(document.body, { childList: true, subtree: true });
   abrir([umDe("HF05", 30, 4), umDe("HF22", 100, 8)], esgotar("HF05", 30));
+  const mudaram = vigia.takeRecords().map(({ target }) => (target as Element).role);
+  vigia.disconnect();
 
   expect(screen.getByText(/HF05 de 30 mL/).textContent).toContain("não está mais à venda");
+  // leitor de tela só lê o que entra em uma região que já estava na página
+  expect(mudaram).toContain("status");
   expect(contagem()).toContain("8 unidades");
 });
 
@@ -217,6 +229,41 @@ test("'Ver só os escolhidos' aparece com quantidade e, na volta, a lista está 
   await userEvent.click(screen.getByRole("button", { name: "Ver a lista toda" }));
   expect(codigos()).toEqual(["HF12"]);
   expect(document.activeElement?.textContent).toBe("Ver só os escolhidos");
+});
+
+test("voltar à lista com tudo zerado deixa o foco no resumo", async () => {
+  abrir([umDe("HF05", 100, 2)]);
+  await userEvent.click(screen.getByRole("button", { name: "Ver só os escolhidos" }));
+  await digitar("HF05", 100, "0");
+
+  await userEvent.click(screen.getByRole("button", { name: "Ver a lista toda" }));
+
+  expect(screen.queryByRole("button", { name: "Ver só os escolhidos" })).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("region", { name: "Resumo do pedido" }));
+});
+
+test("os escolhidos incluem o que entrou depois por outra aba, e zerar não tira a linha", async () => {
+  abrir([umDe("HF05", 100, 2)]);
+  await userEvent.click(screen.getByRole("button", { name: "Ver só os escolhidos" }));
+
+  act(() => guardar([umDe("HF05", 100, 2), umDe("HF22", 30, 1)]));
+  expect(codigos()).toEqual(["HF05", "HF22"]);
+
+  await digitar("HF22", 30, "0");
+  expect(codigos()).toEqual(["HF05", "HF22"]);
+});
+
+test("a tabela diz seus papéis, porque o Safari os perde quando o CSS muda o display", () => {
+  abrir();
+
+  const papeis = (seletor: string) =>
+    new Set([...document.querySelectorAll(seletor)].map((el) => el.getAttribute("role")));
+  expect(papeis("table")).toEqual(new Set(["table"]));
+  expect(papeis("thead, tbody")).toEqual(new Set(["rowgroup"]));
+  expect(papeis("tr")).toEqual(new Set(["row"]));
+  expect(papeis("thead th")).toEqual(new Set(["columnheader"]));
+  expect(papeis("tbody th")).toEqual(new Set(["rowheader"]));
+  expect(papeis("td")).toEqual(new Set(["cell"]));
 });
 
 test("depois de enviar, avisa o código do pedido e deixa esvaziar", async () => {

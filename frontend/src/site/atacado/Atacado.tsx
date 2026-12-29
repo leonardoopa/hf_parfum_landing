@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { filtrar } from "../../dominio/busca";
-import * as sacola from "../../dominio/sacola";
+import type { Item } from "../../dominio/tipos";
 import { Filtros, type Filtro } from "../catalogo/Filtros";
 import { SemResultado } from "../catalogo/SemResultado";
 import { useCatalogo } from "../contexto";
@@ -15,14 +15,24 @@ export function Atacado() {
   const catalogo = useCatalogo();
   const { perfumes, minimo_atacado: minimo } = catalogo;
   const { itens, conferir, esvaziar } = useSacola();
-  const [retirados] = useState(() => sacola.conferir(itens, catalogo).retirados);
+  const [retirados, setRetirados] = useState<Item[]>([]);
   const [filtro, setFiltro] = useState<Filtro>({ texto: "", genero: null });
   // guarda os códigos, e não um sim ou não: zerar uma linha não pode tirá-la de baixo do dedo
   const [escolhidos, setEscolhidos] = useState<string[] | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const voltarPara = useRef(0);
 
-  useEffect(() => void conferir(catalogo), [conferir, catalogo]);
+  useEffect(() => {
+    const saiu = conferir(catalogo);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o leitor de tela só lê o aviso que entra depois, em uma região já montada
+    if (saiu.length > 0) setRetirados(saiu);
+  }, [conferir, catalogo]);
+
+  // o que entrar por outra aba ou pela sacola também aparece, e fica mesmo se for zerado
+  const novos = itens.filter(({ codigo }) => escolhidos && !escolhidos.includes(codigo));
+  if (escolhidos && novos.length > 0) {
+    setEscolhidos([...escolhidos, ...novos.map(({ codigo }) => codigo)]);
+  }
 
   const verEscolhidos = () => {
     voltarPara.current = window.scrollY;

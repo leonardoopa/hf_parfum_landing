@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
+   o Safari esquece que isto é uma tabela quando o CSS do celular muda o `display` */
 import { memo } from "react";
 import { quantidade } from "../../dominio/sacola";
 import type { Ml, Perfume } from "../../dominio/tipos";
@@ -17,11 +19,15 @@ const Linha = memo(function Linha({ perfume, de100, de30, definir }: PropsDaLinh
     [30, de30],
   ];
   return (
-    <tr className={de100 + de30 > 0 ? "escolhido" : undefined}>
-      <th scope="row">{codigo}</th>
-      <td className="tabela-ref">{perfume.ref}</td>
+    <tr role="row" className={de100 + de30 > 0 ? "escolhido" : undefined}>
+      <th scope="row" role="rowheader">
+        {codigo}
+      </th>
+      <td role="cell" className="tabela-ref">
+        {perfume.ref}
+      </td>
       {tamanhos.map(([ml, qtd]) => (
-        <td key={ml} className="tabela-qtd">
+        <td key={ml} role="cell" className="tabela-qtd">
           <span className="tabela-ml">{ml} mL</span>
           {esgotado.includes(ml) ? (
             <span className="tabela-esgotado">Esgotado</span>
@@ -29,7 +35,7 @@ const Linha = memo(function Linha({ perfume, de100, de30, definir }: PropsDaLinh
             <Quantidade
               tabSoNoCampo
               valor={qtd}
-              rotulo={`${codigo} de ${ml} mL`}
+              rotulo={`${codigo} ${perfume.ref} de ${ml} mL`}
               aoMudar={(nova) => definir(codigo, ml, nova)}
             />
           )}
@@ -42,16 +48,24 @@ const Linha = memo(function Linha({ perfume, de100, de30, definir }: PropsDaLinh
 export function TabelaDePedido({ perfumes }: { perfumes: Perfume[] }) {
   const { itens, definir } = useSacola();
   return (
-    <table className="tabela" aria-label="Quantidades por perfume">
-      <thead>
-        <tr>
-          <th scope="col">Código</th>
-          <th scope="col">Referência</th>
-          <th scope="col">100 mL</th>
-          <th scope="col">30 mL</th>
+    <table role="table" className="tabela" aria-label="Quantidades por perfume">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">
+            Código
+          </th>
+          <th scope="col" role="columnheader">
+            Referência
+          </th>
+          <th scope="col" role="columnheader">
+            100 mL
+          </th>
+          <th scope="col" role="columnheader">
+            30 mL
+          </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {perfumes.map((perfume) => (
           <Linha
             key={perfume.codigo}
