@@ -64,13 +64,16 @@ export function porExtenso({ de, ate }: Periodo): string {
   return `${inicio.numero} a ${final}`;
 }
 
-/** Data e hora de São Paulo, com "Hoje" e "Ontem" quando couber. */
+/** "Hoje", "Ontem", "27/12" ou, em outro ano, "27/12/2025". */
+export function diaCurto(dia: string, hoje: string): string {
+  if (dia === hoje) return "Hoje";
+  if (dia === somarDias(hoje, -1)) return "Ontem";
+  const [ano, mes, numero] = dia.split("-");
+  return `${numero}/${mes}${ano === hoje.slice(0, 4) ? "" : `/${ano}`}`;
+}
+
+/** Dia e hora de São Paulo. */
 export function quando(instante: string, agora: Date): string {
   const { dia, hora } = emSaoPaulo(new Date(instante));
-  const hoje = diaDe(agora);
-  if (dia === hoje) return `Hoje, ${hora}`;
-  if (dia === somarDias(hoje, -1)) return `Ontem, ${hora}`;
-  const [ano, mes, numero] = dia.split("-");
-  const comAno = ano === hoje.slice(0, 4) ? "" : `/${ano}`;
-  return `${numero}/${mes}${comAno}, ${hora}`;
+  return `${diaCurto(dia, diaDe(agora))}, ${hora}`;
 }
