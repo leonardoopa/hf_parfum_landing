@@ -1,0 +1,14 @@
+# Só entra na imagem o que o Dockerfile usa.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/hf
+!backend/seed
+!frontend
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.py[cod]
+**/.env
+**/.env.*
+**/.DS_Store
