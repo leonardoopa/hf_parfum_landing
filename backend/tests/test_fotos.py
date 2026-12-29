@@ -1,8 +1,18 @@
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 
 import pytest
-from apoio_fotos import ORIENTACAO, abrir, animada, foto_de_celular, imagem
+from apoio_fotos import (
+    ORIENTACAO,
+    abrir,
+    animada,
+    foto_de_celular,
+    imagem,
+    perfil_de_outras_cores,
+    png_com_exif_curto,
+    png_com_texto,
+)
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
 from hf.dominio.erros import ErroDeNegocio
@@ -128,3 +138,71 @@ def test_guarda_salva_com_nome_novo_e_apaga(tmp_path: Path) -> None:
     guarda.apagar(primeiro)
 
     assert [arquivo.name for arquivo in tmp_path.iterdir()] == [segundo]
+
+
+@pytest.mark.parametrize("dados", [png_com_exif_curto(), png_com_texto("transparency")])
+def test_png_que_quebra_o_pillow_e_recusado(dados: bytes) -> None:
+    assert recusa(dados).status == 422
+
+
+@pytest.mark.parametrize("chave", ["exif", "icc_profile", "xmp", "Raw profile type exif", "dpi"])
+def test_texto_de_png_com_nome_reservado_nao_derruba(chave: str) -> None:
+    try:
+        preparar(png_com_texto(chave))
+    except ErroDeNegocio as erro:
+        assert erro.status == 422
+
+
+def com_perfil(perfil: bytes, modo: str = "RGB", cor: Any = (200, 100, 50)) -> bytes:
+    return imagem("PNG", (20, 20), modo, cor, icc_profile=perfil)
+
+
+def test_cores_de_outro_perfil_viram_srgb() -> None:
+    saida = abrir(preparar(com_perfil(perfil_de_outras_cores())))
+
+    assert "icc_profile" not in saida.info
+    vermelho, verde, azul = saida.convert("RGB").getpixel((5, 5))  # type: ignore[misc]
+    # O perfil troca vermelho por azul.
+    assert azul > vermelho and verde == pytest.approx(100, abs=8)
+
+
+def test_perfil_nao_apaga_a_transparencia() -> None:
+    dados = com_perfil(perfil_de_outras_cores(), "RGBA", (200, 100, 50, 0))
+
+    assert abrir(preparar(dados)).convert("RGBA").getpixel((5, 5))[3] == 0  # type: ignore[index]
+
+
+@pytest.mark.parametrize(
+    "perfil", [b"nao e um perfil", perfil_de_outras_cores()[:200]], ids=["lixo", "cortado"]
+)
+def test_perfil_estragado_mantem_as_cores(perfil: bytes) -> None:
+    saida = abrir(preparar(com_perfil(perfil)))
+
+    assert saida.convert("RGB").getpixel((5, 5))[0] > 180  # type: ignore[index]
+
+
+@pytest.mark.parametrize("formato", ["JPEG", "PNG"])
+@pytest.mark.parametrize("modo", ["RGB", "L"])
+def test_foto_grande_reduzida_e_girada(formato: str, modo: str) -> None:
+    exif = Image.Exif()
+    exif[ORIENTACAO] = 6
+
+    saida = preparar(imagem(formato, (4000, 3000), modo, 128, exif=exif))
+
+    assert abrir(saida).size == (540, 720)
+
+
+def test_falha_ao_gravar_nao_deixa_arquivo_pela_metade(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def gravar_metade(destino: Path, conteudo: bytes) -> int:
+        with destino.open("wb") as arquivo:
+            arquivo.write(conteudo[:1])
+        raise OSError("disco cheio")
+
+    monkeypatch.setattr(Path, "write_bytes", gravar_metade)
+
+    with pytest.raises(OSError, match="disco cheio"):
+        GuardaDeFotos(tmp_path).salvar("HF05", b"um")
+
+    assert not list(tmp_path.iterdir())

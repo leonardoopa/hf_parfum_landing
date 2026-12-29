@@ -1,10 +1,11 @@
 """Fotos enviadas pelo dono: conferir, regravar e guardar."""
 
 import secrets
+import struct
 from io import BytesIO
 from pathlib import Path
 
-from PIL import ExifTags, Image
+from PIL import ExifTags, Image, ImageCms
 
 from hf.dominio.erros import ErroDeNegocio
 
@@ -31,7 +32,8 @@ TRANSPOSICOES: dict[object, Image.Transpose] = {
 }
 
 # O que o Pillow levanta diante de um arquivo estragado.
-FALHAS_DE_LEITURA = (OSError, ValueError, SyntaxError, EOFError)
+# `struct.error` vem de EXIF cortado; `TypeError`, de texto de PNG com nome que ele reserva.
+FALHAS_DE_LEITURA = (OSError, ValueError, SyntaxError, EOFError, TypeError, struct.error)
 
 
 def _recusa(mensagem: str, status: int = 422) -> ErroDeNegocio:
@@ -50,22 +52,44 @@ def _abrir(dados: bytes) -> Image.Image:
 
 
 def _em_rgb(imagem: Image.Image) -> Image.Image:
+    """Só converte o que precisa: cada cópia em tamanho cheio pesa."""
     if imagem.mode.startswith("I"):
         # Cinza de 16 bits: sem reduzir a escala, a conversão corta tudo para branco.
         imagem = imagem.convert("I").point(lambda ponto: ponto * (1 / 256)).convert("L")
-    return imagem.convert("RGBA" if imagem.has_transparency_data else "RGB")
+    modo = "RGBA" if imagem.has_transparency_data else "RGB"
+    return imagem if imagem.mode == modo else imagem.convert(modo)
 
 
-def _endireitar(imagem: Image.Image) -> Image.Image:
-    """Sem `ImageOps.exif_transpose`, que regrava o EXIF e falha quando ele está estragado."""
-    orientacao = imagem.getexif().get(ExifTags.Base.Orientation)
-    transposicao = TRANSPOSICOES.get(orientacao)
-    return imagem if transposicao is None else imagem.transpose(transposicao)
+def _em_srgb(imagem: Image.Image, perfil: object) -> Image.Image:
+    """Sem perfil, o navegador supõe sRGB. Perfil que não serve deixa as cores como estão."""
+    if not isinstance(perfil, bytes):
+        return imagem
+    try:
+        origem = ImageCms.ImageCmsProfile(BytesIO(perfil))
+        destino = ImageCms.createProfile("sRGB")
+        convertida = ImageCms.profileToProfile(imagem, origem, destino, outputMode=imagem.mode)
+    except (ImageCms.PyCMSError, OSError):
+        return imagem
+    return convertida or imagem
+
+
+def _reduzir(imagem: Image.Image) -> Image.Image:
+    # O JPEG já pode ser decodificado menor. Nos outros formatos não faz nada.
+    imagem.draft(None, (2 * LADO_MAXIMO, 2 * LADO_MAXIMO))
+    reduzida = _em_rgb(imagem)
+    reduzida.thumbnail((LADO_MAXIMO, LADO_MAXIMO), Image.Resampling.LANCZOS)
+    reduzida.load()
+    return reduzida
 
 
 def _regravar(imagem: Image.Image) -> bytes:
-    pronta = _em_rgb(_endireitar(imagem))
-    pronta.thumbnail((LADO_MAXIMO, LADO_MAXIMO), Image.Resampling.LANCZOS)
+    # A orientação é aplicada sem `ImageOps.exif_transpose`, que regrava o EXIF e falha
+    # quando ele está estragado. E só depois de reduzir, para não girar a foto inteira.
+    orientacao = imagem.getexif().get(ExifTags.Base.Orientation)
+    pronta = _em_srgb(_reduzir(imagem), imagem.info.get("icc_profile"))
+    transposicao = TRANSPOSICOES.get(orientacao)
+    if transposicao is not None:  # o espelhamento vale zero
+        pronta = pronta.transpose(transposicao)
     pronta.info.clear()  # sem EXIF, perfil de cor ou XMP
     saida = BytesIO()
     pronta.save(saida, "WEBP", quality=QUALIDADE)

@@ -1,5 +1,5 @@
 import pytest
-from apoio_fotos import abrir, animada, imagem
+from apoio_fotos import abrir, animada, imagem, png_com_exif_curto, png_com_texto
 from apoio_perfumes import ROTA, enviar, no_painel, no_site, pasta_de_fotos
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -44,6 +44,8 @@ def test_tirar_foto(dono: TestClient, cliente: TestClient, config: Configuracao)
         ("imagem.gif", imagem("GIF")),
         ("imagem.svg", b"<svg xmlns='http://www.w3.org/2000/svg'/>"),
         ("animada.webp", animada("WEBP")),
+        ("exif-curto.png", png_com_exif_curto()),
+        ("texto-transparency.png", png_com_texto("transparency")),
     ],
 )
 def test_foto_recusada(dono: TestClient, config: Configuracao, nome: str, conteudo: bytes) -> None:
