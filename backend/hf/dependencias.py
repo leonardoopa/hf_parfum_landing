@@ -12,10 +12,13 @@ from hf.api.limites import LimitePorJanela, endereco_do_visitante
 from hf.config import Configuracao
 from hf.dados.base import banco_responde
 from hf.dados.repositorios.contas import RepositorioContasSQL
+from hf.dados.repositorios.perfumes import RepositorioPainelPerfumesSQL
 from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
 from hf.servicos.acesso import ServicoAcesso
 from hf.servicos.catalogo import ServicoCatalogo
+from hf.servicos.fotos import GuardaDeFotos
 from hf.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
+from hf.servicos.perfumes import ServicoPerfumes
 from hf.servicos.resumo import ServicoResumo
 from hf.servicos.vendas import ServicoVendas
 
@@ -24,6 +27,13 @@ def montar_servico_acesso(config: Configuracao, sessoes: sessionmaker[Session]) 
     # Sem HF_CHAVE (só fora de produção) a chave vale até o servidor reiniciar.
     chave = config.chave or secrets.token_urlsafe(32)
     return ServicoAcesso(RepositorioContasSQL(sessoes), chave)
+
+
+def montar_servico_perfumes(
+    config: Configuracao, sessoes: sessionmaker[Session]
+) -> ServicoPerfumes:
+    fotos = GuardaDeFotos(config.dados / "fotos")
+    return ServicoPerfumes(RepositorioPainelPerfumesSQL(sessoes), fotos, config.originais)
 
 
 def obter_config(request: Request) -> Configuracao:
@@ -48,6 +58,10 @@ def obter_servico_vendas(request: Request) -> ServicoVendas:
 
 def obter_servico_resumo(request: Request) -> ServicoResumo:
     return cast(ServicoResumo, request.app.state.servico_resumo)
+
+
+def obter_servico_perfumes(request: Request) -> ServicoPerfumes:
+    return cast(ServicoPerfumes, request.app.state.servico_perfumes)
 
 
 def obter_limite_de_pedidos(request: Request) -> LimitePorJanela:

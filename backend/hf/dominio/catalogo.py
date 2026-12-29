@@ -3,6 +3,8 @@
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from hf.dominio.erros import ErroDeNegocio
+
 Genero = Literal["m", "f"]
 Precos = dict[int, int]
 
@@ -20,6 +22,41 @@ class Perfume:
     esgotado: frozenset[int] = frozenset()
     oculto: bool = False
     foto: str | None = None
+
+
+@dataclass(frozen=True)
+class DadosDoPerfume:
+    """O que o dono escreve sobre um perfume."""
+
+    ref: str
+    notas: str
+    genero: Genero
+    esgotado: frozenset[int] = frozenset()
+    oculto: bool = False
+
+
+@dataclass(frozen=True)
+class PerfumeNoPainel:
+    perfume: Perfume
+    usado: bool  # tem pedido ou venda, então não pode ser apagado
+
+
+class PerfumeInexistente(ErroDeNegocio):
+    def __init__(self) -> None:
+        super().__init__("Este perfume não existe mais.", status=404)
+
+
+class CodigoRepetido(ErroDeNegocio):
+    def __init__(self) -> None:
+        super().__init__("Já existe um perfume com este código.", campo="codigo", status=409)
+
+
+class PerfumeEmUso(ErroDeNegocio):
+    def __init__(self) -> None:
+        super().__init__(
+            "Este perfume tem pedido ou venda e não pode ser apagado. Você pode ocultá-lo.",
+            status=409,
+        )
 
 
 @dataclass(frozen=True)
