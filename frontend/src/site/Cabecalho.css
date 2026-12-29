@@ -1,0 +1,39 @@
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  height: var(--h);
+  padding-inline: var(--margem);
+  border-bottom: 1px solid var(--ln);
+  background: var(--bg);
+}
+
+.cabecalho-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+}
+
+.cabecalho .segmento {
+  min-width: 128px;
+}
+
+@media (max-width: 760px) {
+  .cabecalho {
+    gap: 10px;
+    padding-right: 10px;
+  }
+
+  .cabecalho .segmento {
+    min-width: 0;
+    min-height: var(--alvo);
+    padding: 0 14px;
+    font-size: 15px;
+  }
+}

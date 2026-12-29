@@ -1,0 +1,18 @@
+.secao {
+  padding-block: 144px;
+}
+
+.secao-filete {
+  padding-top: 40px;
+  border-top: 1px solid var(--br);
+}
+
+@media (max-width: 760px) {
+  .secao {
+    padding-block: 88px;
+  }
+
+  .secao-filete {
+    padding-top: 28px;
+  }
+}

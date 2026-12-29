@@ -1,0 +1,158 @@
+.tabela {
+  width: 100%;
+  /* com bordas coladas, a linha do cabeçalho preso ficaria para trás na rolagem */
+  border-spacing: 0;
+}
+
+.tabela th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.tabela thead th {
+  position: sticky;
+  top: var(--h);
+  z-index: 2;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+  color: var(--t2);
+  font-size: 15px;
+}
+
+.tabela tbody :is(th, td) {
+  height: 61px;
+  padding: 0;
+  border-bottom: 1px solid var(--ln);
+}
+
+.tabela thead th:first-child {
+  width: 104px;
+}
+
+.tabela thead th:nth-child(3) {
+  width: 164px;
+}
+
+.tabela thead th:last-child {
+  width: calc(3 * var(--alvo) + 2px);
+}
+
+.tabela tbody th {
+  font-size: 21px;
+}
+
+.tabela .escolhido th {
+  color: var(--br);
+}
+
+.tabela-ref {
+  overflow-wrap: anywhere;
+}
+
+.tabela-ml {
+  display: none;
+}
+
+.tabela-esgotado {
+  display: inline-block;
+  width: calc(3 * var(--alvo) + 2px);
+  color: var(--t2);
+  text-align: center;
+}
+
+/* O zero recua: numa lista de 104 campos, o olho acha primeiro o que foi pedido. */
+.tabela .quantidade:not(.quantidade-ativa) input {
+  color: var(--t2);
+}
+
+.tabela .quantidade-ativa input {
+  font-weight: 600;
+}
+
+.tabela .quantidade input:focus {
+  background: var(--s2);
+  color: var(--tx);
+  outline-offset: -2px;
+}
+
+/* A linha em uso acende até as margens, para o olho não se perder entre o nome e o campo. */
+.tabela tbody tr {
+  --faixa: transparent;
+
+  background: var(--faixa);
+}
+
+.tabela tbody tr > :first-child {
+  box-shadow: -16px 0 0 var(--faixa);
+}
+
+.tabela tbody tr > :last-child {
+  box-shadow: 16px 0 0 var(--faixa);
+}
+
+.tabela tbody tr:focus-within {
+  --faixa: var(--s1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabela tbody tr:hover {
+    --faixa: var(--s1);
+  }
+}
+
+@media (max-width: 760px) {
+  .tabela,
+  .tabela tbody {
+    display: block;
+  }
+
+  .tabela thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .tabela tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    margin-inline: calc(var(--margem) * -1);
+    padding: 12px var(--margem);
+    border-bottom: 1px solid var(--ln);
+  }
+
+  .tabela tbody tr > :is(:first-child, :last-child) {
+    box-shadow: none;
+  }
+
+  .tabela tbody :is(th, td) {
+    height: auto;
+    border: 0;
+  }
+
+  .tabela tbody th {
+    align-self: end;
+    line-height: 1.2;
+  }
+
+  .tabela-ref {
+    grid-area: 2 / 1;
+    line-height: 1.35;
+  }
+
+  .tabela .tabela-qtd {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: calc(var(--alvo) + 2px);
+  }
+
+  .tabela-ml {
+    display: inline;
+    color: var(--t2);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}

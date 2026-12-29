@@ -1,0 +1,33 @@
+.quantidade {
+  display: inline-flex;
+  border: 1px solid var(--ln);
+}
+
+.quantidade-ativa {
+  border-color: var(--br);
+}
+
+.quantidade button,
+.quantidade input {
+  width: var(--alvo);
+  height: var(--alvo);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: center;
+}
+
+.quantidade button {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.quantidade button:hover:enabled {
+  background: var(--s2);
+}
+
+.quantidade :disabled {
+  color: var(--bd);
+  cursor: not-allowed;
+}

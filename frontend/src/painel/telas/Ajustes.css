@@ -1,0 +1,60 @@
+.ajustes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.ajustes > form,
+.ajustes > section {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid;
+  border-image: linear-gradient(90deg, var(--br) 48px, var(--ln) 48px) 1;
+}
+
+.ajustes h2 + p {
+  max-width: 62ch;
+  color: var(--t2);
+}
+
+.ajustes-precos,
+.ajustes-senhas {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+
+.ajustes-senhas .em-texto {
+  justify-self: start;
+  color: var(--t2);
+}
+
+.ajustes-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+@media (min-width: 640px) {
+  .ajustes-precos {
+    grid-template-columns: repeat(2, minmax(0, 240px));
+    align-items: start;
+  }
+
+  .ajustes-senhas {
+    width: 360px;
+  }
+}
+
+@media (min-width: 900px) {
+  .ajustes {
+    gap: 44px;
+  }
+
+  .ajustes > .ajustes-sair {
+    display: none;
+  }
+}

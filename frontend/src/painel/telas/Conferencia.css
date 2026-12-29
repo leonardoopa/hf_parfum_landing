@@ -1,0 +1,5 @@
+.conferencia-aviso {
+  padding: 12px 16px;
+  border: 1px solid var(--bd);
+  background: var(--s1);
+}

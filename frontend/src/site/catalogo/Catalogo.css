@@ -1,0 +1,88 @@
+.catalogo {
+  position: relative;
+  /* embaixo, o espaço é o que a seção seguinte traz */
+  padding-top: 40px;
+  background: var(--bg);
+}
+
+.catalogo-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  align-items: end;
+  gap: 34px 40px;
+  margin-bottom: 28px;
+  padding-top: 64px;
+  border-top: 1px solid var(--br);
+}
+
+.catalogo-dica {
+  margin-top: 14px;
+  color: var(--t2);
+  font-size: 19px;
+}
+
+.com-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .com-cursor {
+    display: inline;
+  }
+
+  .com-toque {
+    display: none;
+  }
+}
+
+/* Os filetes são a sombra de cada cartão: a última linha incompleta não vira um bloco cinza. */
+.catalogo-lista {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  list-style: none;
+}
+
+.catalogo-mais {
+  margin-top: 32px;
+}
+
+@media (max-width: 1180px) {
+  .catalogo-topo {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .catalogo-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .catalogo {
+    padding-top: 24px;
+  }
+
+  .catalogo-topo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-bottom: 22px;
+    padding-top: 40px;
+  }
+
+  .catalogo-dica {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .catalogo-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: calc(var(--margem) * -1);
+    padding-inline: 0;
+  }
+
+  .catalogo-mais {
+    width: 100%;
+    margin-top: 24px;
+  }
+}

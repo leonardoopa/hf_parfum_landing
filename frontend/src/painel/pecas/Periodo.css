@@ -1,0 +1,26 @@
+.periodo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 14px;
+}
+
+.periodo-datas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.periodo-datas .erro-do-campo {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .periodo {
+    justify-items: start;
+  }
+
+  .periodo-datas {
+    grid-template-columns: 200px 200px;
+  }
+}

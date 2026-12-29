@@ -1,0 +1,28 @@
+# Dependências e resultados de compilação
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# Ferramentas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+
+# Configuração e dados locais
+.env
+.env.*
+!.env.example
+/dados/
+*.db
+*.db-shm
+*.db-wal
+
+# Sistema e editores
+.DS_Store
+.idea/
+.vscode/

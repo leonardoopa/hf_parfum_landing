@@ -1,0 +1,170 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HF Parfum, estudo 3: Grafite ampliado</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Alex+Brush&display=swap" rel="stylesheet"><style>
+:root{--g:#8a8f94;--bg:#141618;--s1:#1b1e21;--s2:#24282c;--ln:#353a3f;--bd:#757b81;--tx:#eceded;--t2:#a9aeb3;--br:#c2a56c;--e:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:96px}body{background:var(--bg);color:var(--tx);font:400 17px/1.55 "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--br);color:#141618}button,input{font:inherit;color:inherit}a{color:inherit}:focus-visible{outline:2px solid var(--br);outline-offset:3px}
+.sk{position:absolute;left:-999px;top:8px;z-index:50;background:var(--tx);color:#141618;padding:12px 18px}.sk:focus{left:20px}
+.w{max-width:1440px;margin:auto;padding:0 80px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}header .w{height:76px;display:flex;align-items:center;gap:36px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:600;font-size:19px;margin-right:auto;text-decoration:none;min-height:44px}.logo svg{width:34px}
+nav{display:flex;gap:34px}nav a{text-decoration:none;color:var(--t2);padding:12px 0;font-size:16px}nav a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:1px solid var(--tx);background:var(--tx);color:#141618;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}.btn:hover{background:#fff}.btn:active{background:#cfd2d3}.btn.o{background:none;color:var(--tx);border-color:var(--bd)}.btn.o:hover{border-color:var(--tx);background:var(--s2)}header .btn{min-height:46px;padding:0 20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 660px;min-height:calc(100svh - 76px);max-width:1560px;margin:auto}
+.l{padding:40px 60px 40px 80px;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:64px;line-height:1.04;font-weight:400;letter-spacing:-.032em;text-wrap:balance}h2{font-size:56px;line-height:1.06;font-weight:400;letter-spacing:-.03em;text-wrap:balance}
+.lead{color:var(--t2);font-size:19px;max-width:50ch;margin:20px 0 30px}
+.find{position:relative}.find label{display:block;font-weight:500;margin-bottom:10px}.find input{width:100%;height:66px;background:var(--s1);border:1px solid var(--bd);padding:0 22px;font-size:22px;caret-color:var(--br)}.find input:focus{outline:2px solid var(--br);outline-offset:-1px}
+.sug{position:absolute;z-index:9;left:0;right:0;top:100%;background:var(--s2);border:1px solid var(--bd);border-top:0;list-style:none;padding:0;box-shadow:0 26px 40px -14px rgba(0,0,0,.7)}.sug[hidden]{display:none}.sug li{display:grid;grid-template-columns:74px 1fr auto;gap:12px;padding:13px 22px;cursor:pointer;align-items:baseline}.sug li b{font-weight:500}.sug li span{color:var(--t2);font-size:15px}.sug li[aria-selected=true],.sug li:hover{background:#30353a}.sug .no{display:block;cursor:default}
+.res{margin-top:26px;border:1px solid var(--ln)}.res dl{display:grid;grid-template-columns:1fr 1fr}.res dl>div{padding:16px 22px}.res dl>div+div{border-left:1px solid var(--ln)}dt{color:var(--t2);font-size:15px}dd{margin:2px 0 0;font-size:20px;font-weight:500}
+.act{display:grid;grid-template-columns:1fr 1fr 170px;border-top:1px solid var(--ln)}.act label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 22px;height:66px;border-right:1px solid var(--ln);cursor:pointer;color:var(--t2)}.act input{position:absolute;opacity:0}.act label b{font-weight:500;color:var(--tx);font-size:20px}.act label:has(:checked){background:var(--s2);color:var(--tx);box-shadow:inset 0 -2px 0 var(--br)}.act label:has(:focus-visible){outline:2px solid var(--br);outline-offset:-2px}.act .btn{min-height:66px;border:0;padding:0 10px}
+.say{min-height:26px;margin-top:12px;color:var(--t2)}.say button{background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:5px;cursor:pointer;color:var(--tx)}
+.plate{position:relative;overflow:hidden;background:radial-gradient(64% 44% at 46% 50%,#666c72 0,#41464b 45%,#212528 100%)}.plate:after{content:"";position:absolute;left:0;right:0;bottom:0;height:19%;background:linear-gradient(#1b1e21,#101214)}
+.big{position:absolute;z-index:1;left:0;right:0;top:44px;display:flex;justify-content:center;font-size:272px;line-height:1;font-weight:500;letter-spacing:-.05em;color:#8b9197;height:1em;overflow:hidden}.dg{display:block;height:1em;overflow:hidden}.dg i{display:block;font-style:normal;height:1em;line-height:1}.dg>span{display:block;transition:transform .9s var(--e);transform:translateY(calc(var(--n)*-1em))}
+.b100,.b30{position:absolute;z-index:2;transition:filter .5s,transform .7s var(--e);transform-origin:50% 100%;filter:drop-shadow(0 30px 18px rgba(0,0,0,.55))}.b100{width:316px;left:96px;bottom:9%}.b30{width:162px;left:434px;bottom:6.5%}
+.hero[data-s="50"] .b100{filter:brightness(.5) drop-shadow(0 26px 16px rgba(0,0,0,.5));transform:scale(.96)}.hero[data-s="120"] .b30{filter:brightness(.5) drop-shadow(0 26px 16px rgba(0,0,0,.5));transform:scale(.94)}
+.note{position:absolute;z-index:3;left:20px;bottom:12px;font-size:13px;color:#eceded}
+.story{border-top:1px solid var(--ln);height:420vh}.pin{position:sticky;top:76px;height:calc(100vh - 76px);overflow:hidden}.pin .w{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 700px;align-items:center}
+.st{position:relative;height:290px}.st>div{position:absolute;inset:0;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .6s var(--e),visibility 0s .35s;visibility:hidden}.st p{color:var(--t2);font-size:20px;max-width:40ch;margin-top:20px}
+[data-p="0"] .st>:nth-child(1),[data-p="1"] .st>:nth-child(2),[data-p="2"] .st>:nth-child(3){opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);max-width:480px;color:var(--t2);position:relative;padding-top:14px;border-top:1px solid var(--ln)}.bar i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--br);transform-origin:0 0;transform:scaleX(var(--k,0))}[data-p="0"] .bar span:nth-of-type(1),[data-p="1"] .bar span:nth-of-type(2),[data-p="2"] .bar span:nth-of-type(3){color:var(--tx)}
+.sc{position:relative;height:760px;perspective:1500px;transform-style:preserve-3d}.ph{position:absolute;left:210px;top:32px;width:338px;height:696px;transform-style:preserve-3d;transform:rotateY(calc(-22deg + var(--k,0)*26deg)) rotateX(calc(9deg - var(--k,0)*7deg)) rotateZ(calc(3deg - var(--k,0)*3deg))}
+.body{position:absolute;inset:0;border-radius:54px;background:#0a0b0c;border:1px solid #5b6167;padding:12px;box-shadow:0 60px 80px -20px rgba(0,0,0,.75)}.scr{position:relative;height:100%;border-radius:43px;overflow:hidden;background:#dfe2e3}
+.web{position:absolute;inset:0;background:#1b1e21;padding:50px 22px;transition:opacity .45s}[data-p="2"] .web{opacity:0}.web b{font-weight:600}.slot{border:1px dashed #555c62;margin-top:18px;height:58px}.slot.t{height:206px}
+.wa{background:#24282c;padding:38px 20px 16px;font-weight:600}.wa small{display:block;font-weight:400;font-size:14px;color:#b7bcc0}.wa+.slot{border-color:#a4a9ad;height:226px;margin:18px 14px 0 44px}
+.fly{position:absolute;opacity:0;will-change:transform,opacity}.c1{left:35px;top:118px;width:270px;height:58px;background:#2c3136;border:1px solid var(--bd);display:flex;align-items:center;padding:0 18px;font-size:20px;box-shadow:0 30px 40px -14px rgba(0,0,0,.7)}
+.c2{left:35px;top:194px;width:270px;background:#2c3136;border:1px solid var(--bd);padding:18px 20px;box-shadow:0 40px 50px -14px rgba(0,0,0,.75)}.c2 strong{display:block;font-weight:500;font-size:46px;line-height:1.05;letter-spacing:-.03em}.c2 p{color:var(--t2);font-size:15px;margin:2px 0 12px}.c2 div{display:flex;justify-content:space-between;border-top:1px solid #4b5157;padding:9px 0}
+.c3{left:56px;top:166px;width:258px;background:#fff;color:#1b1e21;border-radius:14px 14px 3px 14px;padding:18px;font-size:16px;line-height:1.45;box-shadow:0 44px 60px -16px rgba(0,0,0,.6)}.c3 b{font-weight:600}
+section.k{border-top:1px solid var(--ln);padding:120px 0}.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end;margin-bottom:44px}.hd p{color:var(--t2);font-size:19px;margin-top:16px}
+.fl{display:flex}.fl button{height:50px;padding:0 20px;border:1px solid var(--bd);background:none;margin-left:-1px;cursor:pointer;color:var(--t2)}.fl button:hover{color:var(--tx)}.fl button[aria-pressed=true]{background:var(--tx);color:#141618;font-weight:600}
+.rows{list-style:none;padding:0;border-bottom:1px solid var(--ln)}.rows li{display:grid;grid-template-columns:200px 1.1fr 1fr auto;align-items:center;gap:20px;border-top:1px solid var(--ln);min-height:92px;transition:background .2s}.rows li:hover{background:var(--s1)}.rows .cd{font-size:44px;letter-spacing:-.035em;line-height:1;color:#8b9197;transition:color .2s}.rows li:hover .cd,.rows li.in .cd{color:var(--tx)}.rows .nm{font-size:21px}.rows .pf{color:var(--t2)}.rows .bt{display:flex;gap:8px}.rows .btn{min-height:46px;padding:0 16px;min-width:98px}.rows .btn.has{border-color:var(--br)}
+.more{margin-top:32px}
+.at{background:var(--s1)}.at h2{max-width:15em}.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:18px;margin:56px 0 30px;padding:0;list-style:none}.ten li{position:relative;color:#565d63;transition:color .4s,transform .6s var(--e)}.ten svg{display:block;width:100%}.ten li.on{color:var(--br)}.at .ft{display:flex;justify-content:space-between;align-items:center;gap:40px}.at .ft p{font-size:21px;max-width:44ch}.at .ft small{display:block;font-size:17px;color:var(--t2);margin-top:6px}
+footer{border-top:1px solid var(--ln);padding:44px 0;color:var(--t2);font-size:15px}
+dialog{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);max-width:none;border:0;border-left:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0}dialog[open]{display:flex;flex-direction:column;animation:in .45s var(--e)}@keyframes in{from{transform:translateX(60px);opacity:0}}dialog::backdrop{background:rgba(8,9,10,.66)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid var(--ln)}.dh h2{font-size:30px}.dh .btn{min-height:44px;padding:0 16px}.di{flex:1;overflow:auto;padding:0 28px;list-style:none}.di li{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--ln)}.di b{font-weight:500;font-size:20px}.di small{display:block;color:var(--t2);font-size:15px}.q{display:flex;border:1px solid var(--bd)}.q button{width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:20px}.q button:hover{background:var(--s2)}.q span{min-width:32px;text-align:center;line-height:44px}.em{padding:40px 0;color:var(--t2)}
+.dt{border-top:1px solid var(--ln);padding:20px 28px 26px;background:var(--s1)}.gm{height:4px;background:#3a4045;margin:10px 0 18px}.gm i{display:block;height:100%;background:var(--br);transform-origin:0 0;transition:transform .6s var(--e);transform:scaleX(var(--v,0))}.tt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;font-size:18px}.tt b{font-weight:500;font-size:32px;letter-spacing:-.02em}.dt .btn{width:100%;min-height:60px;font-size:18px}.dt small{display:block;color:var(--t2);font-size:14px;margin-top:12px}
+@media(max-width:1180px){.hero{grid-template-columns:minmax(0,1fr)}.plate{height:640px}.pin .w{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:120px 1fr auto}.rows .pf{display:none}nav{display:none}}
+@media(max-width:760px){.w{padding:0 20px}header .w{height:64px}.l{padding:28px 20px 30px}h1{font-size:39px}h2{font-size:35px}.lead{font-size:17px;margin:14px 0 22px}.find input{height:58px;font-size:19px;padding:0 16px}.sug li{padding:13px 16px;grid-template-columns:62px 1fr}.sug li span{display:none}.act{grid-template-columns:1fr 1fr}.act label{padding:0 14px;height:60px}.act label:nth-of-type(2){border-right:0}.act .btn{grid-column:1/-1}.res dl>div{padding:14px}dd{font-size:18px}
+.plate{height:430px}.big{font-size:148px;top:22px}.b100{width:168px;left:16%}.b30{width:88px;left:64%}
+.story{height:380vh}.pin{top:64px;height:calc(100vh - 64px)}.pin .w{align-content:start;padding-top:24px}.st{height:178px}.st p{font-size:17px;margin-top:10px}.sc{width:700px;height:540px;left:50%;margin-left:-379px;transform:scale(.66);transform-origin:379px 0}
+section.k{padding:72px 0}.hd{grid-template-columns:minmax(0,1fr);gap:24px;margin-bottom:28px}.fl button{flex:1;padding:0 4px;font-size:15px}.rows li{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:16px 0;min-height:0}.rows .cd{font-size:32px}.rows .nm{grid-column:1;font-size:17px;margin-top:4px}.rows .bt{grid-column:2;grid-row:1/3;flex-direction:row}.rows .btn{min-width:0;padding:0 12px;font-size:15px}
+.ten{grid-template-columns:repeat(5,1fr);gap:16px;margin:36px 0 26px}.at .ft{display:block}.at .ft .btn{margin-top:22px;width:100%}.dh,.dt{padding-left:20px;padding-right:20px}.di{padding:0 20px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important;scroll-behavior:auto!important}.story{height:auto}.pin{position:static;height:auto;padding:80px 0}.st{height:auto}.st>div{position:static;opacity:1;transform:none;visibility:visible;margin-bottom:34px}}
+</style></head><body><a class="sk" href="#m">Ir para o conteúdo</a>
+<header><div class="w"><a class="logo" href="#m"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x=".5" y=".5" width="39" height="39" fill="#0c0d0e" stroke="#c2a56c"/><path d="M9 10v20M9 20h9M18 10v20M23 30V10h9M23 19h7" stroke="#c2a56c" stroke-width="2" fill="none"/></svg>HF Parfum</a><nav aria-label="Principal"><a href="#como">Como funciona</a><a href="#perfumes">Perfumes</a><a href="#atacado">Atacado</a></nav><button class="btn o" id="bag">Sacola (0)</button></div></header>
+<main id="m"><div class="hero" id="hero" data-s="120"><div class="l"><h1>Perfumes inspirados nos importados que você já conhece.</h1><p class="lead">Procure pelo nome do perfume famoso. Você vê o código HF, o preço e envia o pedido pronto pelo WhatsApp.</p>
+<div class="find"><label for="q">Qual perfume você usa ou quer usar?</label><input id="q" role="combobox" aria-expanded="false" aria-controls="sg" aria-autocomplete="list" placeholder="Exemplo: Good Girl" autocomplete="off" spellcheck="false"><ul class="sug" id="sg" role="listbox" aria-label="Perfumes encontrados" hidden></ul></div>
+<div class="res"><dl aria-live="polite"><div><dt id="lb">HF05, inspirado em</dt><dd id="r">Sauvage Dior</dd></div><div><dt>Perfil</dt><dd id="n">Fresco, versátil</dd></div></dl><div class="act" role="group" aria-label="Tamanho"><label><input type="radio" name="s" value="120" checked>100 mL<b>R$ 120</b></label><label><input type="radio" name="s" value="50">30 mL<b>R$ 50</b></label><button class="btn" id="add">Pôr na sacola</button></div></div><div class="say" id="say" role="status"></div></div>
+<div class="plate"><div class="big" id="big" aria-hidden="true">HF<span class="dg"><span><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="dg"><span><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span></div><svg class="b100" viewBox="0 0 312 560" role="img" aria-label="Frasco HF Parfum de 100 mL">
+    <defs>
+      <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#5b6068"/><stop offset=".18" stop-color="#f4f6f7"/><stop offset=".34" stop-color="#8f959c"/><stop offset=".62" stop-color="#2a2e34"/><stop offset=".84" stop-color="#c9ced2"/><stop offset="1" stop-color="#4b5058"/></linearGradient>
+      <linearGradient id="gl1" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".05" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".94" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+      <linearGradient id="liq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e3da" stop-opacity=".78"/><stop offset="1" stop-color="#b9ac9c" stop-opacity=".88"/></linearGradient>
+      <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f7e0a3"/><stop offset=".5" stop-color="#c8963c"/><stop offset="1" stop-color="#f3d68d"/></linearGradient>
+      <linearGradient id="lab" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#23262b"/><stop offset=".4" stop-color="#0b0c0e"/><stop offset="1" stop-color="#17191d"/></linearGradient>
+    </defs>
+    <rect x="122" y="6" width="68" height="104" rx="7" fill="url(#cap)"/><rect x="122" y="6" width="68" height="9" rx="4" fill="#fff" opacity=".55"/>
+    <rect x="114" y="106" width="84" height="22" rx="4" fill="url(#cap)"/><rect x="114" y="106" width="84" height="4" fill="#fff" opacity=".6"/>
+    <rect x="6" y="126" width="300" height="428" rx="20" fill="var(--g)" opacity=".35"/>
+    <rect x="6" y="126" width="300" height="428" rx="20" fill="url(#gl1)"/>
+    <rect x="26" y="150" width="260" height="360" rx="10" fill="url(#liq)"/>
+    <rect x="26" y="150" width="260" height="13" fill="#fff" opacity=".6"/>
+    <path d="M153 128h6v330l-3 14-3-14z" fill="#fff" opacity=".7"/>
+    <path d="M26 510h260l14 32a14 14 0 0 1-10 8H22a14 14 0 0 1-10-8z" fill="#fff" opacity=".34"/>
+    <path d="M30 514h252l7 16H23z" fill="#fff" opacity=".5"/>
+    <rect x="50" y="184" width="212" height="300" rx="3" fill="url(#lab)"/>
+    <rect x="60" y="194" width="192" height="280" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    <circle cx="156" cy="298" r="62" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+    <text x="152" y="326" text-anchor="middle" font-family="Alex Brush" font-size="88" fill="url(#gold)">Hf</text>
+    <text x="156" y="410" text-anchor="middle" font-family="Alex Brush" font-size="30" fill="url(#gold)">Parfum</text>
+    <text x="156" y="454" text-anchor="middle" font-family="Hanken Grotesk" font-weight="500" font-size="14" fill="#e7c67d">100 mL</text>
+    <path d="M14 140q0-8 8-8h20v414H26q-12 0-12-12z" fill="#fff" opacity=".28"/>
+    <path d="M292 146v380" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  </svg><svg class="b30" viewBox="0 0 220 330" role="img" aria-label="Frasco HF Parfum de 30 mL"><defs><linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#6d5427"/><stop offset=".2" stop-color="#ecd49a"/><stop offset=".42" stop-color="#a5813f"/><stop offset=".68" stop-color="#5f4820"/><stop offset=".88" stop-color="#d8bd80"/><stop offset="1" stop-color="#6d5427"/></linearGradient></defs>
+<rect x="74" y="4" width="72" height="96" rx="5" fill="url(#gc)"/><rect x="74" y="4" width="72" height="6" rx="3" fill="#fff" opacity=".5"/><rect x="70" y="98" width="80" height="14" rx="2" fill="url(#gc)"/>
+<rect x="4" y="110" width="212" height="214" rx="16" fill="#8a8f94" opacity=".35"/><rect x="4" y="110" width="212" height="214" rx="16" fill="url(#gl1)"/><rect x="20" y="126" width="180" height="172" rx="8" fill="url(#liq)"/><path d="M20 298h180l10 18H10z" fill="#fff" opacity=".34"/>
+<rect x="36" y="138" width="148" height="150" rx="2" fill="url(#lab)"/><rect x="43" y="145" width="134" height="136" fill="none" stroke="url(#gold)" stroke-width="1.6"/><circle cx="110" cy="200" r="40" fill="none" stroke="url(#gold)" stroke-width="1.8"/><text x="107" y="218" text-anchor="middle" font-family="Alex Brush" font-size="56" fill="url(#gold)">Hf</text><text x="110" y="268" text-anchor="middle" font-family="Alex Brush" font-size="21" fill="url(#gold)">Parfum</text></svg><span class="note">Estudo. Frascos ilustrados, entram as fotos reais</span></div></div>
+<section class="story" id="como" data-p="0"><div class="pin"><div class="w"><div><div class="st"><div><h2>Procure pelo nome que você conhece.</h2><p>São 52 perfumes, masculinos e femininos. Não precisa decorar código.</p></div><div><h2>Veja o código e o preço.</h2><p>O preço de varejo é o mesmo para todos os perfumes. Escolha o tamanho e a quantidade.</p></div><div><h2>Envie o pedido pronto.</h2><p>A sacola abre o WhatsApp com tudo escrito. Pagamento e entrega você combina com a loja.</p></div></div><div class="bar" aria-hidden="true"><i></i><span>Procurar</span><span>Escolher</span><span>Enviar</span></div></div>
+<div class="sc" aria-hidden="true"><div class="ph" id="ph"><div class="body"><div class="scr"><div class="wa">HF Parfum<small>WhatsApp</small></div><div class="slot"></div><div class="web"><b>HF Parfum</b><div class="slot"></div><div class="slot t"></div></div></div></div><div class="fly c1">Sauvage</div><div class="fly c2"><strong>HF05</strong><p>Fresco, versátil</p><div>100 mL<span>R$ 120</span></div><div>30 mL<span>R$ 50</span></div></div><div class="fly c3">Oi, HF! Quero fazer este pedido:<br><br><b>HF05</b> (Sauvage), 100 mL: 2<br><b>HF22</b> (Scandal), 30 mL: 1<br><br>Total: <b>R$ 290</b><br>Pedido K7P2</div></div></div></div></div></section>
+<section class="k" id="perfumes"><div class="w"><div class="hd"><div><h2>52 perfumes, o mesmo preço.</h2><p>100 mL por R$ 120. 30 mL por R$ 50.</p></div><div class="fl" role="group" aria-label="Filtrar perfumes"><button data-g="" aria-pressed="true">Todos, 52</button><button data-g="m" aria-pressed="false">Masculinos, 29</button><button data-g="f" aria-pressed="false">Femininos, 23</button></div></div><ul class="rows" id="tb"></ul><button class="btn o more" id="more"></button></div></section>
+<section class="k at" id="atacado"><div class="w"><h2>Para revender, compre a partir de 10 unidades.</h2><ul class="ten" id="ten" aria-hidden="true"><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li><li><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M23 3h14v17H23zM20 20h20v5H20zM5 25h50v71H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 36h32v46H14z" fill="currentColor"/></svg></li></ul><div class="ft"><p><span id="tn" role="status"></span><small>Preço de atacado só pelo WhatsApp. Entrega para todo o Brasil.</small></p><a class="btn" id="tb2" target="_blank" rel="noopener">Pedir tabela de atacado</a></div></div></section></main>
+<footer><div class="w">HF Parfum não tem vínculo com as marcas citadas. Os nomes servem apenas como referência olfativa.</div></footer>
+<dialog id="dg" aria-labelledby="dgt"><div class="dh"><h2 id="dgt">Sacola</h2><button class="btn o" id="cl">Fechar</button></div><ul class="di" id="di"></ul><div class="dt"><div id="gt"></div><div class="gm"><i id="gb"></i></div><div class="tt"><span id="tl"></span><b id="tv"></b></div><a class="btn" id="go" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><small>Estudo: falta o número da loja, então o WhatsApp pede para escolher um contato.</small></div></dialog>
+<script>
+const D=`01|m|One Million|Oriental, amadeirado
+02|m|212 VIP Men|Especiado, amadeirado
+03|m|212 VIP Black|Absinto, baunilha
+04|m|Bleu de Chanel|Toranja, incenso
+05|m|Sauvage Dior|Fresco, versátil
+06|m|Sauvage Elixir|Especiado, potente
+07|m|Armani Code|Elegante, sedutor
+08|m|Acqua di Gio|Aquático, fresco
+09|m|Issey Miyake|Cítrico, floral
+10|m|Phantom|Futurista, adocicado
+11|m|Azzaro The Most|Doce, noturno
+12|m|Invictus Parfum|Fresco, intenso
+13|m|Creed Aventus|Frutado, esfumaçado
+14|m|Hacivat|Cítrico, amadeirado
+15|m|Silver Scent|Doce, marcante
+16|m|Percival|Aromático, fresco
+18|f|212 VIP Rosé|Frutado, efervescente
+19|f|Lady Million|Doce, sofisticado
+20|f|La Vie Est Belle|Muito doce, clássico
+21|f|Good Girl|Floral, sedutor
+22|f|Scandal|Noturno, intenso
+23|f|Chloé|Romântico, limpo
+24|f|Olympéa|Marinho, doce
+25|f|Miss Dior|Romântico, elegante
+26|f|L'Interdit|Floral branco, intenso
+27|f|Libre|Empoderado, elegante
+28|f|My Way|Floral, frutado
+29|f|J'adore|Clássico, luminoso
+30|f|Sabah|Doce, oriental
+31|f|Angel|Gourmand, polarizador
+32|f|Chanel Nº 5|Atalcado, vintage
+33|f|Fame|Floral, adocicado
+34|f|Delina|Elegante, romântico
+35|f|212 VIP Sexy|Sensual, especiado
+36|f|Sì Passione|Frutado, intenso
+37|f|Valaya|Limpo, sofisticado
+38|f|Coco Mademoiselle|Cítrico, elegante
+39|f|So Scandal|Doce, lácteo
+40|f|Light Blue|Cítrico, veranil
+41|m|Stronger|Doce, quente
+42|m|Althair|Quente, especiado
+43|m|Bad Boy|Especiado, noturno
+44|m|Versace Eros|Fresco, baladeiro
+45|m|Baccarat|Luxuoso, amadeirado
+46|m|Montblanc Explorer|Fresco, amadeirado
+47|m|Angel's Share|Alcoólico, quente
+48|m|Erba Pura|Frutado, potente
+49|m|Tom Ford Woody|Refinado, amadeirado
+50|m|Ferrari Black|Frutado, casual
+51|m|Azzaro Wanted|Vibrante, doce
+52|m|Acqua di Gio Profondo|Profundo, aquático
+53|m|God of Fire|Oriental, amadeirado`.split('\n').map(l=>{const[c,g,r,n]=l.split('|');return{c:'HF'+c,g,r,n}}),$=i=>document.getElementById(i),N=s=>s.normalize('NFD').replace(/[\u0300-\u036f']/g,'').toLowerCase().trim(),P={100:120,30:50},BRL=v=>'R$ '+v.toLocaleString('pt-BR');
+let cur=D[4],bag=[],g='',all=0,ix=-1,hits=[];const id=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+const size=()=>$('hero').dataset.s==='120'?100:30,cnt=()=>bag.reduce((a,b)=>a+b.q,0),pl=(n,a,b)=>n+' '+(n===1?a:b);
+function show(p){cur=p;$('lb').textContent=p.c+', inspirado em';$('r').textContent=p.r;$('n').textContent=p.n;const d=p.c.slice(2);[...document.querySelectorAll('.dg>span')].forEach((e,i)=>e.style.setProperty('--n',d[i]));$('say').textContent=''}
+function put(c,z,q=1){const i=bag.find(b=>b.c===c&&b.z===z);if(i){i.q+=q;if(i.q<1)bag=bag.filter(b=>b!==i)}else if(q>0)bag.push({c,z,q});ui()}
+function msg(){const n=cnt(),w=n>=10;return ['Oi, HF! Quero '+(w?'comprar no atacado:':'fazer este pedido:'),'',...bag.map(b=>`${b.c} (ref. ${D.find(p=>p.c===b.c).r}), ${b.z} mL: ${b.q}`),'',w?`Total: ${n} unidades. Pode me passar o preço de atacado?`:`Total: ${BRL(bag.reduce((a,b)=>a+b.q*P[b.z],0))}`,'Pedido '+id].join('\n')}
+function ui(){const n=cnt(),w=n>=10;$('bag').textContent=`Sacola (${n})`;
+ $('di').innerHTML=bag.length?bag.map(b=>{const p=D.find(p=>p.c===b.c);return`<li><div><b>${b.c}</b> ${b.z} mL<small>${p.r}</small></div><div class="q"><button data-c="${b.c}" data-z="${b.z}" data-q="-1" aria-label="Tirar um ${b.c} de ${b.z} mL">−</button><span>${b.q}</span><button data-c="${b.c}" data-z="${b.z}" data-q="1" aria-label="Pôr mais um ${b.c} de ${b.z} mL">+</button></div><span>${w?'':BRL(b.q*P[b.z])}</span></li>`}).join(''):'<li class="em">Sua sacola está vazia. Procure um perfume pelo nome ou escolha na lista.</li>';
+ $('gt').textContent=w?'Pedido de atacado: a loja responde com o preço.':n?`Faltam ${10-n} para o preço de atacado.`:'A partir de 10 unidades, o preço é de atacado.';$('gb').style.setProperty('--v',Math.min(1,n/10));$('tl').textContent=pl(n,'perfume','perfumes');$('tv').textContent=w?'Atacado':BRL(bag.reduce((a,b)=>a+b.q*P[b.z],0));
+ const go=$('go');if(n){go.href='https://wa.me/?text='+encodeURIComponent(msg());go.removeAttribute('aria-disabled');go.style.opacity=1}else{go.removeAttribute('href');go.setAttribute('aria-disabled','true');go.style.opacity=.45}
+ $('tb2').href='https://wa.me/?text='+encodeURIComponent('Oi, HF! Quero receber a tabela de atacado.');[...$('ten').children].forEach((e,i)=>e.classList.toggle('on',i<n));$('tn').textContent=w?`Sua sacola tem ${n}. Já é pedido de atacado.`:n?`Sua sacola tem ${n}. Faltam ${10-n}.`:'Ponha 10 na sacola, no tamanho que quiser, e peça o preço.';rows()}
+function rows(){const L=D.filter(p=>!g||p.g===g);$('tb').innerHTML=(all?L:L.slice(0,8)).map(p=>{const q=z=>(bag.find(b=>b.c===p.c&&b.z===z)||{q:0}).q,b=z=>`<button class="btn o${q(z)?' has':''}" data-c="${p.c}" data-z="${z}" aria-label="Pôr ${p.c} de ${z} mL na sacola${q(z)?', já tem '+q(z):''}">${z} mL${q(z)?' ('+q(z)+')':''}</button>`;return`<li class="${q(100)+q(30)?'in':''}"><span class="cd">${p.c}</span><span class="nm">${p.r}</span><span class="pf">${p.n}</span><span class="bt">${b(100)}${b(30)}</span></li>`}).join('');$('more').textContent=all?'Mostrar menos':`Ver todos os ${L.length}`}
+const refocus=(root,b)=>{const s=`[data-c="${b.dataset.c}"][data-z="${b.dataset.z}"]`+(b.dataset.q?`[data-q="${b.dataset.q}"]`:'');(root.querySelector(s)||$('cl')).focus({preventScroll:true})};
+$('tb').onclick=e=>{const b=e.target.closest('button');if(b){put(b.dataset.c,+b.dataset.z);refocus($('tb'),b)}};$('di').onclick=e=>{const b=e.target.closest('button');if(b){put(b.dataset.c,+b.dataset.z,+b.dataset.q);refocus($('di'),b)}};
+$('more').onclick=()=>{all=!all;rows()};document.querySelectorAll('.fl button').forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll('.fl button').forEach(x=>x.setAttribute('aria-pressed',x===b));rows()});
+document.querySelectorAll('[name=s]').forEach(i=>i.onchange=()=>$('hero').dataset.s=i.value);$('add').onclick=()=>{put(cur.c,size());$('say').innerHTML=`${cur.c} de ${size()} mL na sacola. <button>Ver sacola</button>`;$('say').querySelector('button').onclick=()=>$('dg').showModal()};
+$('bag').onclick=()=>$('dg').showModal();$('cl').onclick=()=>$('dg').close();$('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()};
+const q=$('q'),sg=$('sg');function sug(){const v=N(q.value);hits=v?D.filter(p=>N(p.r).includes(v)||N(p.c).startsWith(v)).slice(0,5):[];ix=hits.length?0:-1;sg.hidden=!v;q.setAttribute('aria-expanded',!!v);sg.innerHTML=hits.length?hits.map((p,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===ix}"><b>${p.c}</b>${p.r}<span>${p.n}</span></li>`).join(''):'<li class="no">Não achamos esse nome. Confira a grafia ou veja a lista completa abaixo.</li>';mark()}
+function mark(){[...sg.children].forEach((e,i)=>e.setAttribute&&hits.length&&e.setAttribute('aria-selected',i===ix));ix>=0?q.setAttribute('aria-activedescendant','o'+ix):q.removeAttribute('aria-activedescendant')}
+function shut(){sg.hidden=true;q.setAttribute('aria-expanded',false);q.removeAttribute('aria-activedescendant')}function take(i){if(hits[i]){q.value=hits[i].r;show(hits[i]);shut()}}
+q.oninput=sug;q.onfocus=()=>q.select();q.onblur=()=>setTimeout(shut,150);q.onkeydown=e=>{if(sg.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ix=(ix+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;mark()}else if(e.key==='Enter'){e.preventDefault();take(ix)}else if(e.key==='Escape')shut()};sg.onmousedown=e=>{e.preventDefault();const l=e.target.closest('[data-i]');l&&take(+l.dataset.i)};
+const S=$('como'),[c1,c2,c3]=document.querySelectorAll('.fly'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches,E=x=>1-Math.pow(1-x,3),G=(k,a,b)=>E(Math.max(0,Math.min(1,(k-a)/(b-a))));
+function fly(el,i,o,x,y,z,s){el.style.opacity=Math.min(1,i*3)*(1-o);el.style.transform=`translate3d(${x*i}px,${y*i-o*40}px,${z*i+2}px) scale(${1+(s-1)*i})`}
+function sc(){const r=S.getBoundingClientRect(),k=RM?1:Math.max(0,Math.min(1,(76-r.top)/(r.height-innerHeight+76))),out=G(k,.62,.7),m=innerWidth<761;S.style.setProperty('--k',k);S.dataset.p=k<.33?0:k<.66?1:2;fly(c1,G(k,-.12,.2),out,m?-40:-150,m?-6:-14,110,1.12);fly(c2,G(k,.33,.52),out,m?36:120,60,150,1.12);fly(c3,G(k,.68,.9),0,m?-30:-120,30,170,1.22)}
+addEventListener('scroll',()=>requestAnimationFrame(sc),{passive:true});addEventListener('resize',sc);sc();show(cur);ui();
+</script></body></html>

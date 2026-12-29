@@ -1,0 +1,19 @@
+.envio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.envio .botao {
+  min-height: var(--alvo);
+  padding: 0 16px;
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .envio {
+    margin-top: 10px;
+  }
+}

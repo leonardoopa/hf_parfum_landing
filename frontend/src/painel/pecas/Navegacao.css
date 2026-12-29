@@ -1,0 +1,100 @@
+.lateral > .logo,
+.lateral-sair {
+  display: none;
+}
+
+.lateral nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--ln);
+  background: var(--s1);
+}
+
+.lateral nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--barra);
+  border-top: 2px solid transparent;
+  color: var(--t2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 0.2s var(--e);
+}
+
+.lateral nav a:hover,
+.lateral nav [aria-current] {
+  color: var(--tx);
+}
+
+.lateral nav [aria-current] {
+  border-color: var(--br);
+}
+
+.lateral nav [aria-current] svg {
+  color: var(--br);
+}
+
+.lateral nav a:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (min-width: 900px) {
+  .lateral {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 28px 0 24px;
+    border-right: 1px solid var(--ln);
+    background: var(--s1);
+  }
+
+  .lateral > .logo {
+    display: inline-flex;
+    margin: 0 24px 36px;
+  }
+
+  .lateral nav {
+    position: static;
+    display: block;
+    border: 0;
+  }
+
+  .lateral nav a {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-top: 0;
+    font-size: 17px;
+  }
+
+  .lateral nav a:hover {
+    background: var(--s2);
+  }
+
+  .lateral nav [aria-current] {
+    background: var(--s2);
+  }
+
+  .lateral-sair {
+    display: grid;
+    gap: 12px;
+    margin: auto 24px 0;
+  }
+
+  .lateral-sair .botao {
+    min-height: var(--alvo);
+  }
+}

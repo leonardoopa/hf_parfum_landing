@@ -1,0 +1,42 @@
+.barras {
+  padding-top: 20px;
+  border-top: 1px solid;
+  border-image: linear-gradient(90deg, var(--br) 48px, var(--ln) 48px) 1;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  align-items: baseline;
+  padding-top: 16px;
+}
+
+.barras b {
+  color: var(--br);
+  font-weight: 500;
+}
+
+.barras-valor {
+  font-weight: 500;
+}
+
+.barras-detalhe {
+  grid-column: 1 / -1;
+  color: var(--t2);
+  font-size: 15px;
+}
+
+.barra {
+  grid-column: 1 / -1;
+  height: 3px;
+  margin-top: 8px;
+  background: var(--s2);
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  background: var(--t2);
+  transition: width 0.5s var(--e);
+}

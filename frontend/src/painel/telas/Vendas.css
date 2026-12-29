@@ -1,0 +1,25 @@
+.vendas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.vendas-periodo {
+  color: var(--t2);
+  font-size: 15px;
+}
+
+.vendas-vazio {
+  padding-block: 24px;
+  font-size: 21px;
+}
+
+.vendas > .botao {
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .vendas > .opcoes {
+    justify-self: start;
+  }
+}

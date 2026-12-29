@@ -1,0 +1,85 @@
+/* uma linha de lista: cabeça em duas colunas no celular, tudo lado a lado no computador */
+.linha {
+  display: grid;
+  gap: 14px;
+  padding-block: 20px;
+  border-top: 1px solid var(--ln);
+}
+
+.linha-cabeca {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  align-items: baseline;
+}
+
+.linha-cabeca > * {
+  color: var(--t2);
+  font-size: 15px;
+}
+
+.linha-cabeca > :nth-child(even) {
+  text-align: right;
+}
+
+.painel .linha h2 {
+  color: var(--tx);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.linha-corpo {
+  display: grid;
+  gap: 10px;
+}
+
+.linha-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.linha-acoes .falha {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1180px) {
+  .linha {
+    grid-template: auto 1fr / 160px minmax(0, 1fr) auto 254px;
+    gap: 4px 32px;
+    align-items: start;
+  }
+
+  .linha-cabeca {
+    display: contents;
+  }
+
+  .linha-cabeca > :nth-child(odd) {
+    grid-column: 1;
+  }
+
+  .linha-cabeca > :nth-child(even) {
+    grid-column: 3;
+  }
+
+  .linha-cabeca > :nth-child(-n + 2) {
+    grid-row: 1;
+  }
+
+  .linha-corpo {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .linha-acoes {
+    grid-area: 1 / 4 / span 2;
+    grid-template-columns: auto auto;
+    justify-content: end;
+  }
+
+  .linha-acoes .botao {
+    min-height: 46px;
+    padding-inline: 20px;
+  }
+}

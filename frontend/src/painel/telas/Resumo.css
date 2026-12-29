@@ -1,0 +1,109 @@
+.resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.resumo-numeros {
+  display: grid;
+  gap: 32px;
+  container-type: inline-size;
+}
+
+.total {
+  padding-top: 12px;
+}
+
+.total h2 {
+  font-weight: 400;
+}
+
+/* o maior tamanho em que o número inteiro cabe na largura */
+.total-valor {
+  margin: 4px 0 10px -0.04em;
+  font-size: min(84px, calc(100cqi / (var(--letras) * 0.5)));
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.total-periodo {
+  color: var(--t2);
+  font-size: 15px;
+}
+
+.sem-venda {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.sem-venda h2 {
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.sem-venda .botao {
+  margin-top: 12px;
+}
+
+.aguardando {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 0 18px;
+  border: 1px solid var(--bd);
+  background: var(--s1);
+  text-decoration: none;
+  transition:
+    background 0.2s var(--e),
+    border-color 0.2s var(--e);
+}
+
+.aguardando strong {
+  font-weight: 500;
+}
+
+.aguardando span {
+  flex: none;
+  color: var(--t2);
+  text-decoration: underline;
+  text-decoration-color: var(--bd);
+  text-underline-offset: 5px;
+}
+
+.aguardando:hover {
+  border-color: var(--tx);
+  background: var(--s2);
+}
+
+.divisoes {
+  display: grid;
+  gap: 36px;
+}
+
+@media (min-width: 900px) {
+  .resumo {
+    gap: 24px;
+  }
+
+  .total-valor {
+    font-size: min(132px, calc(100cqi / (var(--letras) * 0.5)));
+  }
+
+  .aguardando {
+    max-width: 560px;
+  }
+
+  .divisoes {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 40px 64px;
+  }
+
+  .divisoes > :first-child {
+    grid-row: 1 / span 2;
+  }
+}

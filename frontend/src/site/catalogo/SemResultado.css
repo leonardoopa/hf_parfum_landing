@@ -1,0 +1,14 @@
+.sem-resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 48px 28px;
+  border: 1px solid var(--ln);
+}
+
+.sem-resultado p {
+  max-width: 48ch;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}

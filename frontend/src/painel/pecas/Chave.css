@@ -1,0 +1,49 @@
+.chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chave-trilho {
+  flex: none;
+  width: 44px;
+  height: 24px;
+  padding: 3px;
+  border: 1px solid var(--bd);
+  transition:
+    background 0.2s var(--e),
+    border-color 0.2s var(--e);
+}
+
+.chave-trilho::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--t2);
+  transition:
+    transform 0.2s var(--e),
+    background 0.2s var(--e);
+}
+
+.chave:hover .chave-trilho,
+.chave[aria-checked="true"] .chave-trilho {
+  border-color: var(--tx);
+}
+
+.chave[aria-checked="true"] .chave-trilho {
+  background: var(--tx);
+}
+
+.chave[aria-checked="true"] .chave-trilho::before {
+  background: var(--bg);
+  transform: translateX(20px);
+}

@@ -1,0 +1,33 @@
+.loja h2 {
+  padding-top: 56px;
+  color: var(--t2);
+  font-size: clamp(36px, 6.1vw, 92px);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+}
+
+.loja strong {
+  color: var(--tx);
+  font-weight: 400;
+}
+
+.loja-presenca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: 64px;
+  font-size: 20px;
+}
+
+@media (max-width: 760px) {
+  .loja h2 {
+    padding-top: 32px;
+  }
+
+  .loja-presenca {
+    margin-top: 36px;
+    font-size: 17px;
+  }
+}

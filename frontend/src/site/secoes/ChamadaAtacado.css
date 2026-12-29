@@ -1,0 +1,118 @@
+.chamada {
+  padding-top: 208px;
+}
+
+/* o rótulo do frasco em tamanho grande: quase preto, com a moldura dourada para dentro */
+.chamada-rotulo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: center;
+  min-height: 560px;
+  padding: 72px 88px;
+  background: #0a0b0c;
+}
+
+.chamada-rotulo::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border: 1px solid var(--br);
+}
+
+.chamada-texto {
+  position: relative;
+}
+
+.chamada-texto h2 {
+  max-width: 9em;
+  font-size: min(56px, 4.2vw);
+}
+
+.chamada-texto p {
+  max-width: 44ch;
+  margin-block: 24px 34px;
+  color: var(--t2);
+  font-size: 20px;
+}
+
+/* apoiados na moldura de baixo; a tampa do frasco preto passa por cima da de cima */
+.chamada-frascos {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  align-self: end;
+  margin-block: -240px -52px;
+}
+
+.chamada-frascos::before {
+  content: "";
+  position: absolute;
+  inset: 24% -14% 0;
+  background: radial-gradient(closest-side, rgb(122 131 138 / 0.5), transparent);
+}
+
+.chamada-frascos img {
+  position: relative;
+  width: min(372px, 26vw);
+  height: auto;
+}
+
+.chamada-frascos img + img {
+  width: min(312px, 21.8vw);
+  margin-left: max(-44px, -3vw);
+}
+
+@media (max-width: 1180px) {
+  .chamada-rotulo {
+    gap: 24px;
+    min-height: 480px;
+    padding-inline: 56px 40px;
+  }
+
+  .chamada-texto p {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 960px) {
+  .chamada {
+    padding-top: 88px;
+  }
+
+  .chamada-rotulo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    min-height: 0;
+    padding: 44px 32px 12px;
+    overflow: hidden;
+  }
+
+  .chamada-texto h2 {
+    font-size: 36px;
+  }
+
+  .chamada-rotulo::before {
+    inset: 12px;
+  }
+
+  .chamada-texto p {
+    margin-block: 16px 24px;
+    font-size: 17px;
+  }
+
+  .chamada-frascos {
+    justify-content: center;
+    margin-block: 0;
+  }
+
+  .chamada-frascos img {
+    width: min(54%, 300px);
+  }
+
+  .chamada-frascos img + img {
+    width: min(46%, 256px);
+    margin-left: -4%;
+  }
+}

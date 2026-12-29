@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Ajudantes dos fluxos. Cada fluxo roda sozinho, com BASE, TELA, HF_E2E_SENHA,
+# HF_E2E_WHATSAPP e AGENT_BROWSER_SESSION postos por executar.sh.
+set -euo pipefail
+
+: "${BASE:?}" "${TELA:?}" "${AGENT_BROWSER_SESSION:?}"
+
+E2E=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# Fora do ambiente, para o navegador não herdar a senha.
+SENHA=${HF_E2E_SENHA:-}
+unset HF_E2E_SENHA
+export AGENT_BROWSER_INIT_SCRIPTS="$E2E/sem-whatsapp.js"
+export AGENT_BROWSER_DEFAULT_TIMEOUT=15000
+
+navegador() { agent-browser "$@"; }
+
+falhar() {
+  echo "falhou: $*" >&2
+  exit 1
+}
+
+igual() { # o_que esperado obtido
+  [ "$2" = "$3" ] || falhar "$1: esperado '$2', veio '$3'"
+}
+
+contem() { # o_que texto trecho
+  case "$2" in *"$3"*) ;; *) falhar "$1: falta '$3' em '$2'" ;; esac
+}
+
+nao_contem() { # o_que texto trecho
+  case "$2" in *"$3"*) falhar "$1: não devia haver '$3' em '$2'" ;; esac
+}
+
+# Celular com toque e sem cursor; computador com cursor.
+abrir_navegador() {
+  navegador open about:blank >/dev/null
+  if [ "$TELA" = celular ]; then
+    navegador set device "iPhone 14" >/dev/null
+  else
+    navegador set viewport 1440 900 >/dev/null
+  fi
+  navegador network route '*wa.me*' --abort >/dev/null
+  navegador network route '*api.whatsapp.com*' --abort >/dev/null
+}
+
+# Chamada à API de dentro da página, com a sessão do painel.
+api() { # método caminho corpo estado_esperado
+  local estado
+  estado=$(navegador eval "fetch('$2', { method: '$1', body: JSON.stringify($3),
+    headers: { 'Content-Type': 'application/json' } }).then((r) => r.status)")
+  igual "resposta de $1 $2" "$4" "$estado"
+}
+
+abrir() { navegador open "$BASE$1" >/dev/null; }
+
+esperar() { # o_que expressão_js
+  navegador wait --fn "$2" >/dev/null || falhar "$1"
+}
+
+esperar_texto() {
+  navegador wait --text "$1" >/dev/null || falhar "não apareceu o texto '$1'"
+}
+
+clicar() { # papel nome_exato
+  navegador find role "$1" click --name "$2" --exact >/dev/null ||
+    falhar "não foi possível clicar no $1 '$2'"
+}
+
+preencher() { # rótulo valor
+  navegador find label "$1" fill "$2" --exact >/dev/null || falhar "não há o campo '$1'"
+}
+
+texto_de() { navegador get text "$1"; }
+
+# Atributo do elemento achado por papel e nome. Vazio se o atributo não existe.
+atributo_de() { # papel nome_exato atributo
+  local ref
+  ref=$(navegador snapshot --json | jq -r --arg papel "$1" --arg nome "$2" \
+    'first(.data.refs | to_entries[] | select(.value.role == $papel and .value.name == $nome).key)')
+  [ -n "$ref" ] || falhar "não há $1 '$2' na tela"
+  navegador get attr "@$ref" "$3"
+}
+
+decodificar() {
+  local cifrado=${1//+/ }
+  printf '%b' "${cifrado//%/\\x}"
+}
+
+# Confere o número e devolve o texto da mensagem, sem abrir o link.
+mensagem_de() { # href
+  local inicio="https://wa.me/${HF_E2E_WHATSAPP:?}?text="
+  case "$1" in "$inicio"*) ;; *) falhar "link fora do esperado: '$1'" ;; esac
+  decodificar "${1#"$inicio"}"
+}
+
+codigo_de() { # mensagem
+  local codigo=${1##*Pedido }
+  [[ $codigo =~ ^[A-HJKMNP-Z2-9]{4}$ ]] || falhar "código de pedido estranho: '$codigo'"
+  echo "$codigo"
+}
+
+# Toca no link de envio e confere que a página ficou onde estava, numa só aba.
+enviar() { # nome_do_link
+  local antes
+  antes=$(navegador get url)
+  clicar link "$1"
+  igual "abas abertas depois de enviar" 1 "$(navegador tab list --json | jq '.data.tabs | length')"
+  igual "endereço depois de enviar" "$antes" "$(navegador get url)"
+}
+
+# As tentativas de gravar pedido que o navegador fez, em JSON.
+registros_de_pedido() {
+  navegador network requests --filter /api/pedidos --json |
+    jq -c '[.data.requests[] | select(.method == "POST")]'
+}
+
+esperar_registro() {
+  local tentativa
+  for tentativa in $(seq 40); do
+    registros_de_pedido | jq -e 'any(.status == 201)' >/dev/null && return 0
+    sleep 0.25
+  done
+  falhar "o pedido não foi registrado depois de $tentativa consultas"
+}
+
+entrar_no_painel() {
+  abrir /painel
+  esperar_texto "Painel da loja"
+  # Pela entrada padrão: a senha não aparece na lista de processos nem em mensagem de erro.
+  printf '[["find","label","Senha","fill","%s","--exact"]]' "$SENHA" |
+    navegador batch --bail >/dev/null 2>&1 || falhar "não foi possível digitar a senha"
+  clicar button Entrar
+  esperar_texto "Resumo"
+}

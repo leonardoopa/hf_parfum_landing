@@ -1,0 +1,5 @@
+.aviso {
+  padding: 14px 16px;
+  border: 1px solid var(--tx);
+  font-weight: 500;
+}

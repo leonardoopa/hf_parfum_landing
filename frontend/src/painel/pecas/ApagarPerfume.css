@@ -1,0 +1,15 @@
+.apagar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.apagar > p,
+.apagar > .falha {
+  flex-basis: 100%;
+}
+
+.apagar .botao {
+  min-height: 46px;
+  padding-inline: 20px;
+}

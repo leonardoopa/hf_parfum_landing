@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141618" />
+    <!--metadados-->
+    <title>HF Parfum</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/icone-32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icone-512.png" />
+    <link rel="apple-touch-icon" href="/icone-180.png" />
+    <link rel="stylesheet" href="/src/site/casca.css" />
+    <script type="module" src="/src/site/main.tsx"></script>
+  </head>
+  <body>
+    <div id="root">
+      <header class="cabecalho">
+        <a href="/" class="cabecalho-logo" aria-label="HF Parfum">
+          <span class="logo logo-cabecalho">
+            <span class="casca-marca"></span>
+            <span class="casca-palavra"></span>
+          </span>
+        </a>
+        <nav class="segmentos" aria-label="Tipo de compra">
+          <a href="/" class="segmento" data-rota="/" aria-current="page">Cliente</a>
+          <a href="/atacado" class="segmento" data-rota="/atacado">Atacado</a>
+        </nav>
+        <button type="button" class="botao botao-contorno sacola-abrir">
+          Sacola <span class="sacola-contador">0</span> <span class="vh">unidades</span>
+        </button>
+      </header>
+      <main id="conteudo">
+        <!--abertura-->
+        <section class="abertura">
+          <div class="abertura-texto">
+            <h1>Perfumes inspirados nos importados que você já conhece.</h1>
+            <!-- prettier-ignore -->
+            <p>
+              São <span data-total>52</span> cheiros em frasco HF.
+              100&nbsp;mL&nbsp;por&nbsp;<span data-preco="100">R$ 120</span>,
+              30&nbsp;mL&nbsp;por&nbsp;<span data-preco="30">R$ 50</span>.
+            </p>
+            <a class="botao botao-principal abertura-acao" href="#perfumes">Ver os perfumes</a>
+          </div>
+        </section>
+        <!--/abertura-->
+      </main>
+    </div>
+    <!--dados-->
+  </body>
+</html>

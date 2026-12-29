@@ -1,0 +1,11 @@
+.itens li {
+  display: grid;
+  grid-template-columns: 2.4ch auto minmax(0, 1fr);
+  gap: 0 8px;
+  padding-block: 2px;
+}
+
+.itens b {
+  color: var(--br);
+  font-weight: 500;
+}

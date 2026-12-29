@@ -1,0 +1,130 @@
+:root {
+  --barra: 64px;
+}
+
+html {
+  scroll-padding-block: 16px calc(var(--barra) + 16px);
+}
+
+.painel {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom));
+}
+
+.painel > main {
+  max-width: 1240px;
+  padding: 24px var(--margem) 40px;
+}
+
+.painel h1,
+.painel h2,
+.painel h3 {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.painel h2 {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.painel ul {
+  padding: 0;
+  list-style: none;
+}
+
+.abrindo {
+  padding: 40px var(--margem);
+  color: var(--t2);
+}
+
+.carregando {
+  color: var(--t2);
+}
+
+/* enquanto o número novo não chega, o antigo fica apagado */
+[aria-busy="true"] {
+  opacity: 0.45;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--bd);
+  border-radius: 0;
+  background: var(--s1);
+  font-size: 18px;
+  font-weight: 400;
+  caret-color: var(--br);
+  appearance: none;
+}
+
+/* o ícone do navegador e a data cabem em meia tela de 320 px */
+.campo input[type="date"] {
+  min-width: 0;
+  padding-inline: 12px;
+  font-size: 17px;
+}
+
+.campo textarea {
+  padding-block: 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.campo :focus-visible {
+  outline-offset: -1px;
+}
+
+.campo [aria-invalid="true"] {
+  border: 2px solid var(--tx);
+}
+
+.erro-do-campo {
+  font-weight: 500;
+}
+
+.em-texto {
+  min-height: var(--alvo);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--bd);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.em-texto:hover {
+  text-decoration-color: currentColor;
+}
+
+.em-texto:disabled {
+  color: var(--t2);
+  cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --barra: 0px;
+  }
+
+  .painel {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .painel > main {
+    padding-block: 40px 64px;
+  }
+}
