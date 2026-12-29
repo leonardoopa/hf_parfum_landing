@@ -98,3 +98,40 @@ cd frontend && npm ci && npm run dev
 ```
 
 Testes: `uv run pytest` em `backend/` e `npm test` em `frontend/`.
+
+## Ganchos
+
+Os ganchos conferem os arquivos antes de cada commit e a mensagem no padrão
+[Conventional Commits](https://www.conventionalcommits.org/pt-br/). Precisam do
+[uv](https://docs.astral.sh/uv/) e, no frontend, de `npm ci` já feito. Instale uma vez; vale para
+todas as cópias de trabalho do repositório:
+
+```sh
+uvx pre-commit install --install-hooks --allow-missing-config
+```
+
+Para conferir tudo de uma vez:
+
+```sh
+uvx pre-commit run --all-files
+```
+
+O pre-commit guarda e devolve o que está fora do commit: não faça commit enquanto outra pessoa ou
+programa edita a mesma pasta.
+
+## CI e entrega
+
+- Envio para a `staging` e pedido de mesclagem para a `main` rodam os testes, os ganchos e a
+  conferência do contêiner (`.github/workflows/ci.yml`).
+- Envio para a `main` roda o mesmo e publica a imagem em
+  `ghcr.io/leonardoopa/hf_parfum_landing`, com as etiquetas `latest` e o SHA completo do commit
+  (`.github/workflows/entrega.yml`).
+
+A entrega termina na imagem publicada. Ainda não há servidor, então nada é posto no ar sozinho.
+
+Para conferir o contêiner na própria máquina, como a CI faz:
+
+```sh
+docker build -t hf-parfum:ci .
+.github/scripts/conferir-conteiner.sh hf-parfum:ci 8150
+```
