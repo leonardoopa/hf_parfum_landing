@@ -59,8 +59,8 @@ class LeitorDeComandos(argparse.ArgumentParser):
         # A mensagem do argparse repete o que foi digitado, e pode ser a senha.
         self.exit(
             2,
-            "Comando não reconhecido. A senha não vai na linha de comando: "
-            "use `python -m hf conta` e digite quando for pedida.\n",
+            "Uso: python -m hf conta [--senha-stdin] | copia | restaurar <arquivo>\n"
+            "A senha não vai na linha de comando: o comando conta pede a senha depois.\n",
         )
 
 

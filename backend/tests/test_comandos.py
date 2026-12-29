@@ -108,6 +108,19 @@ def test_senha_na_linha_de_comando_nao_e_repetida(
     assert "linha de comando" in escrito.err
 
 
+@pytest.mark.parametrize("linha", ["restaurar", "", "copia demais", "conta --outra"])
+def test_uso_errado_mostra_os_comandos(capsys: pytest.CaptureFixture[str], linha: str) -> None:
+    with pytest.raises(SystemExit) as saida:
+        main(linha.split())
+
+    escrito = capsys.readouterr().err
+    assert saida.value.code == 2
+    for trecho in ("conta", "copia", "restaurar <arquivo>", "linha de comando"):
+        assert trecho in escrito
+    assert "não reconhecido" not in escrito
+    assert "demais" not in escrito and "--outra" not in escrito
+
+
 def test_digitacao_cancelada(banco: str, monkeypatch: pytest.MonkeyPatch) -> None:
     def cancelar(_: str) -> str:
         raise KeyboardInterrupt
