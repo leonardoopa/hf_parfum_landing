@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useAcao } from "../requisicoes";
 import "./Desfazer.css";
 
@@ -22,6 +22,7 @@ export function Desfazer({ texto, acao }: Props) {
     await acao();
     setDesfeito(true);
   });
+  const idDoTexto = useId();
   const botao = useRef<HTMLButtonElement>(null);
 
   // o botão que causou isto costuma sair da tela e levar o foco junto
@@ -41,10 +42,12 @@ export function Desfazer({ texto, acao }: Props) {
   if (desfeito || (venceu && !peloTeclado)) return null;
   return (
     <div className="desfazer" role="status">
-      <p>{erro ? erro.mensagem : texto}</p>
+      <p id={idDoTexto}>{erro ? erro.mensagem : texto}</p>
       <button
         ref={botao}
         type="button"
+        // a região nasce já com a frase, e nem todo leitor de tela anuncia: o foco no botão a lê
+        aria-describedby={idDoTexto}
         className="em-texto"
         disabled={rodando}
         onClick={desfazer}

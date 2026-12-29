@@ -20,6 +20,8 @@ describe("Desfazer", () => {
 
     expect(screen.getByRole("status").textContent).toContain("Pedido K7P2 vendido.");
     expect(document.activeElement).toBe(botao());
+    const frase = botao()!.getAttribute("aria-describedby")!;
+    expect(document.getElementById(frase)?.textContent).toBe("Pedido K7P2 vendido.");
     fireEvent.pointerDown(document.body);
     await passar(7900);
     expect(botao()).toBeTruthy();
