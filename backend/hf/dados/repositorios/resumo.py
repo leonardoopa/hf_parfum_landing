@@ -17,6 +17,15 @@ def _valem(periodo: Periodo) -> ColumnElement[bool]:
     return and_(VendaDB.excluida_em.is_(None), VendaDB.data.between(periodo.de, periodo.ate))
 
 
+def _fixar_instante(sessao: Session) -> None:
+    """Todas as somas leem o banco como ele estava na primeira delas."""
+    if sessao.get_bind().dialect.name == "sqlite":
+        # O driver só abre transação antes de escrever; sem isto, cada soma leria um momento.
+        sessao.connection().exec_driver_sql("BEGIN")
+    else:
+        sessao.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+
+
 def _aguardando(sessao: Session) -> int:
     consulta = select(func.count()).select_from(PedidoDB).where(PedidoDB.estado == "aguardando")
     return sessao.execute(consulta).scalar_one()
@@ -85,6 +94,7 @@ class RepositorioResumoSQL:
             .where(_valem(periodo))
         )
         with abrindo(self._sessoes) as sessao:
+            _fixar_instante(sessao)
             vendas, total = sessao.execute(totais).one()
             return Resumo(
                 total=total,
