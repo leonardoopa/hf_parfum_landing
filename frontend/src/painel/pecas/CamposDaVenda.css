@@ -1,0 +1,10 @@
+.tipo-e-data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.tipo-e-data .opcoes button {
+  padding-inline: 8px;
+}

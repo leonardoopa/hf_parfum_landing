@@ -6,6 +6,9 @@ import { escreverValor, lerValor } from "./valor";
 
 const MINIMO_ATACADO = 10;
 
+/** Enquanto a lista de perfumes não chega, não há o que sugerir. */
+export const SEM_PRECOS: Precos = { 100: 0, 30: 0 };
+
 /** O que está no formulário. `tipo` e `valor` nulos seguem a sugestão até o dono mudar. */
 export type Conferencia = {
   itens: Item[];

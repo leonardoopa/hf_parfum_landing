@@ -1,0 +1,92 @@
+import { reais } from "../../dominio/dinheiro";
+import type { Precos } from "../../dominio/tipos";
+import {
+  tipoAtual,
+  valorEscrito,
+  valorSugerido,
+  type Conferencia,
+  type Erros,
+} from "../fechamento";
+import { diaDe, PRIMEIRO_DIA } from "../periodo";
+import { NOME_DO_TIPO } from "../texto";
+import { escreverValor, lerValor } from "../valor";
+import { Campo } from "./Campo";
+import { CampoValor } from "./CampoValor";
+import "./CamposDaVenda.css";
+import { Opcoes } from "./Opcoes";
+
+const TIPOS = [
+  ["varejo", NOME_DO_TIPO.varejo],
+  ["atacado", NOME_DO_TIPO.atacado],
+] as const;
+
+type Props = {
+  dados: Conferencia;
+  erros: Erros;
+  mudar: (mudanca: Partial<Conferencia>) => void;
+};
+
+export function ValorDaVenda({ dados, erros, mudar, precos }: Props & { precos: Precos }) {
+  const escrito = valorEscrito(dados, precos);
+  const sugerido = valorSugerido(dados, precos);
+  return (
+    <CampoValor
+      rotulo="Valor da venda"
+      texto={escrito}
+      aoMudar={(valor) => mudar({ valor })}
+      erro={erros.valor}
+    >
+      {sugerido !== null && lerValor(escrito) !== sugerido && (
+        <button
+          type="button"
+          className="em-texto"
+          onClick={() => mudar({ valor: escreverValor(sugerido) })}
+        >
+          Usar {reais(sugerido)}
+        </button>
+      )}
+      {tipoAtual(dados) === "atacado" && !erros.valor && (
+        <p>No atacado, digite o valor que vocês combinaram.</p>
+      )}
+    </CampoValor>
+  );
+}
+
+export function TipoEData({ dados, erros, mudar }: Props) {
+  return (
+    <div className="tipo-e-data">
+      <div className="campo">
+        Tipo
+        <Opcoes
+          rotulo="Tipo da venda"
+          opcoes={TIPOS}
+          valor={tipoAtual(dados)}
+          aoMudar={(tipo) => mudar({ tipo })}
+        />
+      </div>
+      <Campo
+        rotulo="Data da venda"
+        type="date"
+        min={PRIMEIRO_DIA}
+        max={diaDe(new Date())}
+        value={dados.data}
+        aoMudar={(data) => mudar({ data })}
+        erro={erros.data}
+      />
+    </div>
+  );
+}
+
+export function Observacao({ dados, mudar }: Pick<Props, "dados" | "mudar">) {
+  return (
+    <label className="campo">
+      Observação, se quiser
+      <textarea
+        rows={2}
+        maxLength={500}
+        value={dados.observacao}
+        onChange={(evento) => mudar({ observacao: evento.target.value })}
+      />
+    </label>
+  );
+}
