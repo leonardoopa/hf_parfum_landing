@@ -10,6 +10,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from starlette.exceptions import HTTPException
 
+from hf.api.casca import ajustar_a_rota, preencher
 from hf.api.erros import responder_erro_http
 from hf.api.esquemas.catalogo import CatalogoResposta
 from hf.api.publico import ArquivosImutaveis
@@ -82,7 +83,7 @@ def _metadados(anuncio: Anuncio, url_publica: str) -> str:
 
 
 def _preparar(modelo: str, anuncio: Anuncio, url_publica: str) -> str:
-    sem_titulo = TITULO_DO_MODELO.sub("", modelo)
+    sem_titulo = TITULO_DO_MODELO.sub("", ajustar_a_rota(modelo, anuncio.caminho))
     return sem_titulo.replace(MARCA_DOS_METADADOS, _metadados(anuncio, url_publica))
 
 
@@ -111,7 +112,9 @@ def _rotas_da_loja(
         pagina = _preparar(modelo, anuncio, url_publica)
 
         def entregar() -> HTMLResponse:
-            return HTMLResponse(_embutir(pagina, ler_catalogo()), headers=SEM_GUARDAR)
+            catalogo = ler_catalogo()
+            html = _embutir(preencher(pagina, catalogo), catalogo)
+            return HTMLResponse(html, headers=SEM_GUARDAR)
 
         for caminho in caminhos:
             rotas.add_api_route(caminho, entregar, methods=["GET", "HEAD"])
