@@ -81,8 +81,13 @@ html:has(.atacado) {
 }
 
 @media (max-width: 1000px) {
+  /* a altura da barra, 113 px, ou 165 px com o aviso de envio, e uma folga */
   html:has(.atacado) {
-    scroll-padding-bottom: 150px;
+    scroll-padding-bottom: 130px;
+  }
+
+  html:has(.atacado .envio) {
+    scroll-padding-bottom: 182px;
   }
 
   .atacado {
