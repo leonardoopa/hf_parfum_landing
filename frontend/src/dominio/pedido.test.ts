@@ -43,6 +43,19 @@ describe("reuso do pedido", () => {
   });
 });
 
+test("sem randomUUID, fora de contexto seguro, o id ainda é um UUID v4", () => {
+  const getRandomValues = crypto.getRandomValues.bind(crypto);
+  vi.stubGlobal("crypto", { getRandomValues });
+
+  const ids = [pedidoPara(itens, precos, null, 0).id, pedidoPara(itens, precos, null, 0).id];
+  vi.unstubAllGlobals();
+
+  const v4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  expect(ids[0]).toMatch(v4);
+  expect(ids[1]).toMatch(v4);
+  expect(ids[0]).not.toBe(ids[1]);
+});
+
 describe("registrar", () => {
   const pedido = { id: "abc", codigo: "K7P2", itens };
   const rede = vi.fn<typeof fetch>();
