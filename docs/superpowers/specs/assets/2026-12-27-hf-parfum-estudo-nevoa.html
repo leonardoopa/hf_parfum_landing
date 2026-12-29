@@ -1,0 +1,276 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HF Parfum, estudo 4: Névoa</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Alex+Brush&display=swap" rel="stylesheet"><style>@property --r{syntax:"<percentage>";inherits:false;initial-value:0%}
+:root{--bg:#141618;--s1:#1b1e21;--s2:#24282c;--ln:#353a3f;--bd:#757b81;--tx:#eceded;--t2:#a9aeb3;--br:#c2a56c;--e:cubic-bezier(.16,1,.3,1);--h:76px}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:var(--h)}body{background:var(--bg);color:var(--tx);font:400 17px/1.55 "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--br);color:#141618}button,input{font:inherit;color:inherit}a{color:inherit}:focus-visible{outline:2px solid var(--br);outline-offset:3px}[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sk{position:absolute;left:-999px;top:8px;z-index:50;background:var(--tx);color:#141618;padding:12px 18px}.sk:focus{left:20px}
+.w{max-width:1520px;margin:auto;padding:0 64px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}header .w{height:var(--h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;max-width:none}
+.logo{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:19px;text-decoration:none;min-height:44px;justify-self:start}.logo svg{width:38px}#bag{justify-self:end}
+.seg{display:flex;border:1px solid var(--bd)}.seg a{min-width:128px;height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--t2);font-weight:500;transition:color .2s,background .2s}.seg a:hover{color:var(--tx)}.seg a[aria-current]{background:var(--tx);color:#141618;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:1px solid var(--tx);background:var(--tx);color:#141618;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}.btn:hover{background:#fff}.btn:active{background:#cfd2d3}.btn.o{background:none;color:var(--tx);border-color:var(--bd)}.btn.o:hover{border-color:var(--tx);background:var(--s2)}header .btn{min-height:46px;padding:0 20px}
+h1{font-size:72px;line-height:1.02;font-weight:400;letter-spacing:-.034em;text-wrap:balance}h2{font-size:56px;line-height:1.05;font-weight:400;letter-spacing:-.03em;text-wrap:balance}
+#cena{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:5;pointer-events:none}
+#abre{height:270vh;height:270lvh;margin-top:calc(var(--h)*-1)}.pin{position:sticky;top:0;height:100vh;height:100svh;z-index:6}.foi .pin{visibility:hidden}.pin .w{height:100%;position:relative;display:flex;align-items:flex-end;padding-bottom:64px}
+.tx{position:relative;z-index:6;max-width:660px;opacity:calc(1 - var(--sai,0));transform:translateY(calc(var(--sai,0)*-60px))}.tx p{font-size:20px;color:#c6cacd;margin:24px 0 32px;max-width:42ch}#pausa{position:absolute;right:64px;bottom:64px;z-index:6;min-height:44px;padding:0 18px;background:rgba(20,22,24,.72);opacity:calc(1 - var(--sai,0))}
+#perfumes{position:relative;z-index:1;background:var(--bg);margin-top:-100vh;margin-top:-100lvh;padding:130px 0 110px;outline:0}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:40px;align-items:end;margin-bottom:34px}.dica{color:var(--t2);font-size:19px;margin-top:14px}.tc{display:none}
+.find label{display:block;font-weight:500;margin-bottom:8px}.find input{width:100%;height:60px;background:var(--s1);border:1px solid var(--bd);border-radius:0;padding:0 20px;font-size:20px;caret-color:var(--br);-webkit-appearance:none;appearance:none}.find input::placeholder{color:#8e949a}.find input:focus{outline:2px solid var(--br);outline-offset:-1px}
+.fl{display:flex;margin-bottom:26px}.fl button{height:48px;padding:0 20px;border:1px solid var(--bd);background:none;margin-left:-1px;cursor:pointer;color:var(--t2)}.fl button:first-child{margin-left:0}.fl button:hover{color:var(--tx)}.fl button[aria-pressed=true]{background:var(--tx);color:#141618;font-weight:600}
+.gr{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln)}.gr>li{background:var(--bg);display:flex;flex-direction:column}.gr .no{grid-column:1/-1;padding:56px 28px;color:var(--t2);font-size:19px}
+.im{position:relative;display:block;width:100%;aspect-ratio:36/41;border:0;padding:0;cursor:pointer;overflow:hidden;background:radial-gradient(46% 42% at 50% 50%,#5a6167 0,#454b50 55%,#33383c 100%)}.im:focus-visible{outline-offset:-4px}
+.im img{position:absolute;display:block}.hf{inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s .05s,filter .5s,transform .9s var(--e)}
+.og{left:14%;top:11%;width:72%;height:72%;object-fit:contain;object-position:50% 100%;--r:0%;-webkit-mask-image:radial-gradient(circle at 50% 8%,#000 var(--r),transparent calc(var(--r) + 34%));mask-image:radial-gradient(circle at 50% 8%,#000 var(--r),transparent calc(var(--r) + 34%));opacity:0;transform:translateY(10px) scale(.97);transition:--r .75s cubic-bezier(.3,.7,.3,1),opacity .2s,transform .9s var(--e);filter:drop-shadow(0 22px 16px rgba(0,0,0,.5))}
+.im i{position:absolute;left:50%;top:14%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(222,227,230,.62),rgba(200,206,210,.24) 48%,transparent);transform:translate(-50%,-50%) scale(.05);opacity:0}
+.im .cap{position:absolute;left:18px;right:18px;bottom:14px;display:grid;font-size:15px;color:#dfe2e4;text-align:left}.im .cap>*{grid-area:1/1;transition:opacity .3s}.im .cap b{opacity:0;font-weight:500}
+.im.on .hf{opacity:0;filter:blur(9px);transform:scale(1.05)}.im.on .og{--r:112%;opacity:1;transform:none}.im.on i{animation:puf .95s var(--e)}.im.on .cap b{opacity:1}.im.on .cap span{opacity:0}
+@media(hover:hover){.im:hover .hf{opacity:0;filter:blur(9px);transform:scale(1.05)}.im:hover .og{--r:112%;opacity:1;transform:none}.im:hover i{animation:puf .95s var(--e)}.im:hover .cap b{opacity:1}.im:hover .cap span{opacity:0}}
+@keyframes puf{0%{opacity:0;transform:translate(-50%,-50%) scale(.05)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,10%) scale(2.3)}}
+.in{padding:20px 20px 0;display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:baseline}.in h3{font-size:40px;line-height:1.05;font-weight:400;letter-spacing:-.035em}.in p{font-size:18px;font-weight:500;text-align:right;line-height:1.25}.in small{grid-column:1/-1;font-size:15px;color:var(--t2);margin-top:4px}
+.bt{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid var(--ln)}.bt button{min-height:58px;background:none;border:0;cursor:pointer;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background .2s,color .2s}.bt button+button{border-left:1px solid var(--ln)}.bt button span{color:var(--t2)}.bt button:hover{background:var(--tx);color:#141618}.bt button:hover span{color:#141618}.bt button:focus-visible{outline-offset:-3px}.bt .has{box-shadow:inset 0 -2px 0 var(--br)}.bt b{font-weight:600}
+.gr>li>.bt{margin-top:auto}.gr>li>.in{padding-bottom:18px}.more{margin-top:32px}
+.k{border-top:1px solid var(--ln);padding:96px 0;position:relative;z-index:1}.ln{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}.ln p{font-size:20px;color:var(--t2);margin-bottom:26px;max-width:46ch}
+.at{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 72px;padding-top:56px;padding-bottom:90px;align-items:start}.ah{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:end;padding-bottom:36px}.ah h1{font-size:52px;line-height:1.06}.ah p{font-size:19px;color:var(--t2)}
+.tb .find{display:flex;align-items:center;gap:18px;margin-bottom:10px}.tb .find label{margin:0;white-space:nowrap}.tb .find input{height:48px;font-size:17px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--t2);font-size:15px;padding:12px 0;border-bottom:1px solid var(--bd);position:sticky;top:var(--h);background:var(--bg);z-index:2}td{border-bottom:1px solid var(--ln);padding:7px 0}td:first-child{font-size:21px;font-weight:500;width:104px}th:nth-child(n+3),td:nth-child(n+3){width:164px}tr.in2 td:first-child{color:var(--br)}
+.q{display:inline-flex;border:1px solid var(--ln)}.q button{width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:20px}.q button:hover{background:var(--s2)}.q span,.q input{width:44px;height:44px;border:0;background:none;text-align:center;line-height:44px;padding:0}.q.y{border-color:var(--br)}
+aside{position:sticky;top:calc(var(--h) + 32px);border:1px solid var(--bd);padding:26px;background:var(--s1)}aside>b{display:block;font-size:104px;line-height:.9;font-weight:400;letter-spacing:-.05em}aside>span{display:block;font-size:18px;margin-top:12px}.gm{height:4px;background:#3a4045;margin:14px 0 20px}.gm i{display:block;height:100%;background:var(--br);transform-origin:0 0;transition:transform .6s var(--e);transform:scaleX(var(--v,0))}aside .btn{width:100%}.tl{display:block;text-align:center;padding:14px 0 0;text-underline-offset:5px;color:var(--t2)}.tl:hover{color:var(--tx)}.btn[aria-disabled]{background:none;border-color:var(--ln);color:var(--t2);cursor:default}
+footer{border-top:1px solid var(--ln);padding:44px 0;color:var(--t2);font-size:15px;position:relative;z-index:1;background:var(--bg)}
+dialog{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);max-width:none;border:0;border-left:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0}dialog[open]{display:flex;flex-direction:column;animation:in .45s var(--e)}@keyframes in{from{transform:translateX(60px);opacity:0}}dialog::backdrop{background:rgba(8,9,10,.66)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid var(--ln)}.dh h2{font-size:30px}.dh .btn{min-height:44px;padding:0 16px}.di{flex:1;overflow:auto;padding:0 28px;list-style:none}.di li{display:grid;grid-template-columns:56px 1fr auto auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}.di img{width:56px;height:60px;object-fit:contain}.di b{font-weight:500;font-size:20px}.di small{display:block;color:var(--t2);font-size:15px}.di .em{display:block;padding:40px 0;color:var(--t2)}
+.dt{border-top:1px solid var(--ln);padding:20px 28px 26px;background:var(--s1)}.tt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;font-size:18px}.tt b{font-weight:500;font-size:32px;letter-spacing:-.02em}.dt .btn{width:100%;min-height:60px;font-size:18px}.dt small{display:block;color:var(--t2);font-size:14px;margin-top:12px}
+@media(hover:none){.ms{display:none}.tc{display:inline}}
+@media(max-width:1180px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}.at{grid-template-columns:minmax(0,1fr) 260px;gap:0 32px}h1{font-size:58px}}
+@media(max-width:760px){:root{--h:64px}.w{padding:0 20px}header .w{gap:10px;padding:0 12px 0 20px}.logo span{display:none}.seg a{min-width:0;padding:0 14px;height:44px;font-size:15px}header .btn{min-height:44px;padding:0 10px;font-size:15px;border-color:transparent}
+h1{font-size:38px}h2{font-size:36px}.pin:before{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(transparent,rgba(16,18,20,.94) 46%);opacity:calc(1 - var(--sai,0))}.pin .w{padding-bottom:28px}.tx p{font-size:17px;margin:12px 0 18px}#pausa{right:20px;bottom:28px}#abre{height:250vh;height:250lvh}
+#perfumes{padding:92px 0 72px}.hd{grid-template-columns:minmax(0,1fr);gap:22px;margin-bottom:20px}.dica{font-size:17px;margin-top:10px}.fl button{flex:1;padding:0 4px;font-size:15px}#perfumes .w{padding:0}#perfumes .hd,#perfumes .fl{margin-left:20px;margin-right:20px}.more{margin-left:20px}
+.gr{grid-template-columns:repeat(2,minmax(0,1fr));border-left:0;border-right:0}.im .cap{left:12px;right:12px;bottom:10px;font-size:14px}.in{padding:14px 12px 0;display:block}.in h3{font-size:30px}.in p{text-align:left;font-size:16px;margin-top:2px}.in small{display:block;font-size:14px}.gr>li>.in{padding-bottom:12px}.bt{grid-template-columns:1fr}.bt button{min-height:48px;padding:0 12px}.bt button+button{border-left:0;border-top:1px solid var(--ln)}
+.k{padding:64px 0}.ln{grid-template-columns:minmax(0,1fr);gap:18px}.ln p{font-size:18px}
+.at{display:block;padding-top:28px;padding-bottom:210px}.ah{display:block;padding-bottom:22px}.ah h1{font-size:34px}.ah p{font-size:17px;margin-top:10px}.tb .find{display:block}.tb .find label{margin-bottom:6px}
+thead{position:absolute;clip-path:inset(50%)}tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ln);padding:12px 0 14px}td{border:0;padding:0;width:auto!important}td:first-child{font-size:20px}td:nth-child(2){text-align:right;align-self:center}td:nth-child(n+3){margin-top:8px;display:flex;align-items:center;gap:10px}td:nth-child(4){justify-content:flex-end}td:nth-child(n+3):before{content:attr(data-l);white-space:nowrap;color:var(--t2);font-size:14px}.q button{width:44px}.q span{width:26px}
+aside{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;border-width:1px 0 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}aside>b{font-size:48px}aside>span{margin:0;font-size:16px}aside .gm{grid-column:1/-1;margin:10px 0 12px}aside .btn,.tl{grid-column:1/-1}.tl{padding-top:12px;font-size:15px}
+.dh,.dt{padding-left:20px;padding-right:20px}.di{padding:0 20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important;animation:none!important}#cena{position:absolute}#abre{height:100vh}.pin{position:relative}#perfumes{margin-top:0}}
+.sem3d #cena{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body data-v="cliente"><a class="sk" href="#perfumes">Ir para os perfumes</a>
+<header><div class="w"><a class="logo" href="#cliente"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x=".5" y=".5" width="43" height="43" fill="#0c0d0e" stroke="#c2a56c"/><g fill="#c2a56c"><path d="M10 10h7v1.2l-1.8.6v20.4l1.8.6V34h-7v-1.2l1.8-.6V11.800l-1.800-.6z"/><path d="M15 21h9v1.500h-9z"/><path d="M22 10h13v5h-1.200l-.8-3.300h-5.600V21h4.400l.6-2h1.200v5.500h-1.200l-.6-2h-4.400v9.700l1.800.6V34H22v-1.200l1.800-.6V11.800l-1.800-.6z"/></g></svg><span>HF Parfum</span></a><nav class="seg" aria-label="Tipo de compra"><a href="#cliente" id="t1">Cliente</a><a href="#atacado" id="t2">Atacado</a></nav><button class="btn o" id="bag">Sacola (0)</button></div></header>
+<canvas id="cena" aria-hidden="true"></canvas>
+<main id="vc"><section id="abre"><div class="pin"><div class="w"><div class="tx"><h1>Perfumes inspirados nos importados que você já conhece.</h1><p>São 52 cheiros em frasco HF. 100&nbsp;mL por R$&nbsp;120, 30&nbsp;mL por R$&nbsp;50.</p><a class="btn" href="#perfumes">Ver os perfumes</a></div><button class="btn o" id="pausa">Pausar</button></div></div></section>
+<section id="perfumes" tabindex="-1"><div class="w"><div class="hd"><div><h2>Qual perfume você já usa?</h2><p class="dica"><span class="ms">Passe o cursor no frasco HF para ver o perfume original.</span><span class="tc">Toque no frasco HF para ver o perfume original.</span></p></div>
+<div class="find"><label for="q">Nome, código ou cheiro</label><input id="q" type="search" placeholder="Exemplo: Good Girl" autocomplete="off" spellcheck="false"></div></div>
+<div class="fl" role="group" aria-label="Filtrar perfumes"><button data-g="" aria-pressed="true">Todos, 52</button><button data-g="m" aria-pressed="false">Masculinos, 29</button><button data-g="f" aria-pressed="false">Femininos, 23</button></div>
+<p class="vh" id="rs" role="status"></p><ul class="gr" id="gr"></ul><button class="btn o more" id="more"></button></div></section>
+<section class="k"><div class="w ln"><h2>Compra para revender?</h2><div><p>A partir de 10 unidades, o preço é de atacado. A página de atacado é uma lista direta, só com códigos e quantidades.</p><a class="btn o" href="#atacado">Ir para o atacado</a></div></div></section></main>
+<main id="va" hidden><div class="w at"><div class="ah"><h1>Atacado a partir de 10 unidades.</h1><p>Marque as quantidades e envie. A loja responde com o preço pelo WhatsApp.</p></div>
+<div class="tb"><div class="find"><label for="q2">Filtrar a lista</label><input id="q2" type="search" placeholder="Código ou nome" autocomplete="off" spellcheck="false"></div><table><thead><tr><th scope="col">Código</th><th scope="col">Referência</th><th scope="col">100 mL</th><th scope="col">30 mL</th></tr></thead><tbody id="tb"></tbody></table></div>
+<aside aria-label="Resumo do pedido"><b id="an">0</b><span id="af" role="status"></span><div class="gm"><i id="ab"></i></div><a class="btn" id="ago" target="_blank" rel="noopener">Enviar pedido</a><a class="tl" id="atl" target="_blank" rel="noopener">Só quero a tabela de preços</a></aside></div></main>
+<footer><div class="w">HF Parfum não tem vínculo com as marcas citadas. Nomes e fotos dos originais servem apenas como referência olfativa.</div></footer>
+<dialog id="dg" aria-labelledby="dgt"><div class="dh"><h2 id="dgt">Sacola</h2><button class="btn o" id="cl">Fechar</button></div><ul class="di" id="di"></ul><div class="dt"><div id="gt"></div><div class="gm"><i id="gb"></i></div><div class="tt"><span id="tl"></span><b id="tv"></b></div><a class="btn" id="go" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><small>Estudo: falta o número da loja, então o WhatsApp pede para escolher um contato.</small></div></dialog>
+<script>const D=`01|m|One Million|Oriental, amadeirado
+02|m|212 VIP Men|Especiado, amadeirado
+03|m|212 VIP Black|Absinto, baunilha
+04|m|Bleu de Chanel|Toranja, incenso
+05|m|Sauvage Dior|Fresco, versátil
+06|m|Sauvage Elixir|Especiado, potente
+07|m|Armani Code|Elegante, sedutor
+08|m|Acqua di Gio|Aquático, fresco
+09|m|Issey Miyake|Cítrico, floral
+10|m|Phantom|Futurista, adocicado
+11|m|Azzaro The Most Wanted|Doce, noturno
+12|m|Invictus Parfum|Fresco, intenso
+13|m|Creed Aventus|Frutado, esfumaçado
+14|m|Hacivat|Cítrico, amadeirado
+15|m|Silver Scent|Doce, marcante
+16|m|Percival|Aromático, fresco
+18|f|212 VIP Rosé|Frutado, efervescente
+19|f|Lady Million|Doce, sofisticado
+20|f|La Vie Est Belle|Muito doce, clássico
+21|f|Good Girl|Floral, sedutor
+22|f|Scandal|Noturno, intenso
+23|f|Chloé|Romântico, limpo
+24|f|Olympéa|Marinho, doce
+25|f|Miss Dior|Romântico, elegante
+26|f|L'Interdit|Floral branco, intenso
+27|f|Libre|Empoderado, elegante
+28|f|My Way|Floral, frutado
+29|f|J'adore|Clássico, luminoso
+30|f|Sabah Al Ward|Doce, oriental
+31|f|Angel|Gourmand, polarizador
+32|f|Chanel Nº 5|Atalcado, vintage
+33|f|Fame Couture|Floral, adocicado
+34|f|Delina|Elegante, romântico
+35|f|212 Sexy|Sensual, especiado
+36|f|Sì Passione|Frutado, intenso
+37|f|Valaya|Limpo, sofisticado
+38|f|Coco Mademoiselle|Cítrico, elegante
+39|f|So Scandal|Doce, lácteo
+40|f|Light Blue|Cítrico, veranil
+41|m|Stronger|Doce, quente
+42|m|Althair|Quente, especiado
+43|m|Bad Boy|Especiado, noturno
+44|m|Versace Eros|Fresco, baladeiro
+45|m|Baccarat Rouge 540|Luxuoso, amadeirado
+46|m|Montblanc Explorer|Fresco, amadeirado
+47|m|Angels' Share|Alcoólico, quente
+48|m|Erba Pura|Frutado, potente
+49|m|Tom Ford Oud Wood|Refinado, amadeirado
+50|m|Ferrari Black|Frutado, casual
+51|m|Azzaro Wanted|Vibrante, doce
+52|m|Acqua di Gio Profondo|Profundo, aquático
+53|m|God of Fire|Oriental, amadeirado`.split('\n').map(l=>{const[c,g,r,n]=l.split('|');return{c:'HF'+c,g,r,n}}),$=i=>document.getElementById(i),N=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’.º°\s-]/g,'').toLowerCase().trim(),PR={100:120,30:50},BRL=v=>'R$ '+v.toLocaleString('pt-BR');
+const FIRST=['HF05','HF21','HF01','HF20','HF13','HF45','HF44','HF25','HF12','HF33','HF48','HF31'],ORD=[...FIRST.map(c=>D.find(p=>p.c===c)),...D.filter(p=>!FIRST.includes(p.c))];
+let bag=[],g='',all=0;const id=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+const cnt=()=>bag.reduce((a,b)=>a+b.q,0),has=(c,z)=>(bag.find(b=>b.c===c&&b.z===z)||{q:0}).q,wa=t=>'https://wa.me/?text='+encodeURIComponent(t),find=(p,v)=>N(p.r).includes(v)||N(p.c).startsWith(v)||N(p.n).includes(v)||(+v&&+p.c.slice(2)===+v);
+function put(c,z,q=1){const i=bag.find(b=>b.c===c&&b.z===z);if(i){i.q+=q;if(i.q<1)bag=bag.filter(b=>b!==i)}else if(q>0)bag.push({c,z,q});ui()}
+function msg(){const n=cnt(),w=n>=10;return['Oi, HF! Quero '+(w?'comprar no atacado:':'fazer este pedido:'),'',...bag.map(b=>`${b.c} (ref. ${D.find(p=>p.c===b.c).r}), ${b.z} mL: ${b.q}`),'',w?`Total: ${n} unidades. Pode me passar o preço de atacado?`:`Total: ${BRL(bag.reduce((a,b)=>a+b.q*PR[b.z],0))}`,'Pedido '+id].join('\n')}
+const link=(el,on,h)=>{if(on){el.href=h;el.removeAttribute('aria-disabled')}else{el.removeAttribute('href');el.setAttribute('aria-disabled','true')}};
+function cards(){const v=N($('q').value),L=ORD.filter(p=>(!g||p.g===g)&&(!v||find(p,v))),S=all||v?L:L.slice(0,12);
+ $('gr').innerHTML=S.length?S.map(p=>`<li data-c="${p.c}"><button class="im" aria-pressed="false" aria-label="${p.c}: ver o original, ${p.r}"><img class="hf" src="img/hf.webp" alt=""><img class="og" src="img/${p.c}.webp" alt="" loading="lazy"><i></i><span class="cap"><span>Frasco HF</span><b>Original: ${p.r}</b></span></button><div class="in"><h3>${p.c}</h3><p>${p.r}</p><small>${p.n}</small></div><div class="bt">${[100,30].map(z=>`<button data-c="${p.c}" data-z="${z}" aria-label="Pôr ${p.c} de ${z} mL na sacola, ${BRL(PR[z])}"><span>${z} mL</span><b>${BRL(PR[z])}</b></button>`).join('')}</div></li>`).join(''):'<li class="no">Não achamos esse perfume. Confira a grafia ou apague a busca para ver a lista completa.</li>';
+ $('more').hidden=!!v||L.length<=12;$('more').textContent=all?'Mostrar menos':`Ver todos os ${L.length}`;$('rs').textContent=v?`${L.length} encontrados`:'';marks()}
+function marks(){document.querySelectorAll('.bt button').forEach(b=>{const q=has(b.dataset.c,+b.dataset.z);b.classList.toggle('has',q>0);b.querySelector('span').textContent=`${b.dataset.z} mL`+(q?` (${q})`:'')})}
+function rows(){const v=N($('q2').value);$('tb').innerHTML=D.filter(p=>!v||find(p,v)).map(p=>`<tr class="${has(p.c,100)+has(p.c,30)?'in2':''}"><td>${p.c}</td><td>${p.r}</td>${[100,30].map(z=>{const q=has(p.c,z);return`<td data-l="${z} mL"><span class="q${q?' y':''}"><button data-c="${p.c}" data-z="${z}" data-q="-1" aria-label="Tirar um ${p.c} de ${z} mL">−</button><span>${q}</span><button data-c="${p.c}" data-z="${z}" data-q="1" aria-label="Pôr um ${p.c} de ${z} mL">+</button></span></td>`}).join('')}</tr>`).join('')||'<tr><td colspan="4">Nenhum perfume com esse nome.</td></tr>'}
+function ui(){const n=cnt(),w=n>=10;$('bag').textContent=`Sacola (${n})`;
+ $('di').innerHTML=bag.length?bag.map(b=>{const p=D.find(p=>p.c===b.c);return`<li><img src="img/${b.c}.webp" alt=""><div><b>${b.c}</b> ${b.z} mL<small>${p.r}</small></div><div class="q"><button data-c="${b.c}" data-z="${b.z}" data-q="-1" aria-label="Tirar um ${b.c} de ${b.z} mL">−</button><span>${b.q}</span><button data-c="${b.c}" data-z="${b.z}" data-q="1" aria-label="Pôr mais um ${b.c} de ${b.z} mL">+</button></div><span>${w?'':BRL(b.q*PR[b.z])}</span></li>`}).join(''):'<li class="em">Sua sacola está vazia. Escolha um perfume na lista.</li>';
+ $('gt').textContent=w?'Pedido de atacado: a loja responde com o preço.':n?`${n===9?'Falta':'Faltam'} ${10-n} para o preço de atacado.`:'A partir de 10 unidades, o preço é de atacado.';const k=Math.min(1,n/10);$('gb').style.setProperty('--v',k);$('ab').style.setProperty('--v',k);$('tl').textContent=n+(n===1?' perfume':' perfumes');$('tv').textContent=w?'Atacado':BRL(bag.reduce((a,b)=>a+b.q*PR[b.z],0));
+ link($('go'),n,wa(msg()));link($('ago'),w,wa(msg()));$('atl').href=wa('Oi, HF! Quero receber a tabela de atacado.');$('an').textContent=n;$('af').textContent=w?'unidades. Pronto para enviar.':n?`${n===1?'unidade':'unidades'}. ${n===9?'Falta':'Faltam'} ${10-n}.`:'unidades. O mínimo é 10.';marks();rows()}
+const again=(root,b)=>{const s=`[data-c="${b.dataset.c}"][data-z="${b.dataset.z}"]`+(b.dataset.q?`[data-q="${b.dataset.q}"]`:'');(root.querySelector(s)||$('cl')).focus({preventScroll:true})};
+$('gr').onclick=e=>{const i=e.target.closest('.im'),b=e.target.closest('.bt button');if(i){const on=!i.classList.contains('on');document.querySelectorAll('.im.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});i.classList.toggle('on',on);i.setAttribute('aria-pressed',on)}if(b)put(b.dataset.c,+b.dataset.z)};
+for(const r of['di','tb'])$(r).onclick=e=>{const b=e.target.closest('button');if(b){put(b.dataset.c,+b.dataset.z,+b.dataset.q);again($(r),b)}};
+$('q').oninput=cards;$('q2').oninput=rows;$('more').onclick=()=>{all=!all;cards()};document.querySelectorAll('.fl button').forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll('.fl button').forEach(x=>x.setAttribute('aria-pressed',x===b));cards()});
+$('bag').onclick=()=>$('dg').showModal();$('cl').onclick=()=>$('dg').close();$('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()};
+function view(){const a=location.hash==='#atacado';document.body.dataset.v=a?'atacado':'cliente';$('va').hidden=!a;$('vc').hidden=a;$('cena').hidden=a;for(const[t,o]of[['t1',!a],['t2',a]])o?$(t).setAttribute('aria-current','page'):$(t).removeAttribute('aria-current');if(a||location.hash==='#cliente')scrollTo({top:0,behavior:'instant'})}
+addEventListener('hashchange',view);cards();ui();view();
+</script><script type="module">import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const CARD = new URLSearchParams(location.search).get('card');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P = 3.6; // one press of the atomizer, in seconds
+const cv = document.getElementById('cena');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+function labelTexture(size) {
+  const w = 760, h = 1120, c = document.createElement('canvas'), m = document.createElement('canvas');
+  c.width = m.width = w; c.height = m.height = h;
+  const paint = (x, gold, base) => {
+    x.fillStyle = base; x.fillRect(0, 0, w, h); x.strokeStyle = x.fillStyle = gold; x.lineWidth = 5; x.strokeRect(38, 38, w - 76, h - 76);
+    x.lineWidth = 6; x.beginPath(); x.arc(w / 2, 390, 190, 0, 7); x.stroke();
+    x.textAlign = 'center'; x.font = '205px "Alex Brush"'; x.fillText('HF', w / 2 - 8, 456);
+    x.font = '96px "Alex Brush"'; x.fillText('Parfum', w / 2, 760); x.font = '500 38px "Hanken Grotesk"'; x.fillText(size, w / 2, 1010);
+  };
+  paint(c.getContext('2d'), '#e6c480', '#08090a'); paint(m.getContext('2d'), '#fff', '#000');
+  const map = new T.CanvasTexture(c), metal = new T.CanvasTexture(m); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  return { map, metal };
+}
+
+function puff() {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
+  const g = Array.from({ length: 1024 }, () => Math.random()), v = (i, j) => g[((j & 31) << 5) | (i & 31)];
+  const nz = (a, b) => { const i = Math.floor(a), j = Math.floor(b), u = a - i, w = b - j, s = u * u * (3 - 2 * u), t = w * w * (3 - 2 * w); return (v(i, j) * (1 - s) + v(i + 1, j) * s) * (1 - t) + (v(i, j + 1) * (1 - s) + v(i + 1, j + 1) * s) * t; };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const a = i / n, b = j / n, f = nz(a * 5, b * 5) * .5 + nz(a * 11, b * 11) * .3 + nz(a * 23, b * 23) * .2, r = Math.hypot(a - .5, b - .5) * 2;
+    const k = clamp(1 - r - (f - .5) * .9); d.data.set([255, 255, 255, 255 * k * k * (3 - 2 * k)], (j * n + i) * 4);
+  }
+  x.putImageData(d, 0, 0); return new T.CanvasTexture(c);
+}
+
+async function start() {
+  await Promise.all([document.fonts.load('250px "Alex Brush"', 'HF'), document.fonts.load('500 38px "Hanken Grotesk"', '100')]);
+  const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: !!CARD });
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  const S = new T.Scene(), C = new T.PerspectiveCamera(28, 1, .1, 60);
+
+  // studio: one tall key on the right, one thin rim on the left, soft top
+  const E = new T.Scene(); E.background = new T.Color('#08090a');
+  const panel = (w, h, x, y, z, i, col = '#fff') => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(i), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); E.add(m); };
+  panel(3.2, 12, 7, 1, 3, 9); panel(1, 12, -7, 0, 1.5, 11); panel(8, 3, 0, 8, 1, 4); panel(2.2, 9, -3.5, 1, -7, 5); panel(1.2, 7, 2.6, 0, 8, 1.6); panel(12, 2, 0, -7, 3, .8);
+  const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(E, .02).texture;
+
+  const back = new T.Mesh(new T.PlaneGeometry(40, 26), new T.ShaderMaterial({
+    depthWrite: false, uniforms: { c: { value: new T.Vector2(.56, .52) } },
+    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 u;uniform vec2 c;void main(){vec2 d=(u-c)*vec2(1.54,1.);float k=exp(-dot(d,d)*26.);vec3 a=vec3(.0070,.0080,.0091),b=vec3(.092,.104,.115);vec3 q=mix(a,b,k);q+=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)*.0012;gl_FragColor=vec4(q,1.);
+      #include <colorspace_fragment>
+    }`
+  })); back.position.z = -7; S.add(back);
+
+  const B = new T.Group(); S.add(B);
+  const glass = new T.MeshPhysicalMaterial({ transmission: 1, thickness: .9, ior: 1.48, roughness: .015, color: '#fbfbf8', attenuationColor: new T.Color('#d9d2c4'), attenuationDistance: 3.4, specularIntensity: 1, envMapIntensity: 1.25 });
+  const body = new T.Mesh(new RoundedBoxGeometry(2.05, 2.95, .84, 8, .13), glass); B.add(body);
+  const liq = new T.Mesh(new RoundedBoxGeometry(1.8, 2.34, .6, 6, .1), new T.MeshPhysicalMaterial({ color: '#514f49', roughness: .1, metalness: 0, envMapIntensity: .8 })); liq.position.y = -.14; B.add(liq);
+  const L = labelTexture('100 mL');
+  const lab = new T.Mesh(new T.PlaneGeometry(1.4, 2.06), new T.MeshPhysicalMaterial({ map: L.map, metalnessMap: L.metal, metalness: .55, roughness: .42, envMapIntensity: .9, emissiveMap: L.map, emissive: '#ffffff', emissiveIntensity: .42, transparent: true })); lab.position.set(0, -.12, .426); B.add(lab);
+  const steel = new T.MeshPhysicalMaterial({ color: '#d5d8da', metalness: 1, roughness: .16 }), dark = new T.MeshStandardMaterial({ color: '#0c0d0e', roughness: .5 });
+  const cyl = (r, h, y, m, p = B, r2 = r) => { const c = new T.Mesh(new T.CylinderGeometry(r2, r, h, 64), m); c.position.y = y; p.add(c); return c; };
+  cyl(.31, .1, 1.52, steel); cyl(.275, .2, 1.66, steel); cyl(.035, 2.5, .1, new T.MeshStandardMaterial({ color: '#c9ccce', roughness: .3 }));
+  const pump = new T.Group(); B.add(pump);
+  cyl(.1, .22, 1.8, steel, pump); cyl(.215, .4, 2.08, steel, pump); cyl(.215, .035, 2.295, steel, pump, .19);
+  const nz = new T.Mesh(new T.CylinderGeometry(.062, .062, .05, 32), steel); nz.rotation.x = Math.PI / 2; nz.position.set(0, 2.12, .22); pump.add(nz);
+  const hole = new T.Mesh(new T.CylinderGeometry(.026, .026, .052, 24), dark); hole.rotation.x = Math.PI / 2; hole.position.set(0, 2.12, .224); pump.add(hole);
+
+  if (CARD) {
+    R.setPixelRatio(1); R.setSize(720, 820, false); C.aspect = 720 / 820; C.position.set(0, .28, 9.6); C.lookAt(0, .28, 0); C.updateProjectionMatrix();
+    back.material.uniforms.c.value.set(.5, .5); B.rotation.set(.03, -.3, 0); R.render(S, C); window.pronto = 1; return;
+  }
+
+  const seeds = (n) => { const a = new Float32Array(n * 4), p = new Float32Array(n * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('a', new T.BufferAttribute(a, 4)); return g; };
+  const U = { t: { value: 0 }, o: { value: new T.Vector3() }, d: { value: new T.Vector3(0, 0, 1) }, px: { value: 1 }, k: { value: 0 }, tex: { value: puff() } };
+  const spray = (n, drop) => {
+    const m = new T.Points(seeds(n), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: U, blending: drop ? T.AdditiveBlending : T.NormalBlending,
+      vertexShader: `attribute vec4 a;uniform float t,px,k;uniform vec3 o,d;varying float al,ro,li;
+      void main(){
+        float q=fract(a.x*7.31+a.w*3.17),age=mod(t-(.1+a.x*1.1),${P.toFixed(1)}),L=mix(${drop ? '.7,2.1' : '1.7,3.4'},a.y),l=age/L;
+        vec3 u=normalize(cross(d,vec3(0.,1.,0.))),v=cross(u,d);float g=a.z*6.2832,r=sqrt(a.w)*${drop ? '.30' : '.24'};
+        vec3 e=normalize(d+(u*cos(g)+v*sin(g))*r);
+        vec3 p=o+e*mix(${drop ? '4.6,9.' : '3.2,6.4'},q)*(1.-exp(-1.35*age))/1.35;
+        float w=age*${drop ? '.10' : '.26'};p+=w*vec3(sin(p.y*1.6+t*.45+a.x*19.),cos(p.x*1.4+t*.38+a.y*17.),sin(p.x*1.2+a.z*13.));
+        p.y+=age*age*${drop ? '-.10' : '.035'};
+        vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+        gl_PointSize=${drop ? 'mix(.006,.019,q*q)' : '(.16+age*mix(.75,1.35,q)+k*.8)'}*px/max(.3,-mv.z);
+        al=step(l,1.)*smoothstep(0.,${drop ? '.02' : '.10'},l)*pow(1.-min(l,1.),${drop ? '1.2' : '1.5'});ro=a.z*6.28+age*.25;li=smoothstep(-3.5,2.5,p.x+p.y*.4);
+      }`,
+      fragmentShader: drop
+        ? `varying float al,ro,li;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.86,.9,.93),al*(1.-smoothstep(.1,1.,r))*(.22+.5*li));}`
+        : `uniform sampler2D tex;varying float al,ro,li;void main(){vec2 p=gl_PointCoord-.5;float c=cos(ro),s=sin(ro);p=mat2(c,-s,s,c)*p*1.2+.5;float m=texture2D(tex,p).a;gl_FragColor=vec4(mix(vec3(.42,.46,.49),vec3(.86,.89,.91),li),m*al*.13);}`
+    })); m.frustumCulled = false; m.renderOrder = drop ? 6 : 5; S.add(m); return m;
+  };
+  const small = innerWidth < 760; spray(small ? 420 : 760, false); spray(small ? 1300 : 3400, true);
+
+  const F = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, uniforms: { t: U.t, a: { value: 1 }, c: { value: 0 }, e: { value: 0 } },
+    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `varying vec2 u;uniform float t,a,c,e;
+      float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      float b(vec2 p){float s=0.,w=.5;for(int i=0;i<5;i++){s+=w*n(p);p=p*2.03+vec2(7.1,3.7);w*=.5;}return s;}
+      void main(){vec2 p=(u-.5)*vec2(a,1.)*2.2;float q=b(p+vec2(t*.05,-t*.03)),f=b(p*1.3+q*1.7+vec2(-t*.06,t*.04));
+        float on=smoothstep(f-.28,f+.28,c*1.7-.35),off=1.-smoothstep(f-.24,f+.24,e*1.65-.32);
+        vec3 k=mix(vec3(.30,.33,.355),vec3(.66,.69,.71),smoothstep(.22,.78,f*.6+q*.4+u.y*.12));gl_FragColor=vec4(k,on*off);}`
+  })); F.frustumCulled = false; F.renderOrder = 99; S.add(F);
+
+  let W = 0, H = 0, t = P * .985, last = 0, run = !RM, k = 0;
+  const size = () => { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.setSize(W, H, false); C.aspect = W / H; C.fov = W < H ? 36 : 28; C.updateProjectionMatrix(); U.px.value = H * R.getPixelRatio() / Math.tan(C.fov * Math.PI / 360) / 2; F.material.uniforms.a.value = W / H; };
+  const v = new T.Vector3(), look = new T.Vector3(), q = new T.Quaternion();
+  function frame() {
+    const ph = t % P, press = ss(0, .11, ph) * (1 - ss(1.2, 1.6, ph)), p = RM ? 0 : scrollY / H, m = W < H;
+    k = ss(0, .95, p); U.t.value = t; U.k.value = k; pump.position.y = -.13 * press;
+    B.position.set(m ? .3 : 1.35, m ? -.12 : -1.42, 0); B.rotation.set(.05 + press * .006, (m ? -.42 : -.56) + Math.sin(t * .35) * .05 + k * .16, 0); B.updateMatrixWorld(true);
+    hole.getWorldPosition(U.o.value); B.getWorldQuaternion(q); U.d.value.set(0, .07, 1).applyQuaternion(q).normalize();
+    // the camera flies into the mist
+    v.set(0, 0, m ? 12 : 9.4).lerp(new T.Vector3(U.o.value.x - .9, U.o.value.y + .1, 3.1), k); look.set(0, 0, 0).lerp(new T.Vector3(U.o.value.x - .15, U.o.value.y - .05, 0), k); C.position.copy(v); C.lookAt(look);
+    const cover = RM ? 0 : ss(.42, .98, p), clear = RM ? 0 : ss(1.12, 1.82, p), hid = cover > .995;
+    F.material.uniforms.c.value = cover; F.material.uniforms.e.value = clear; F.visible = cover > 0; back.visible = B.visible = !hid; S.children.forEach(o => { if (o.isPoints) o.visible = !hid; });
+    cv.style.visibility = p > 1.9 || document.body.dataset.v !== 'cliente' ? 'hidden' : 'visible';
+    document.documentElement.style.setProperty('--sai', ss(.12, .5, p)); document.body.classList.toggle('foi', p > .52);
+    R.render(S, C);
+  }
+  function loop(n) { const dt = Math.min(.05, (n - last) / 1000); last = n; if (run) t += dt; if (cv.style.visibility !== 'hidden' || scrollY / H < 1.95) frame(); requestAnimationFrame(loop); }
+  addEventListener('resize', () => { size(); frame(); }); size();
+  if (RM) t = P + 1.05; frame(); window.pronto = 1; window.cena = { at: s => { run = false; t = P + s; frame(); }, play: x => { run = x; } };
+  const bt = document.getElementById('pausa'); bt.onclick = () => { run = !run; bt.textContent = run ? 'Pausar' : 'Continuar'; }; if (RM) bt.hidden = true; else requestAnimationFrame(n => { last = n; loop(n); });
+}
+start().catch(e => { console.error(e); document.body.classList.add('sem3d'); });
+</script></body></html>
