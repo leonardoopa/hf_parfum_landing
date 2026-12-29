@@ -13,6 +13,7 @@ from hf.api.esquemas.catalogo import CatalogoResposta
 from hf.api.esquemas.pedidos import PedidoEntrada, PedidoResposta
 from hf.config import Configuracao
 from hf.dependencias import (
+    limitar_pedidos,
     obter_config,
     obter_servico_catalogo,
     obter_servico_pedidos,
@@ -36,7 +37,7 @@ def catalogo(
     )
 
 
-@rotas.post("/api/pedidos", status_code=201)
+@rotas.post("/api/pedidos", status_code=201, dependencies=[Depends(limitar_pedidos)])
 def registrar_pedido(
     entrada: PedidoEntrada,
     resposta: Response,
