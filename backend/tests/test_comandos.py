@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from hf.__main__ import main
-from hf.dados.base import criar_sessoes
+from hf.dados.base import criar_sessoes, migrar
 from hf.dados.repositorios.contas import RepositorioContasSQL
 from hf.dominio.erros import ErroDeNegocio
 from hf.servicos.acesso import ServicoAcesso
@@ -26,6 +26,11 @@ def banco(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
 
 def servico(banco: str) -> ServicoAcesso:
     return ServicoAcesso(RepositorioContasSQL(criar_sessoes(banco)), "k" * 32)
+
+
+def senha_guardada(banco: str) -> str | None:
+    migrar(banco)
+    return RepositorioContasSQL(criar_sessoes(banco)).senha_hash()
 
 
 def rodar(senha: str) -> subprocess.CompletedProcess[str]:
@@ -64,17 +69,43 @@ def test_senha_curta_falha_sem_criar_conta(
 
     assert main(["conta", "--senha-stdin"]) == 1
     assert "entre 10 e 200" in capsys.readouterr().err
+    assert senha_guardada(banco) is None
 
 
-@pytest.mark.parametrize(("confirmacao", "saida"), [("igual", 0), ("diferente", 1)])
-def test_senha_digitada_duas_vezes(
-    banco: str, monkeypatch: pytest.MonkeyPatch, confirmacao: str, saida: int
-) -> None:
-    senha = secrets.token_urlsafe(16)
-    digitadas = iter([senha, senha if confirmacao == "igual" else f"{senha}x"])
+def digitar(monkeypatch: pytest.MonkeyPatch, *senhas: str) -> None:
+    digitadas = iter(senhas)
     monkeypatch.setattr("getpass.getpass", lambda _: next(digitadas))
 
-    assert main(["conta"]) == saida
+
+def test_senha_digitada_duas_vezes(banco: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    senha = secrets.token_urlsafe(16)
+    digitar(monkeypatch, senha, senha)
+
+    assert main(["conta"]) == 0
+    assert servico(banco).entrar(senha)
+
+
+def test_senhas_diferentes_nao_gravam_nada(banco: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    senha = secrets.token_urlsafe(16)
+    digitar(monkeypatch, senha, f"{senha}x")
+
+    assert main(["conta"]) == 1
+    assert senha_guardada(banco) is None
+
+
+@pytest.mark.parametrize("forma", ["conta {}", "conta --senha-stdin={}", "{}"])
+def test_senha_na_linha_de_comando_nao_e_repetida(
+    banco: str, capsys: pytest.CaptureFixture[str], forma: str
+) -> None:
+    senha = secrets.token_hex(16)
+
+    with pytest.raises(SystemExit) as saida:
+        main(forma.format(senha).split())
+
+    escrito = capsys.readouterr()
+    assert saida.value.code == 2
+    assert senha not in escrito.out + escrito.err
+    assert "linha de comando" in escrito.err
 
 
 def test_digitacao_cancelada(banco: str, monkeypatch: pytest.MonkeyPatch) -> None:
