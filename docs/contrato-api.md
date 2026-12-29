@@ -64,7 +64,7 @@ Sessão no cookie `hf_sessao` (HttpOnly, SameSite=Lax, 30 dias, Secure em produ�
 | `POST /api/painel/pedidos/{id}/reabrir` | | `200 Pedido`. Desfaz as duas marcas. A venda ligada sai do resumo |
 | `GET /api/painel/vendas?de=&ate=&canal=&antes=` | | `{"itens": [Venda], "proximo": null}` |
 | `POST /api/painel/vendas` | `NovaVenda` | `201 Venda`. `200` com a mesma venda se a `chave` já existe |
-| `PUT /api/painel/vendas/{id}` | `NovaVenda` sem `chave` | `200 Venda`. O canal `site` não muda |
+| `PUT /api/painel/vendas/{id}` | `NovaVenda` sem `chave` | `200 Venda`. Venda do site envia `canal: "site"`, que não muda |
 | `DELETE /api/painel/vendas/{id}` | | `204`. Venda de pedido devolve o pedido para `aguardando` |
 | `POST /api/painel/vendas/{id}/restaurar` | | `200 Venda`, `409` se o pedido ganhou outra venda |
 | `GET /api/painel/perfumes` | | `{"precos": {"100": 12000, "30": 5000}, "perfumes": [PerfumePainel]}` |
