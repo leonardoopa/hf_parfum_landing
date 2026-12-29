@@ -18,7 +18,7 @@ from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
 from hf.dados.repositorios.resumo import RepositorioResumoSQL
 from hf.dados.repositorios.vendas import RepositorioVendasSQL
 from hf.dados.semente import semear
-from hf.dependencias import montar_servico_acesso
+from hf.dependencias import montar_servico_acesso, montar_servico_perfumes
 from hf.servicos.catalogo import ServicoCatalogo
 from hf.servicos.copia import copias_diarias
 from hf.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
@@ -64,6 +64,7 @@ def criar_app(config: Configuracao) -> FastAPI:
     vendas = RepositorioVendasSQL(sessoes)
     app.state.servico_vendas = ServicoVendas(vendas, perfumes, painel_de_pedidos)
     app.state.servico_resumo = ServicoResumo(RepositorioResumoSQL(sessoes))
+    app.state.servico_perfumes = montar_servico_perfumes(config, sessoes)
     app.state.limite_de_pedidos = LimitePorJanela(PEDIDOS_POR_JANELA, JANELA_DE_PEDIDOS)
     app.state.servico_acesso = montar_servico_acesso(config, sessoes)
     app.state.limite_de_entradas = LimitePorJanela(ENTRADAS_ERRADAS_POR_JANELA, JANELA_DE_ENTRADAS)
