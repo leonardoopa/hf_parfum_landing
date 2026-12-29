@@ -21,7 +21,7 @@
 /* o maior tamanho em que o número inteiro cabe na largura */
 .total-valor {
   margin: 4px 0 10px -0.04em;
-  font-size: min(84px, calc(100cqi / (var(--letras) * 0.54)));
+  font-size: min(84px, calc(100cqi / (var(--letras) * 0.5)));
   line-height: 1;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -91,7 +91,7 @@
   }
 
   .total-valor {
-    font-size: min(132px, calc(100cqi / (var(--letras) * 0.54)));
+    font-size: min(132px, calc(100cqi / (var(--letras) * 0.5)));
   }
 
   .aguardando {
