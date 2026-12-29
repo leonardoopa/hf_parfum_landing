@@ -50,6 +50,12 @@ export function PrecosPadrao({ precos, aoSalvar }: Props) {
     setPronto(false);
     mudar({ [ml]: texto } as Partial<Textos>);
   };
+  const voltar = () => {
+    mudar(escrever(precos));
+    guardar(null);
+    // este botão some, e levaria o foco junto
+    document.getElementById(idDoBotao)?.focus();
+  };
   const salvar = (evento: FormEvent) => {
     evento.preventDefault();
     setPronto(false);
@@ -90,12 +96,7 @@ export function PrecosPadrao({ precos, aoSalvar }: Props) {
           {falha ? "Tentar de novo" : "Salvar preços"}
         </Botao>
         {TAMANHOS.some(mudou) && (
-          <button
-            type="button"
-            className="em-texto"
-            disabled={gravando}
-            onClick={() => guardar(null)}
-          >
+          <button type="button" className="em-texto" disabled={gravando} onClick={voltar}>
             Voltar aos preços atuais
           </button>
         )}

@@ -70,6 +70,20 @@ test("preço digitado sobrevive a recarregar, e dá para voltar ao atual", async
   expect(sessionStorage).toHaveLength(0);
 });
 
+test("voltar aos preços atuais tira o erro e não perde o foco", async () => {
+  abrirPainel("/painel/ajustes");
+  await preco(30);
+  await digitar("Preço de 30 mL", "0,50");
+  await tocar("Salvar preços");
+
+  await tocar("Voltar aos preços atuais");
+
+  expect((await preco(30)).value).toBe("50");
+  expect((await preco(30)).getAttribute("aria-invalid")).toBe("false");
+  expect(document.activeElement).toBe(botao("Salvar preços"));
+  expect(sessionStorage).toHaveLength(0);
+});
+
 test("sem resposta ao abrir, os preços podem ser buscados de novo", async () => {
   abrirPainel("/painel/ajustes", {}, (api) => api.falhar("GET /perfumes", "sem rede"));
 
