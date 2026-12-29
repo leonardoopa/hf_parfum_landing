@@ -1,0 +1,25 @@
+.entrar {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 40px;
+  min-height: 100dvh;
+  padding: 40px var(--margem);
+}
+
+.entrar form {
+  display: grid;
+  gap: 12px;
+  width: min(360px, 100%);
+}
+
+.entrar h1 {
+  margin-bottom: 8px;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.entrar .em-texto {
+  justify-self: start;
+  color: var(--t2);
+}

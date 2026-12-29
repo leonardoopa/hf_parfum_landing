@@ -1,0 +1,14 @@
+.falha {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--bd);
+  background: var(--s1);
+  font-weight: 500;
+}
+
+.falha .botao {
+  min-height: var(--alvo);
+  padding-inline: 18px;
+}
