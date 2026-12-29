@@ -3,19 +3,3 @@
   border: 1px solid var(--bd);
   background: var(--s1);
 }
-
-.conferencia-dupla {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-.conferencia-dupla .opcoes {
-  display: flex;
-}
-
-.conferencia-dupla .opcoes button {
-  min-height: 52px;
-  padding-inline: 8px;
-}
