@@ -1,6 +1,5 @@
 import { reais } from "../../dominio/dinheiro";
 import { unidades } from "../../dominio/sacola";
-import { Botao } from "../../ui/Botao";
 import type { Venda } from "../api";
 import { diaCurto, diaDe } from "../periodo";
 import { useAcao } from "../requisicoes";
@@ -34,14 +33,19 @@ export function LinhaDeVenda({ venda, aoEditar, aoExcluir }: Props) {
         {pedido_codigo && <p className="venda-detalhe">Pedido {pedido_codigo}</p>}
         {observacao && <p className="venda-detalhe">{observacao}</p>}
       </div>
-      <div className="linha-acoes">
+      <div className="linha-acoes venda-acoes">
         {erro && <Falha texto={erro.mensagem} />}
-        <Botao variante="contorno" disabled={rodando} onClick={() => aoEditar(venda)}>
+        <button
+          type="button"
+          className="em-texto"
+          disabled={rodando}
+          onClick={() => aoEditar(venda)}
+        >
           Editar
-        </Botao>
-        <Botao variante="contorno" disabled={rodando} onClick={rodar}>
+        </button>
+        <button type="button" className="em-texto" disabled={rodando} onClick={rodar}>
           Excluir
-        </Botao>
+        </button>
       </div>
     </li>
   );

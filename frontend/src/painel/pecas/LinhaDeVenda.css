@@ -9,3 +9,21 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.linha .venda-acoes {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0 28px;
+}
+
+.venda-acoes .em-texto {
+  min-width: var(--alvo);
+  text-align: left;
+}
+
+@media (min-width: 1180px) {
+  .linha .venda-acoes {
+    justify-content: end;
+    margin-top: -8px;
+  }
+}
