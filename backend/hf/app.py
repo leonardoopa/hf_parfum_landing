@@ -1,6 +1,7 @@
 """Monta o FastAPI. Regras ficam em `dominio` e `servicos`."""
 
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy.orm import Session, sessionmaker
 
 from hf.api.cabecalhos import CabecalhosDeSeguranca
@@ -28,6 +29,8 @@ PEDIDOS_POR_JANELA = 60
 JANELA_DE_PEDIDOS = 10 * 60
 ENTRADAS_ERRADAS_POR_JANELA = 10
 JANELA_DE_ENTRADAS = 15 * 60
+# Do 6 para o 9 o ganho é mínimo e o processador trabalha bem mais.
+NIVEL_DE_COMPRESSAO = 6
 
 
 def _preparar_banco(config: Configuracao) -> sessionmaker[Session]:
@@ -65,6 +68,8 @@ def criar_app(config: Configuracao) -> FastAPI:
     app.state.servico_acesso = montar_servico_acesso(config, sessoes)
     app.state.limite_de_entradas = LimitePorJanela(ENTRADAS_ERRADAS_POR_JANELA, JANELA_DE_ENTRADAS)
     app.add_middleware(LimiteDeCorpo, regras=LIMITES_DE_CORPO)
+    # Fotos, PNG, JPEG e woff2 já são comprimidos: o Starlette os deixa como estão.
+    app.add_middleware(GZipMiddleware, compresslevel=NIVEL_DE_COMPRESSAO)
     # O último acrescentado é o de fora: até a recusa por tamanho sai com os cabeçalhos.
     documentacao = () if config.producao else (app.docs_url or "", app.redoc_url or "")
     app.add_middleware(CabecalhosDeSeguranca, sem_politica=documentacao)
