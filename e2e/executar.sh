@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Roda os fluxos do site contra o contêiner de produção, no celular e no computador.
+# Uso: e2e/executar.sh [imagem]
+# Sem imagem, constrói uma do último commit. E2E_FALHAS escolhe a pasta das evidências.
+set -euo pipefail
+
+aqui=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=conteiner.sh
+source "$aqui/conteiner.sh"
+
+falhas=${E2E_FALHAS:-${TMPDIR:-/tmp}/hf-e2e-falhas-$$}
+registro=$(mktemp)
+sessao=""
+total=0
+passaram=0
+
+fechar_navegador() {
+  [ -z "$sessao" ] || agent-browser --session "$sessao" close >/dev/null 2>&1 || true
+  sessao=""
+}
+
+encerrar() {
+  fechar_navegador
+  derrubar_conteiner
+  rm -f "$registro"
+}
+trap encerrar EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+guardar_evidencias() { # nome
+  local pasta="$falhas/$1"
+  mkdir -p "$pasta"
+  cp "$registro" "$pasta/fluxo.txt"
+  agent-browser --session "$sessao" screenshot "$pasta/tela.png" >/dev/null 2>&1 || true
+  agent-browser --session "$sessao" errors >"$pasta/erros-da-pagina.txt" 2>&1 || true
+  agent-browser --session "$sessao" console >"$pasta/console.txt" 2>&1 || true
+  docker logs "$conteiner" >"$pasta/servidor.txt" 2>&1 || true
+}
+
+rodar_fluxo() { # arquivo tela largura
+  local nome
+  nome=$(basename "$1" .sh)
+  sessao="e2e-$$-${nome%%-*}-$2"
+  total=$((total + 1))
+  if AGENT_BROWSER_SESSION=$sessao BASE=$base TELA=$2 HF_E2E_SENHA=$senha \
+    HF_E2E_WHATSAPP=$numero bash "$1" >"$registro" 2>&1; then
+    passaram=$((passaram + 1))
+    printf 'passou  %-9s %s\n' "$3" "$nome"
+  else
+    printf 'FALHOU  %-9s %s: %s\n' "$3" "$nome" "$(grep -m1 '^falhou:' "$registro" || tail -n1 "$registro")"
+    guardar_evidencias "$nome-$3"
+  fi
+  fechar_navegador
+}
+
+escolher_imagem "${1:-}"
+subir_conteiner
+
+for fluxo in "$aqui"/fluxos/*.sh; do
+  rodar_fluxo "$fluxo" celular 390x844
+  rodar_fluxo "$fluxo" computador 1440x900
+done
+
+echo "$passaram de $total"
+if [ "$passaram" -ne "$total" ]; then
+  echo "Evidências em $falhas"
+  exit 1
+fi
