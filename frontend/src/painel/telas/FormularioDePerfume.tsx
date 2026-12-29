@@ -139,7 +139,10 @@ export function FormularioDePerfume(props: Props) {
         atual={gravado?.foto ?? null}
         foto={foto}
         aoEscolher={(arquivo) => mudar({ arquivo })}
-        aoRecusar={(arquivo) => recusar({ ...erros, arquivo })}
+        aoRecusar={(problema) => {
+          setFoto(null);
+          recusar({ ...erros, arquivo: problema });
+        }}
         erro={erros.arquivo}
       />
       {gravado && (

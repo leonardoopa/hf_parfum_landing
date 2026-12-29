@@ -1,4 +1,4 @@
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ApiFalsa } from "../../testes/apiFalsa";
@@ -232,6 +232,20 @@ test("troca de foto mostra prévia e erro de formato", async () => {
   expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:frasco.png");
 });
 
+test("arquivo que o navegador não consegue mostrar é recusado antes de enviar", async () => {
+  const api = abrir();
+  const formulario = await editar("HF05");
+  await escolherFoto(foto("texto.jpg", "image/jpeg"));
+
+  fireEvent.error(formulario.getByAltText("Prévia da foto escolhida"));
+
+  expect(formulario.getByText("Envie uma foto em JPEG, PNG ou WebP.")).toBeTruthy();
+  expect(formulario.getByText("Sem foto")).toBeTruthy();
+  await tocar("Salvar perfume");
+  await semFormulario();
+  expect(api.enviados("PUT /perfumes/HF05/foto")).toEqual([]);
+});
+
 test.each([413, 422, 409])("foto recusada com %i explica no campo da foto", async (status) => {
   const api = abrir();
   const formulario = await editar("HF05");
@@ -270,6 +284,7 @@ test("tira a foto", async () => {
 
   await tocar("Tirar foto");
   expect(formulario.getByText("Sem foto")).toBeTruthy();
+  expect(document.activeElement).toBe(campo(/^Foto do perfume original/));
   await tocar("Salvar perfume");
 
   await semFormulario();
