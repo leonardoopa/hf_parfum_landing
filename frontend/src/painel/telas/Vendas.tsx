@@ -46,13 +46,15 @@ export function Vendas() {
           Nova venda
         </Botao>
       </Topo>
-      <Periodo valor={periodo} aoMudar={setPeriodo} />
-      <Opcoes
-        rotulo="Canal"
-        opcoes={CANAIS}
-        valor={canal ?? ""}
-        aoMudar={(novo) => mudarParametro("canal", novo || null)}
-      />
+      <div className="vendas-filtros">
+        <Periodo valor={periodo} aoMudar={setPeriodo} />
+        <Opcoes
+          rotulo="Canal"
+          opcoes={CANAIS}
+          valor={canal ?? ""}
+          aoMudar={(novo) => mudarParametro("canal", novo || null)}
+        />
+      </div>
       <p className="vendas-periodo">{porExtenso(periodo)}</p>
       {lista.erro && <Falha texto={lista.erro.mensagem} aoTentar={recarregar} />}
       {!itens && lista.carregando && <p className="carregando">Carregando…</p>}

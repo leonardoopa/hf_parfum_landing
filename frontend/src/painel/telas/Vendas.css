@@ -18,8 +18,22 @@
   justify-self: start;
 }
 
+.vendas-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
 @media (min-width: 900px) {
-  .vendas > .opcoes {
-    justify-self: start;
+  .vendas-filtros {
+    justify-items: start;
+  }
+}
+
+@media (min-width: 1180px) {
+  .vendas-filtros {
+    display: flex;
+    align-items: start;
+    gap: 32px;
   }
 }
