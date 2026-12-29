@@ -1,12 +1,22 @@
 """Conexão com o banco e migrações."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import DateTime, Engine, create_engine, event, make_url, text
+from sqlalchemy import (
+    Connection,
+    DateTime,
+    Engine,
+    create_engine,
+    event,
+    make_url,
+    text,
+)
 from sqlalchemy.engine import Dialect
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -60,6 +70,28 @@ def criar_motor(url: str) -> Engine:
 
 def criar_sessoes(url: str) -> sessionmaker[Session]:
     return sessionmaker(criar_motor(url), expire_on_commit=False)
+
+
+@contextmanager
+def conexao_de_migracao(url: str) -> Iterator[Connection]:
+    """Uma transação só, sem chaves estrangeiras: reconstruir uma tabela não apaga as filhas.
+
+    Só confirma se, no fim, nenhuma linha tiver ficado órfã.
+    """
+    motor = criar_motor(url)
+    sqlite = motor.dialect.name == "sqlite"
+    try:
+        with motor.connect() as conexao:
+            if sqlite:
+                # O PRAGMA não vale dentro de transação, e o driver não abre uma antes de DDL.
+                conexao.exec_driver_sql("PRAGMA foreign_keys=OFF")
+                conexao.exec_driver_sql("BEGIN")
+            yield conexao
+            if sqlite and conexao.exec_driver_sql("PRAGMA foreign_key_check").first():
+                raise RuntimeError("A migração violou chaves estrangeiras e foi desfeita.")
+            conexao.commit()
+    finally:
+        motor.dispose()
 
 
 def banco_responde(sessoes: sessionmaker[Session]) -> bool:
