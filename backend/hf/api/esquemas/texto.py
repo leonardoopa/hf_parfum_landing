@@ -7,7 +7,8 @@ from pydantic_core import PydanticCustomError
 # Marca as recusas cuja frase pode ir para a tela como está.
 PARA_A_PESSOA = "para_a_pessoa"
 INVISIVEIS = ("Cc", "Cf")  # controle e formatação, no Unicode
-QUEBRAS_DE_LINHA = "\r\n"
+# Vêm do teclado do celular e do texto colado: quebra de linha, tabulação e emoji composto.
+ACEITOS_NA_OBSERVACAO = "\r\n\t\u200d"
 SEM_INVISIVEIS = "Tire os caracteres invisíveis deste texto."
 
 
@@ -31,5 +32,5 @@ def so_visiveis(texto: str) -> str:
     return _recusar_invisiveis(texto)
 
 
-def visiveis_em_linhas(texto: str) -> str:
-    return _recusar_invisiveis(texto, QUEBRAS_DE_LINHA)
+def visiveis_na_observacao(texto: str) -> str:
+    return _recusar_invisiveis(texto, ACEITOS_NA_OBSERVACAO)

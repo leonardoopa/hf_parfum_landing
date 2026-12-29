@@ -186,7 +186,7 @@ def test_primeiro_dia_aceito(dono: TestClient) -> None:
     assert lancar(dono, data="2020-01-01")["data"] == "2020-01-01"
 
 
-@pytest.mark.parametrize("observacao", ["a\x00b", "a\u200bb", "a\u202eb", "a\tb"])
+@pytest.mark.parametrize("observacao", ["a\x00b", "a\u200bb", "a\u202eb", "a\x0bb"])
 def test_observacao_sem_caracteres_invisiveis(dono: TestClient, observacao: str) -> None:
     resposta = dono.post("/api/painel/vendas", json=nova_venda(observacao=observacao))
 
@@ -197,3 +197,9 @@ def test_observacao_com_quebras_de_linha(dono: TestClient) -> None:
     venda = lancar(dono, observacao="Pagou em dinheiro.\r\nVolta sexta.\n")
 
     assert venda["observacao"] == "Pagou em dinheiro.\r\nVolta sexta.\n"
+
+
+def test_observacao_escrita_no_celular(dono: TestClient) -> None:
+    texto = "Levou para a fam\u00edlia \U0001f468\u200d\U0001f469\u200d\U0001f467\n\tPagou no pix"
+
+    assert lancar(dono, observacao=texto)["observacao"] == texto

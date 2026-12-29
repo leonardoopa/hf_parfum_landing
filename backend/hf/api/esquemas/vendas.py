@@ -8,7 +8,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
 from hf.api.esquemas.pedidos import ItemComRefResposta, ItemEntrada
-from hf.api.esquemas.texto import gravavel, visiveis_em_linhas
+from hf.api.esquemas.texto import gravavel, visiveis_na_observacao
 from hf.dominio.paginas import Pagina, cursor_invalido
 from hf.dominio.pedidos import ITENS_MAXIMOS, Item, Tipo
 from hf.dominio.vendas import (
@@ -29,7 +29,7 @@ Observacao = Annotated[
     str,
     Field(max_length=OBSERVACAO_MAXIMA),
     AfterValidator(gravavel),
-    AfterValidator(visiveis_em_linhas),
+    AfterValidator(visiveis_na_observacao),
 ]
 
 

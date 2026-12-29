@@ -116,6 +116,6 @@ type PerfumePainel = {
 
 - `valor` vai de 1 a 100.000.000 centavos. `data` não pode ser futura nem anterior a `2020-01-01`. Números são inteiros JSON (`true`, `"10"` e `10.0` são recusados) e datas são texto `AAAA-MM-DD`. `observacao` tem até 500 caracteres. `codigo` de perfume segue `HF` e 2 a 4 dígitos.
 - Preço de cada tamanho vai de R$ 1 a R$ 100.000 (100 a 10.000.000 centavos), e os dois são obrigatórios. `ref` tem de 1 a 60 caracteres e `notas` de 1 a 80, sem contar os espaços das pontas. A recusa diz o limite.
-- `ref`, `notas` e `observacao` não aceitam caracteres de controle ou invisíveis (categorias Unicode `Cc` e `Cf`). Só `observacao` aceita quebra de linha.
+- `ref`, `notas` e `observacao` não aceitam caracteres de controle ou invisíveis (categorias Unicode `Cc` e `Cf`). Só `observacao` aceita quebra de linha, tabulação e o U+200D que junta emojis.
 - Com as fotos dos originais desligadas, `foto` é `null` também no painel, e enviar foto responde `409`.
 - `de` e `ate` são incluídos no período. `de` depois de `ate` devolve `422`.
