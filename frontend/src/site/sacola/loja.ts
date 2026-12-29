@@ -32,10 +32,12 @@ export function criarLoja(armazem = armazemDoAparelho()) {
     publicar();
   };
 
+  // Só avisa se a tela mudaria: o rascunho de outra aba não pode provocar outra escrita aqui.
+  const naTela = ({ itens, enviado }: EstadoDaSacola) => JSON.stringify([itens, enviado]);
   window.addEventListener("storage", ({ key }) => {
     if (key !== null && key !== CHAVE) return;
     guardado = ler(armazem);
-    publicar();
+    if (naTela(guardado) !== naTela(estado)) publicar();
   });
 
   return {

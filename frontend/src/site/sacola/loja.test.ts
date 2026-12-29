@@ -62,6 +62,52 @@ test("duas abas ficam iguais", () => {
   expect(avisos).toBeGreaterThan(0);
 });
 
+/** Armazenamento de uma aba: cada escrita vira um evento na fila, entregue depois. */
+function armazemDeAba(eventos: StorageEvent[]): Storage {
+  return {
+    length: 0,
+    clear: () => localStorage.clear(),
+    key: () => null,
+    removeItem: (chave) => localStorage.removeItem(chave),
+    getItem: (chave) => localStorage.getItem(chave),
+    setItem(chave, valor) {
+      localStorage.setItem(chave, valor);
+      eventos.push(new StorageEvent("storage", { key: chave }));
+    },
+  };
+}
+
+test("duas abas com preços diferentes sossegam", () => {
+  const eventos: StorageEvent[] = [];
+  const abas = [precos, { ...precos, 100: 13000 }].map((tabela) => {
+    const loja = criarLoja(armazemDeAba(eventos));
+    // o que a tela faz: a cada aviso, renderiza e pede o pedido atual
+    loja.assinar(() => loja.pedidoAtual(tabela));
+    return loja;
+  });
+
+  abas[0]!.mudar("HF05", 100, 1);
+  let entregues = 0;
+  while (eventos.length && entregues < 20) {
+    window.dispatchEvent(eventos.shift()!);
+    entregues++;
+  }
+
+  expect(eventos).toHaveLength(0);
+  expect(entregues).toBeLessThan(5);
+  expect(abas[1]!.estado()).toEqual(abas[0]!.estado());
+});
+
+test("evento que não muda a sacola mantém o mesmo estado", () => {
+  const loja = criarLoja();
+  loja.mudar("HF05", 100, 1);
+  const antes = loja.estado();
+
+  window.dispatchEvent(new StorageEvent("storage", { key: CHAVE }));
+
+  expect(loja.estado()).toBe(antes);
+});
+
 test("pedidoAtual repete o código sem avisar ninguém, mesmo ao reabrir", () => {
   const loja = criarLoja();
   loja.mudar("HF05", 100, 1);
