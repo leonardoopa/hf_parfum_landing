@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { api, type Venda } from "./api";
+import { focarSeSolto } from "./foco";
 import { idDaVenda } from "./pecas/LinhaDeVenda";
 import { reaisNaFrase } from "./texto";
 import { cabeNoFiltro, dadosDe, type FiltroDeVendas, type useVendas } from "./vendas";
@@ -9,12 +10,6 @@ import { cabeNoFiltro, dadosDe, type FiltroDeVendas, type useVendas } from "./ve
 type Feito = { venda: Venda; texto: string; voltar: () => Promise<Venda | null> };
 
 const FORA_DO_FILTRO = " Ela está fora do período ou do canal escolhido.";
-
-/** O botão que desfez sai da tela. Se o foco já foi para outro lugar, fica onde está. */
-function focarSeSolto(id: string) {
-  if (document.activeElement !== document.body) return;
-  (document.getElementById(id) ?? document.querySelector("main"))?.focus();
-}
 
 /** Mostra na lista o que foi salvo ou excluído, e desfaz a última mudança. */
 export function useMudancas(

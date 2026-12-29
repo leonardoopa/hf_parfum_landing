@@ -1,41 +1,13 @@
-import { useState } from "react";
 import { reais } from "../../dominio/dinheiro";
 import { unidades } from "../../dominio/sacola";
 import { Botao } from "../../ui/Botao";
 import type { Pedido } from "../api";
 import { quando } from "../periodo";
 import { useAcao } from "../requisicoes";
-import { avisoDeTotal, contar, contarUnidades, NOME_DO_ESTADO, NOME_DO_TIPO } from "../texto";
+import { avisoDeTotal, contarUnidades, NOME_DO_ESTADO, NOME_DO_TIPO } from "../texto";
 import { Falha } from "./Falha";
+import { Itens } from "./Itens";
 import "./LinhaDePedido.css";
-
-const ITENS_A_VISTA = 4;
-
-function Itens({ itens }: { itens: Pedido["itens"] }) {
-  const [aberto, setAberto] = useState(false);
-  // esconder uma linha só ocuparia o mesmo espaço
-  const tudo = aberto || itens.length <= ITENS_A_VISTA + 1;
-  const visiveis = tudo ? itens : itens.slice(0, ITENS_A_VISTA);
-  return (
-    <div className="pedido-itens">
-      <ul>
-        {visiveis.map(({ codigo, ref, ml, qtd }) => (
-          <li key={`${codigo}-${ml}`}>
-            <span>{qtd}</span> <b>{codigo}</b>{" "}
-            <span>
-              {ref}, {ml} mL
-            </span>
-          </li>
-        ))}
-      </ul>
-      {!tudo && (
-        <button type="button" className="em-texto" onClick={() => setAberto(true)}>
-          Ver mais {contar(itens.length - ITENS_A_VISTA, "perfume")}
-        </button>
-      )}
-    </div>
-  );
-}
 
 export const idDoPedido = (id: number) => `pedido-${id}`;
 

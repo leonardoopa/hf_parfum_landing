@@ -37,18 +37,6 @@
   font-weight: 500;
 }
 
-.pedido-itens li {
-  display: grid;
-  grid-template-columns: 2.4ch auto minmax(0, 1fr);
-  gap: 0 8px;
-  padding-block: 2px;
-}
-
-.pedido-itens b {
-  color: var(--br);
-  font-weight: 500;
-}
-
 .pedido-corpo {
   display: grid;
   gap: 10px;

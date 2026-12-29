@@ -56,13 +56,12 @@ export function useCarregamento<T>(chave: string, buscar: (naTela?: T) => Promis
     erro: carregando ? undefined : resultado.erro,
     carregando,
     trocando: resultado.chave !== chave,
-    versao: resultado.versao,
     recarregar,
-    /** Muda o que está na tela sem buscar, seja de que versão for. */
-    alterar: (mudar: (dados: T, versao: string) => T) => {
+    /** Muda o que está na tela sem buscar, seja de que chave for. */
+    alterar: (mudar: (dados: T) => T) => {
       alteracoes.current += 1;
       setResultado((atual) =>
-        atual.dados === undefined ? atual : { ...atual, dados: mudar(atual.dados, atual.versao) },
+        atual.dados === undefined ? atual : { ...atual, dados: mudar(atual.dados) },
       );
     },
   };
