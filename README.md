@@ -99,6 +99,33 @@ cd frontend && npm ci && npm run dev
 
 Testes: `uv run pytest` em `backend/` e `npm test` em `frontend/`.
 
+## Fluxos completos e medição
+
+Os dois sobem o contêiner em modo de produção, com volume novo e uma conta de senha gerada na
+hora, e derrubam tudo no fim. Sem argumento, constroem a imagem do **último commit**, e não da
+pasta de trabalho. Para usar uma imagem pronta, passe o nome dela.
+
+Precisam do Docker, do `jq` e do [agent-browser](https://github.com/vercel-labs/agent-browser),
+na versão que está em `.github/workflows/ci.yml`:
+
+```sh
+npm install --global agent-browser@0.45.1
+agent-browser install
+```
+
+```sh
+e2e/executar.sh [imagem]   # os fluxos do spec, em 390x844 e 1440x900
+e2e/medir.sh [imagem]      # velocidade em 4G simulado e axe (WCAG 2.2 AA); precisa do Node 24
+```
+
+`executar.sh` imprime uma linha por fluxo. Quando um falha, a captura da tela, os erros da página
+e o registro do servidor ficam na pasta que ele indica (`E2E_FALHAS` escolhe outra). O link do
+WhatsApp é só lido: o navegador nunca o abre.
+
+`medir.sh` reprova se o maior conteúdo passar de 2,5 s, os saltos de layout de 0,1, o JavaScript
+público fora da cena 3D de 200 KB, ou se o axe achar alguma violação. Não roda na CI, porque em
+máquina compartilhada os números variam.
+
 ## Ganchos
 
 Os ganchos conferem os arquivos antes de cada commit e a mensagem no padrão
@@ -124,7 +151,7 @@ programa edita a mesma pasta.
 ## CI e entrega
 
 - Envio para a `staging` e pedido de mesclagem para a `staging` ou a `main` rodam os testes, os
-  ganchos e a conferência do contêiner (`.github/workflows/ci.yml`).
+  ganchos, a conferência do contêiner e os fluxos completos (`.github/workflows/ci.yml`).
 - Envio para a `main` roda o mesmo e publica a imagem em
   `ghcr.io/leonardoopa/hf_parfum_landing` (`.github/workflows/entrega.yml`). A imagem conferida é
   a publicada, com o SHA completo do commit. A etiqueta `latest` só anda se o commit ainda for o
