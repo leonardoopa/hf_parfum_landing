@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
   diaDe,
   periodoDe,
@@ -7,6 +7,7 @@ import {
   type Atalho,
   type Periodo as Intervalo,
 } from "../periodo";
+import { useAoVoltar } from "../requisicoes";
 import { Opcoes } from "./Opcoes";
 import "./Periodo.css";
 
@@ -31,6 +32,16 @@ export function Periodo({ valor, aoMudar }: Props) {
   const [datas, setDatas] = useState(valor);
   const hoje = diaDe(new Date());
   const problema = problemaDoPeriodo(datas, hoje);
+
+  // a tela pode estar aberta desde ontem: "Hoje" e "Este mês" acompanham o dia
+  const acertar = () => {
+    if (escolha === "datas") return;
+    const atual = periodoDe(escolha, new Date());
+    if (atual.de !== valor.de || atual.ate !== valor.ate) aoMudar(atual);
+  };
+  const acertarAoAparecer = useEffectEvent(acertar);
+  useEffect(() => acertarAoAparecer(), []);
+  useAoVoltar(acertar);
 
   const escolher = (nova: Escolha) => {
     setEscolha(nova);

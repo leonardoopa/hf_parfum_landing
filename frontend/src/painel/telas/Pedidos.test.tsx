@@ -137,3 +137,19 @@ test("sem pedidos, explica de onde eles vêm", async () => {
 
   expect(await screen.findByText("Nenhum pedido ainda.")).toBeTruthy();
 });
+
+test("desfazer devagar não tira o foco de um aviso mais novo", async () => {
+  const api = abrirPainel("/painel/pedidos", { pedidos: [varejo, atacado] });
+  await userEvent.click(await noPedido("K7P2", "Não fechou"));
+  await screen.findByText("Pedido K7P2 marcado como não fechou.");
+  const soltar = api.segurar("POST /pedidos/1/reabrir");
+  await tocar("Desfazer");
+
+  await userEvent.click(await noPedido("M3XQ", "Não fechou"));
+  await screen.findByText("Pedido M3XQ marcado como não fechou.");
+  await act(async () => soltar());
+
+  expect(await noPedido("K7P2", "Vendido")).toBeTruthy();
+  expect(document.activeElement).toBe(botao("Desfazer"));
+  expect(screen.getByText("Pedido M3XQ marcado como não fechou.")).toBeTruthy();
+});

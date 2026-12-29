@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ErroDaApi } from "./api";
 
 function comoErroDaApi(erro: unknown): ErroDaApi {
@@ -9,41 +9,75 @@ function comoErroDaApi(erro: unknown): ErroDaApi {
 
 const PARADA = { rodando: false, erro: null };
 
-type Resultado<T> = { versao: string; dados?: T; erro?: ErroDaApi };
+type Resultado<T> = { versao: string; chave: string; dados?: T; erro?: ErroDaApi };
 
 /**
- * Busca de novo quando `chave` muda. Enquanto a nova resposta não chega, `dados` é a anterior e
- * `carregando` é verdadeiro. Resposta de uma chave antiga é descartada.
+ * Busca de novo quando `chave` muda. Enquanto a resposta não chega, `dados` é a anterior e
+ * `trocando` diz que ela é de outra chave. `buscar` recebe o que já está na tela, se for da mesma
+ * chave. Se só a atualização falhar, os dados ficam ao lado do erro.
  */
-export function useCarregamento<T>(chave: string, buscar: () => Promise<T>) {
-  const [resultado, setResultado] = useState<Resultado<T>>({ versao: "" });
+export function useCarregamento<T>(chave: string, buscar: (naTela?: T) => Promise<T>) {
+  const [resultado, setResultado] = useState<Resultado<T>>({ versao: "", chave });
   const [tentativa, setTentativa] = useState(0);
+  const alteracoes = useRef(0);
   const versao = `${tentativa}:${chave}`;
-  const buscarAgora = useEffectEvent(buscar);
+  const carregando = resultado.versao !== versao;
+  const recarregar = () => setTentativa((n) => n + 1);
+  const buscarAgora = useEffectEvent(() =>
+    buscar(resultado.chave === chave ? resultado.dados : undefined),
+  );
 
   useEffect(() => {
     let vale = true;
-    const guardar = (novo: Resultado<T>) => vale && setResultado(novo);
+    const antes = alteracoes.current;
+    const guardar = (novo: (atual: Resultado<T>) => Resultado<T>) => {
+      if (!vale) return;
+      // a resposta pode ter saído do servidor antes da alteração
+      if (alteracoes.current === antes) setResultado(novo);
+      else recarregar();
+    };
     buscarAgora().then(
-      (dados) => guardar({ versao, dados }),
-      (erro: unknown) => guardar({ versao, erro: comoErroDaApi(erro) }),
+      (dados) => guardar(() => ({ versao, chave, dados })),
+      (falha: unknown) =>
+        guardar((atual) => ({
+          versao,
+          chave,
+          dados: atual.chave === chave ? atual.dados : undefined,
+          erro: comoErroDaApi(falha),
+        })),
     );
     return () => {
       vale = false;
     };
-  }, [versao]);
+  }, [versao, chave]);
 
   return {
     dados: resultado.dados,
-    erro: resultado.versao === versao ? resultado.erro : undefined,
-    carregando: resultado.versao !== versao,
+    erro: carregando ? undefined : resultado.erro,
+    carregando,
+    trocando: resultado.chave !== chave,
     versao: resultado.versao,
-    recarregar: () => setTentativa((n) => n + 1),
-    alterar: (mudar: (dados: T, versao: string) => T) =>
+    recarregar,
+    /** Muda o que está na tela sem buscar, seja de que versão for. */
+    alterar: (mudar: (dados: T, versao: string) => T) => {
+      alteracoes.current += 1;
       setResultado((atual) =>
         atual.dados === undefined ? atual : { ...atual, dados: mudar(atual.dados, atual.versao) },
-      ),
+      );
+    },
   };
+}
+
+/** Quando a aba volta a aparecer: no celular, ela pode ter ficado horas parada. */
+export function useAoVoltar(acao: () => void) {
+  const agir = useEffectEvent(acao);
+  useEffect(() => {
+    const mudou = () => {
+      if (document.visibilityState === "visible") agir();
+    };
+    document.addEventListener("visibilitychange", mudou);
+    return () => document.removeEventListener("visibilitychange", mudou);
+  }, []);
 }
 
 /** Uma escrita por vez: diz se está rodando e guarda o erro da última. */

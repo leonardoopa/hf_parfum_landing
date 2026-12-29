@@ -6,7 +6,7 @@ import { Barras } from "../pecas/Barras";
 import { Falha } from "../pecas/Falha";
 import { Periodo } from "../pecas/Periodo";
 import { periodoDe, porExtenso } from "../periodo";
-import { useCarregamento } from "../requisicoes";
+import { useAoVoltar, useCarregamento } from "../requisicoes";
 import { navegar, NOVA_VENDA, PEDIDOS_AGUARDANDO } from "../rotas";
 import { contar, contarUnidades, NOME_DO_CANAL, NOME_DO_TIPO } from "../texto";
 import "./Resumo.css";
@@ -96,28 +96,37 @@ function Divisoes({ numeros }: { numeros: Numeros }) {
   );
 }
 
+type PropsDoConteudo = { numeros: Numeros; extenso: string; apagado: boolean };
+
+function Conteudo({ numeros, extenso, apagado }: PropsDoConteudo) {
+  return (
+    <div className="resumo-numeros" aria-busy={apagado}>
+      {numeros.vendas ? (
+        <Total numeros={numeros} periodo={extenso} />
+      ) : (
+        <SemVenda periodo={extenso} />
+      )}
+      <Aguardando quantos={numeros.aguardando} />
+      {numeros.vendas > 0 && <Divisoes numeros={numeros} />}
+    </div>
+  );
+}
+
 export function Resumo() {
   const [periodo, setPeriodo] = useState(() => periodoDe("mes", new Date()));
-  const chave = `${periodo.de}/${periodo.ate}`;
-  const { dados, erro, carregando, recarregar } = useCarregamento(chave, () => api.resumo(periodo));
-  const extenso = porExtenso(periodo);
+  // o período vai com os números: enquanto os novos não chegam, os antigos dizem de quando são
+  const { dados, erro, carregando, trocando, recarregar } = useCarregamento(
+    `${periodo.de}/${periodo.ate}`,
+    async () => ({ numeros: await api.resumo(periodo), extenso: porExtenso(periodo) }),
+  );
+  useAoVoltar(recarregar);
   return (
     <div className="resumo">
       <h1>Resumo</h1>
       <Periodo valor={periodo} aoMudar={setPeriodo} />
       {erro && <Falha texto={erro.mensagem} aoTentar={recarregar} />}
       {!dados && carregando && <p className="carregando">Carregando…</p>}
-      {dados && (
-        <div className="resumo-numeros" aria-busy={carregando}>
-          {dados.vendas ? (
-            <Total numeros={dados} periodo={extenso} />
-          ) : (
-            <SemVenda periodo={extenso} />
-          )}
-          <Aguardando quantos={dados.aguardando} />
-          {dados.vendas > 0 && <Divisoes numeros={dados} />}
-        </div>
-      )}
+      {dados && <Conteudo {...dados} apagado={trocando} />}
     </div>
   );
 }

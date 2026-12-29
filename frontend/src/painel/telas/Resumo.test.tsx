@@ -1,8 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { voltarParaAba } from "../../testes/aba";
 import { comRef, novaVenda, novoPedido } from "../../testes/exemplos";
 import { abrirPainel, fecharPainel } from "../../testes/painel";
+import { SENHA } from "../../testes/rotasFalsas";
 
 afterEach(fecharPainel);
 
@@ -113,5 +115,63 @@ test("falha ao carregar explica e tenta de novo", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
 
   expect(await screen.findByText("3 vendas, 16 unidades")).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("enquanto o período novo não chega, os números dizem de quando são", async () => {
+  const api = abrirPainel("/painel", { vendas: dezembro });
+  await screen.findByText("3 vendas, 16 unidades");
+  const soltar = api.segurar("GET /resumo");
+
+  await periodo("Hoje");
+
+  expect(total()).toContain("1 a 29 de dezembro de 2026");
+  await act(async () => soltar());
+  await waitFor(() => expect(total()).toContain("1 venda, 2 unidades"));
+  expect(total()).toContain("29 de dezembro de 2026");
+  expect(total()).not.toContain("1 a 29");
+});
+
+const MES_QUE_VEM = new Date("2027-01-02T12:00:00Z");
+const pedidas = (api: ReturnType<typeof abrirPainel>) =>
+  api.chamadas.filter((c) => c.rota === "GET /resumo").map((c) => c.consulta);
+
+test("aba aberta desde o mês passado mostra o mês atual quando o dono volta", async () => {
+  const api = abrirPainel("/painel", { vendas: dezembro });
+  await screen.findByText("3 vendas, 16 unidades");
+
+  vi.setSystemTime(MES_QUE_VEM);
+  await voltarParaAba();
+
+  expect(await screen.findByText("1 a 2 de janeiro de 2027")).toBeTruthy();
+  expect(pedidas(api)).toEqual(["?de=2026-12-01&ate=2026-12-29", "?de=2027-01-01&ate=2027-01-02"]);
+});
+
+test("sessão que venceu em outro dia volta com o período do dia", async () => {
+  const api = abrirPainel("/painel", { vendas: dezembro });
+  await screen.findByText("3 vendas, 16 unidades");
+  api.banco.dentro = false;
+  await periodo("Hoje");
+  await screen.findByLabelText("Senha");
+
+  vi.setSystemTime(MES_QUE_VEM);
+  await userEvent.type(screen.getByLabelText("Senha"), SENHA);
+  await periodo("Entrar");
+
+  expect(await screen.findByText("2 de janeiro de 2027")).toBeTruthy();
+});
+
+test("voltar para a aba atualiza os números, e sem internet eles continuam na tela", async () => {
+  const api = abrirPainel("/painel", { vendas: dezembro });
+  await screen.findByText("3 vendas, 16 unidades");
+
+  api.falhar("GET /resumo", "sem rede");
+  await voltarParaAba();
+  expect((await screen.findByRole("alert")).textContent).toContain("Confira a internet");
+  expect(total()).toContain("3 vendas, 16 unidades");
+
+  api.banco.vendas.push(novaVenda({ id: 9, canal: "feira" }));
+  await voltarParaAba();
+  expect(await screen.findByText("4 vendas, 18 unidades")).toBeTruthy();
   expect(screen.queryByRole("alert")).toBeNull();
 });
