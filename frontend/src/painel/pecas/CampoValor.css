@@ -1,0 +1,35 @@
+.campo-valor > div {
+  position: relative;
+}
+
+.campo-valor span {
+  position: absolute;
+  inset: 0 auto 0 16px;
+  display: grid;
+  place-items: center;
+  color: var(--t2);
+  font-size: 24px;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+.campo-valor input {
+  min-height: 68px;
+  padding-left: 58px;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.campo-valor > p:not(.erro-do-campo) {
+  color: var(--t2);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.campo-valor > .em-texto {
+  justify-self: start;
+}
+
+.campo > p:empty {
+  display: none;
+}

@@ -3,8 +3,11 @@ import { ErroDaApi } from "./api";
 
 function comoErroDaApi(erro: unknown): ErroDaApi {
   if (erro instanceof ErroDaApi) return erro;
-  throw erro;
+  console.error(erro);
+  return new ErroDaApi(0, "Algo falhou nesta tela. Tente de novo.");
 }
+
+const PARADA = { rodando: false, erro: null };
 
 type Resultado<T> = { versao: string; dados?: T; erro?: ErroDaApi };
 
@@ -43,17 +46,32 @@ export function useCarregamento<T>(chave: string, buscar: () => Promise<T>) {
   };
 }
 
-/** Uma escrita por vez: diz se está rodando e guarda o último erro. */
+/** Uma escrita por vez: diz se está rodando e guarda o erro da última. */
 export function useAcao<Args extends unknown[]>(acao: (...args: Args) => Promise<void>) {
-  const [rodando, setRodando] = useState(false);
-  const [erro, setErro] = useState<ErroDaApi | null>(null);
+  const [estado, setEstado] = useState<{ rodando: boolean; erro: ErroDaApi | null }>(PARADA);
 
   const rodar = (...args: Args) => {
-    setRodando(true);
-    setErro(null);
-    return acao(...args)
-      .catch((falha: unknown) => setErro(comoErroDaApi(falha)))
-      .finally(() => setRodando(false));
+    setEstado({ rodando: true, erro: null });
+    return acao(...args).then(
+      () => setEstado(PARADA),
+      (falha: unknown) => setEstado({ rodando: false, erro: comoErroDaApi(falha) }),
+    );
   };
-  return { rodando, erro, rodar };
+  return { ...estado, rodar, esquecerErro: () => setEstado(PARADA) };
+}
+
+/** Para `.catch`: 409 é aviso de que a tela está velha. O resto continua sendo erro. */
+export const seConflito = (avisar: (frase: string) => void) => (erro: unknown) => {
+  if (!(erro instanceof ErroDaApi) || erro.status !== 409) throw erro;
+  avisar(erro.mensagem);
+};
+
+/** O valor depois que ele para de mudar, para não buscar a cada letra. */
+export function useAtrasado(valor: string, espera = 250): string {
+  const [parado, setParado] = useState(valor);
+  useEffect(() => {
+    const relogio = setTimeout(() => setParado(valor), espera);
+    return () => clearTimeout(relogio);
+  }, [valor, espera]);
+  return parado;
 }
