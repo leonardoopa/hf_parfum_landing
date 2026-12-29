@@ -13,7 +13,7 @@
   position: sticky;
   top: var(--h);
   z-index: 2;
-  padding-block: 14px 12px;
+  padding: 14px 0 12px;
   border-bottom: 1px solid var(--bd);
   background: var(--bg);
   color: var(--t2);
@@ -26,8 +26,19 @@
   border-bottom: 1px solid var(--ln);
 }
 
-.tabela tbody th {
+.tabela thead th:first-child {
   width: 104px;
+}
+
+.tabela thead th:nth-child(3) {
+  width: 164px;
+}
+
+.tabela thead th:last-child {
+  width: calc(3 * var(--alvo) + 2px);
+}
+
+.tabela tbody th {
   font-size: 21px;
 }
 
@@ -37,10 +48,6 @@
 
 .tabela-ref {
   overflow-wrap: anywhere;
-}
-
-.tabela :is(.tabela-qtd, thead th:nth-child(n + 3)) {
-  width: 164px;
 }
 
 .tabela-ml {
@@ -72,6 +79,12 @@
 /* A linha em uso acende até as margens, para o olho não se perder entre o nome e o campo. */
 .tabela tbody tr:focus-within > * {
   background: var(--s1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabela tbody tr:hover > * {
+    background: var(--s1);
+  }
 }
 
 .tabela tbody tr:focus-within > :first-child {
@@ -111,7 +124,6 @@
   }
 
   .tabela tbody :is(th, td) {
-    width: auto;
     height: auto;
     border: 0;
   }
@@ -139,5 +151,6 @@
     display: inline;
     color: var(--t2);
     font-size: 15px;
+    white-space: nowrap;
   }
 }

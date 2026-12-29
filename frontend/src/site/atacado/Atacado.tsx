@@ -19,7 +19,7 @@ export function Atacado() {
   const [filtro, setFiltro] = useState<Filtro>({ texto: "", genero: null });
   // guarda os códigos, e não um sim ou não: zerar uma linha não pode tirá-la de baixo do dedo
   const [escolhidos, setEscolhidos] = useState<string[] | null>(null);
-  const lista = useRef<HTMLDivElement>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
   const voltarPara = useRef(0);
 
   useEffect(() => void conferir(catalogo), [conferir, catalogo]);
@@ -27,8 +27,7 @@ export function Atacado() {
   const verEscolhidos = () => {
     voltarPara.current = window.scrollY;
     flushSync(() => setEscolhidos(itens.map(({ codigo }) => codigo)));
-    const topo = lista.current?.getBoundingClientRect().top ?? 0;
-    if (topo < 0) lista.current?.scrollIntoView({ behavior: "instant" });
+    titulo.current?.scrollIntoView({ block: "nearest" });
   };
   const verTodos = () => {
     flushSync(() => setEscolhidos(null));
@@ -52,10 +51,10 @@ export function Atacado() {
           valor por unidade no WhatsApp.
         </p>
       </header>
-      <div ref={lista} className="atacado-lista">
+      <div className="atacado-lista">
         <Retirados itens={retirados} />
         {escolhidos ? (
-          <h2>Só os escolhidos</h2>
+          <h2 ref={titulo}>Só os escolhidos</h2>
         ) : (
           <div className="atacado-filtros">
             <Filtros filtro={filtro} aoMudar={setFiltro} />

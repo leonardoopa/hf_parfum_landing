@@ -28,6 +28,8 @@ beforeEach(() => {
   rede.mockResolvedValue(new Response("{}", { status: 201 }));
   vi.stubGlobal("fetch", rede);
   vi.stubGlobal("scrollTo", vi.fn());
+  // o jsdom não rola a página
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => vi.unstubAllGlobals());

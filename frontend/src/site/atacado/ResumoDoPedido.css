@@ -1,7 +1,7 @@
 .pedido {
   position: sticky;
   top: calc(var(--h) + 32px);
-  padding: 26px;
+  padding: 26px 26px 14px;
   border: 1px solid var(--bd);
   background: var(--s1);
 }
@@ -23,12 +23,25 @@
   letter-spacing: -0.04em;
 }
 
+.pedido-situacao {
+  display: block;
+  color: var(--t2);
+}
+
 .pedido .medidor {
   margin-block: 14px 20px;
 }
 
 .pedido > .botao {
   width: 100%;
+}
+
+.pedido .envio {
+  margin-block: 8px 12px;
+}
+
+.pedido .envio .botao {
+  flex: 1 0 auto;
 }
 
 .pedido-ligacoes {
@@ -88,8 +101,6 @@
   }
 
   .pedido-situacao {
-    display: block;
-    color: var(--t2);
     font-size: 15px;
   }
 
@@ -116,8 +127,18 @@
     grid-area: aviso;
   }
 
+  /* aviso e botão na mesma linha, para a barra não crescer sobre a lista */
   .pedido .envio {
-    margin-top: 8px;
+    flex-wrap: nowrap;
+    margin-block: 8px 0;
+    font-size: 15px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .pedido .envio .botao {
+    flex: none;
+    font-size: 15px;
   }
 }
 
@@ -134,17 +155,18 @@
 
   .pedido-ligacoes {
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
   }
 
+  /* em 360 px as duas ligações cabem em uma linha só com 14 px */
   .pedido-ligacoes > * {
-    font-size: 15px;
+    font-size: clamp(14px, 3.85vw, 15px);
     line-height: 1.25;
     text-align: left;
   }
 
   .pedido .envio {
-    margin: 0 0 8px;
+    margin-block: 0 8px;
   }
 }
 
