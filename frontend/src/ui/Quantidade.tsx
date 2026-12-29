@@ -8,9 +8,13 @@ type Props = {
   /** Diz de que item é a quantidade, por exemplo "HF05 100 mL". */
   rotulo: string;
   desabilitado?: boolean;
+  /** Em listas longas, Tab passa só pelos campos; os botões ficam para o toque e o cursor. */
+  tabSoNoCampo?: boolean;
 };
 
-export function Quantidade({ valor, aoMudar, rotulo, desabilitado = false }: Props) {
+export function Quantidade(props: Props) {
+  const { valor, aoMudar, rotulo, desabilitado = false, tabSoNoCampo = false } = props;
+  const tabDoBotao = tabSoNoCampo ? -1 : undefined;
   // o campo pode ficar vazio enquanto se digita, sem remover o item
   const [rascunho, setRascunho] = useState<string | null>(null);
 
@@ -32,6 +36,7 @@ export function Quantidade({ valor, aoMudar, rotulo, desabilitado = false }: Pro
       <button
         type="button"
         aria-label={`Diminuir ${rotulo}`}
+        tabIndex={tabDoBotao}
         disabled={desabilitado || valor <= 0}
         onClick={() => somar(-1)}
       >
@@ -50,6 +55,7 @@ export function Quantidade({ valor, aoMudar, rotulo, desabilitado = false }: Pro
       <button
         type="button"
         aria-label={`Aumentar ${rotulo}`}
+        tabIndex={tabDoBotao}
         disabled={desabilitado || valor >= LIMITE_POR_ITEM}
         onClick={() => somar(1)}
       >

@@ -81,3 +81,17 @@ test("Quantidade soma, subtrai e aceita digitação de 0 a 999", async () => {
   await userEvent.type(campo, "1000x");
   expect(campo.value).toBe("999");
 });
+
+test("com tabSoNoCampo, Tab vai de um campo ao outro", async () => {
+  render(
+    <>
+      <Quantidade rotulo="HF05 100 mL" valor={1} aoMudar={vi.fn()} tabSoNoCampo />
+      <Quantidade rotulo="HF05 30 mL" valor={1} aoMudar={vi.fn()} tabSoNoCampo />
+    </>,
+  );
+
+  await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getByLabelText("Quantidade de HF05 100 mL"));
+  await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getByLabelText("Quantidade de HF05 30 mL"));
+});
