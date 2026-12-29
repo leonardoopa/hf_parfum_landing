@@ -1,0 +1,79 @@
+import { useSyncExternalStore } from "react";
+import { aindaVale, pedidoPara, type PedidoAberto } from "../../dominio/pedido";
+import * as sacola from "../../dominio/sacola";
+import type { Catalogo, Item, Ml, Precos } from "../../dominio/tipos";
+import { CHAVE, gravar, ler, type Guardado } from "./guardado";
+
+export type EstadoDaSacola = { itens: Item[]; enviado: PedidoAberto | null };
+
+function armazemDoAparelho(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+export function criarLoja(armazem = armazemDoAparelho()) {
+  let guardado = ler(armazem);
+  let estado: EstadoDaSacola = { itens: guardado.itens, enviado: guardado.enviado };
+  const ouvintes = new Set<() => void>();
+
+  const publicar = () => {
+    estado = { itens: guardado.itens, enviado: guardado.enviado };
+    ouvintes.forEach((ouvir) => ouvir());
+  };
+  const salvar = (mudanca: Partial<Guardado>) => {
+    guardado = { ...guardado, ...mudanca };
+    gravar(armazem, guardado);
+  };
+  const alterar = (mudanca: Partial<Guardado>) => {
+    salvar(mudanca);
+    publicar();
+  };
+
+  window.addEventListener("storage", ({ key }) => {
+    if (key !== null && key !== CHAVE) return;
+    guardado = ler(armazem);
+    publicar();
+  });
+
+  return {
+    estado: () => estado,
+    assinar(ouvir: () => void) {
+      ouvintes.add(ouvir);
+      return () => void ouvintes.delete(ouvir);
+    },
+    mudar: (codigo: string, ml: Ml, delta: number) =>
+      alterar({ itens: sacola.mudar(guardado.itens, codigo, ml, delta) }),
+    definir: (codigo: string, ml: Ml, qtd: number) =>
+      alterar({ itens: sacola.definir(guardado.itens, codigo, ml, qtd) }),
+    esvaziar: () => alterar({ itens: [] }),
+    conferir(catalogo: Catalogo): Item[] {
+      const { itens, retirados } = sacola.conferir(guardado.itens, catalogo);
+      if (retirados.length) alterar({ itens });
+      return retirados;
+    },
+    /** Pode ser chamado durante a renderização: repete o resultado e não avisa ninguém. */
+    pedidoAtual(precos: Precos, agora = Date.now()): PedidoAberto {
+      const { itens, enviado, rascunho } = guardado;
+      if (enviado && aindaVale(enviado, itens, precos, agora)) return enviado;
+      const pedido = pedidoPara(itens, precos, rascunho, agora);
+      if (pedido !== rascunho) salvar({ rascunho: pedido });
+      return pedido;
+    },
+    marcarEnviado(pedido: PedidoAberto, agora = Date.now()) {
+      const enviado = { ...pedido, enviadoEm: pedido.enviadoEm ?? agora };
+      alterar({ enviado, rascunho: null });
+    },
+  };
+}
+
+let daPagina: ReturnType<typeof criarLoja> | undefined;
+
+export function useSacola() {
+  const loja = (daPagina ??= criarLoja());
+  const estado = useSyncExternalStore(loja.assinar, loja.estado);
+  const { mudar, definir, esvaziar, conferir, pedidoAtual, marcarEnviado } = loja;
+  return { ...estado, mudar, definir, esvaziar, conferir, pedidoAtual, marcarEnviado };
+}
