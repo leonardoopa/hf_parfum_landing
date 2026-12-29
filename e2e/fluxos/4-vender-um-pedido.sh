@@ -4,18 +4,6 @@
 # shellcheck source=../comum.sh
 source "$(dirname "$0")/../comum.sh"
 
-# Total vendido no resumo, em centavos.
-total_do_resumo() {
-  esperar "o resumo não carregou" \
-    "/Total vendido|Nenhuma venda neste período/.test(document.querySelector('main').innerText) \
-     && !document.querySelector('main [aria-busy=true]')"
-  navegador eval "(() => {
-    const texto = document.querySelector('main').innerText;
-    const valor = /Total vendido\s+R\\$\s([\d.]+(,\d\d)?)/.exec(texto)?.[1] ?? '0';
-    return Math.round(Number(valor.replaceAll('.', '').replace(',', '.')) * 100);
-  })()"
-}
-
 abrir_navegador
 entrar_no_painel
 antes=$(total_do_resumo)

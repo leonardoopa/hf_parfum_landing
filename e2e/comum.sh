@@ -61,13 +61,31 @@ esperar_texto() {
   navegador wait --text "$1" >/dev/null || falhar "não apareceu o texto '$1'"
 }
 
+# A sacola e as folhas do painel entram deslizando: um toque no meio do caminho erra o alvo.
+assentar() {
+  esperar "o diálogo não parou de se mexer" \
+    "[...document.querySelectorAll('dialog[open]')].every((d) => d.getAnimations().length === 0)"
+}
+
+# O que a tela ainda está carregando aparece em instantes.
+insistir() { # comando...
+  local _
+  for _ in $(seq 20); do
+    "$@" >/dev/null 2>&1 && return 0
+    sleep 0.25
+  done
+  return 1
+}
+
 clicar() { # papel nome_exato
-  navegador find role "$1" click --name "$2" --exact >/dev/null ||
+  assentar
+  insistir navegador find role "$1" click --name "$2" --exact ||
     falhar "não foi possível clicar no $1 '$2'"
 }
 
 preencher() { # rótulo valor
-  navegador find label "$1" fill "$2" --exact >/dev/null || falhar "não há o campo '$1'"
+  assentar
+  insistir navegador find label "$1" fill "$2" --exact || falhar "não há o campo '$1'"
 }
 
 texto_de() { navegador get text "$1"; }
@@ -106,6 +124,18 @@ enviar() { # nome_do_link
   clicar link "$1"
   igual "abas abertas depois de enviar" 1 "$(navegador tab list --json | jq '.data.tabs | length')"
   igual "endereço depois de enviar" "$antes" "$(navegador get url)"
+}
+
+# Total vendido no resumo, em centavos.
+total_do_resumo() {
+  esperar "o resumo não carregou" \
+    "/Total vendido|Nenhuma venda neste período/.test(document.querySelector('main').innerText) \
+     && !document.querySelector('main [aria-busy=true]')"
+  navegador eval "(() => {
+    const texto = document.querySelector('main').innerText;
+    const valor = /Total vendido\s+R\\$\s([\d.]+(,\d\d)?)/.exec(texto)?.[1] ?? '0';
+    return Math.round(Number(valor.replaceAll('.', '').replace(',', '.')) * 100);
+  })()"
 }
 
 # As tentativas de gravar pedido que o navegador fez, em JSON.
