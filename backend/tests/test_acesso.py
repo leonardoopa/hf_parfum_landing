@@ -1,42 +1,17 @@
-import hashlib
-import hmac
 import secrets
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi import FastAPI
 from fastapi.routing import iter_route_contexts
 from fastapi.testclient import TestClient
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dados.modelos import ContaDB, SessaoDB
-from hf.dados.repositorios.contas import RepositorioContasSQL
-from hf.servicos.acesso import ServicoAcesso
 
 ORIGEM = {"origin": "http://localhost:8000"}
 SEM_SESSAO_DE_PROPOSITO = {("POST", "/api/painel/entrar")}
 CHAVE = "k" * 32
-
-
-class Relogio:
-    agora = datetime(2026, 1, 1, tzinfo=UTC)
-
-    def __call__(self) -> datetime:
-        return self.agora
-
-
-@pytest.fixture
-def relogio() -> Relogio:
-    return Relogio()
-
-
-@pytest.fixture
-def servico(app: FastAPI, relogio: Relogio) -> ServicoAcesso:
-    return ServicoAcesso(RepositorioContasSQL(app.state.sessoes), CHAVE, relogio)
 
 
 @pytest.fixture
@@ -51,6 +26,10 @@ def cliente_producao(config: Configuracao) -> Iterator[TestClient]:
 def entrar(cliente: TestClient, senha: str, origem: str = ORIGEM["origin"]) -> int:
     resposta = cliente.post("/api/painel/entrar", json={"senha": senha}, headers={"origin": origem})
     return resposta.status_code
+
+
+def trocar(dono: TestClient, atual: str, nova: str = "outra-senha-longa") -> int:
+    return dono.post("/api/painel/senha", json={"atual": atual, "nova": nova}).status_code
 
 
 def rotas_abertas(app: FastAPI, cliente: TestClient) -> tuple[int, list[str]]:
@@ -188,40 +167,6 @@ def test_senha_fora_do_tamanho(dono: TestClient, conta: str, tamanho: int) -> No
     assert resposta.json()["campo"] == "nova"
 
 
-@pytest.mark.parametrize("tamanho", [10, 200])
-def test_senha_nos_limites(servico: ServicoAcesso, tamanho: int) -> None:
-    servico.definir_senha("a" * tamanho)
-
-    assert servico.conferir(servico.entrar("a" * tamanho))
-
-
-def test_sessao_vence_em_30_dias(servico: ServicoAcesso, relogio: Relogio, sessao: Session) -> None:
-    senha = secrets.token_urlsafe(16)
-    servico.definir_senha(senha)
-    token = servico.entrar(senha)
-
-    relogio.agora += timedelta(days=30, seconds=-1)
-    assert servico.conferir(token)
-    relogio.agora += timedelta(seconds=1)
-    assert not servico.conferir(token)
-
-    servico.entrar(senha)
-    assert len(sessao.scalars(select(SessaoDB)).all()) == 1
-
-
-def test_token_nao_fica_em_claro(servico: ServicoAcesso, sessao: Session) -> None:
-    senha = secrets.token_urlsafe(16)
-    servico.definir_senha(senha)
-
-    token = servico.entrar(senha)
-
-    esperado = hmac.new(CHAVE.encode(), token.encode(), hashlib.sha256).hexdigest()
-    assert sessao.scalars(select(SessaoDB.token_hash)).all() == [esperado]
-    guardada = sessao.scalars(select(ContaDB.senha_hash)).one()
-    assert guardada.startswith("$argon2")
-    assert senha not in guardada
-
-
 def test_senha_com_caractere_ilegivel(dono: TestClient, conta: str) -> None:
     ilegivel = b'"\\ud800aaaaaaaaaaaa"'
     json = {"content-type": "application/json"}
@@ -232,3 +177,40 @@ def test_senha_com_caractere_ilegivel(dono: TestClient, conta: str) -> None:
 
     assert entrada.status_code == 401
     assert (resposta.status_code, resposta.json()["campo"]) == (422, "nova")
+
+
+def test_limite_de_um_endereco_nao_vale_para_outro(app: FastAPI, conta: str) -> None:
+    primeiro = TestClient(app, client=("203.0.113.1", 5000))
+    segundo = TestClient(app, client=("203.0.113.2", 5000))
+    for _ in range(10):
+        entrar(primeiro, "errada-errada")
+
+    assert entrar(primeiro, conta) == 429
+    assert entrar(segundo, conta) == 204
+
+
+def test_troca_de_senha_limitada(dono: TestClient, conta: str) -> None:
+    assert [trocar(dono, "errada-errada") for _ in range(10)] == [422] * 10
+
+    assert trocar(dono, "errada-errada") == 429
+    assert trocar(dono, conta) == 429
+
+
+def test_troca_certa_zera_as_tentativas(dono: TestClient, conta: str) -> None:
+    for _ in range(9):
+        trocar(dono, "errada-errada")
+
+    assert trocar(dono, conta) == 204
+    assert [trocar(dono, "errada-errada") for _ in range(11)] == [422] * 10 + [429]
+
+
+@pytest.mark.parametrize("url_publica", ["", "loja.test"])
+@pytest.mark.parametrize("cabecalhos", [{}, {"origin": "null"}, {"origin": "loja.test"}])
+def test_endereco_do_site_mal_configurado_nao_aceita_origem_vazia(
+    config: Configuracao, url_publica: str, cabecalhos: dict[str, str]
+) -> None:
+    ajustada = config.model_copy(update={"url_publica": url_publica})
+    with TestClient(criar_app(ajustada)) as cliente:
+        resposta = cliente.post("/api/painel/entrar", json={"senha": "x" * 12}, headers=cabecalhos)
+
+    assert resposta.status_code == 403

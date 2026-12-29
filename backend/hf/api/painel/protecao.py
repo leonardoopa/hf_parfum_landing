@@ -18,14 +18,17 @@ ENDERECOS_DA_PROPRIA_MAQUINA = {"localhost", "127.0.0.1"}
 
 cookie_da_sessao = APIKeyCookie(name=COOKIE_DA_SESSAO, auto_error=False)
 
-Origem = tuple[str, str | None, int | None]
+Origem = tuple[str, str, int | None]
 
 
 def _origem(endereco: str) -> Origem | None:
+    """`None` sem esquema ou sem servidor: não é origem e não combina com nada."""
     try:
         partes = urlsplit(endereco)
         porta = partes.port or PORTAS_PADRAO.get(partes.scheme)
     except ValueError:
+        return None
+    if not partes.scheme or not partes.hostname:
         return None
     return partes.scheme, partes.hostname, porta
 

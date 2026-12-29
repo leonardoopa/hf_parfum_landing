@@ -56,7 +56,7 @@ Sessão no cookie `hf_sessao` (HttpOnly, SameSite=Lax, 30 dias, Secure em produ�
 | `POST /api/painel/entrar` | `{"senha": "…"}` | `204`, `401`, `429` após 10 erros em 15 minutos |
 | `POST /api/painel/sair` | | `204` |
 | `GET /api/painel/eu` | | `200 {"ok": true}` ou `401` |
-| `POST /api/painel/senha` | `{"atual": "…", "nova": "…"}` | `204`. Mínimo de 10 caracteres. Encerra as outras sessões |
+| `POST /api/painel/senha` | `{"atual": "…", "nova": "…"}` | `204`. De 10 a 200 caracteres. Encerra as outras sessões. `422` com `campo: "atual"` se a senha atual não confere, ou `"nova"` se a nova não vale. `429` como em `entrar`, na mesma contagem |
 | `GET /api/painel/resumo?de=&ate=` | | `Resumo` |
 | `GET /api/painel/pedidos?estado=&busca=&antes=` | | `{"itens": [Pedido], "proximo": 12}` |
 | `POST /api/painel/pedidos/{id}/vendido` | `Fechamento` | `201 Venda`, `409` se já está vendido |

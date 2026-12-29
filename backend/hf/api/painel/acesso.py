@@ -65,6 +65,8 @@ def eu() -> dict[str, bool]:
 def trocar_senha(
     troca: TrocaDeSenha,
     token: Annotated[str, Depends(exige_sessao)],
+    zerar_tentativas: Annotated[Callable[[], None], Depends(limitar_entradas)],
     servico: Annotated[ServicoAcesso, Depends(obter_servico_acesso)],
 ) -> None:
     servico.trocar_senha(token, troca.atual, troca.nova)
+    zerar_tentativas()
