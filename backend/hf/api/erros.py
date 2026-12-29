@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from hf.api.cabecalhos import TODOS_OS_CABECALHOS
 from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
 
 MENSAGENS_HTTP = {
@@ -61,7 +62,7 @@ async def _sem_banco(_: Request, __: BancoIndisponivel) -> JSONResponse:
 
 async def _inesperado(_: Request, __: Exception) -> JSONResponse:
     # O Starlette relança a exceção depois desta resposta, e o servidor registra o traceback.
-    return _resposta(500, MENSAGEM_GENERICA)
+    return _resposta(500, MENSAGEM_GENERICA, cabecalhos=TODOS_OS_CABECALHOS)
 
 
 def registrar_erros(app: FastAPI) -> None:

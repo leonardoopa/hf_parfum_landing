@@ -19,6 +19,14 @@ POLITICA_DE_CONTEUDO = "; ".join(
 )
 
 
+CABECALHOS_FIXOS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+# Para as respostas que saem por fora dos intermediários, como a do erro inesperado.
+TODOS_OS_CABECALHOS = CABECALHOS_FIXOS | {"Content-Security-Policy": POLITICA_DE_CONTEUDO}
+
+
 class CabecalhosDeSeguranca:
     """`sem_politica`: caminhos com scripts de fora, como a documentação em desenvolvimento."""
 
@@ -39,7 +47,6 @@ class CabecalhosDeSeguranca:
         await self._app(scope, receive, enviar)
 
     def _acrescentar(self, cabecalhos: MutableHeaders, caminho: str) -> None:
-        cabecalhos["X-Content-Type-Options"] = "nosniff"
-        cabecalhos["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        cabecalhos.update(CABECALHOS_FIXOS)
         if caminho not in self._sem_politica:
             cabecalhos["Content-Security-Policy"] = POLITICA_DE_CONTEUDO
