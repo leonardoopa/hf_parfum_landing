@@ -1,0 +1,122 @@
+/* Página de preencher: a rolagem segue o Tab na hora e não esconde o campo atrás do que é preso. */
+html:has(.atacado) {
+  scroll-behavior: auto;
+  scroll-padding-block: calc(var(--h) + 64px) 16px;
+}
+
+.atacado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 0 72px;
+  padding-block: 56px 96px;
+}
+
+.atacado-topo {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 48px;
+  padding-bottom: 40px;
+}
+
+.atacado-topo h1 {
+  font-size: 52px;
+  line-height: 1.06;
+}
+
+.atacado-topo p {
+  color: var(--t2);
+  font-size: 19px;
+  text-wrap: pretty;
+}
+
+.atacado-lista h2 {
+  font-size: 30px;
+}
+
+.atacado-lista .retirados {
+  margin-bottom: 24px;
+}
+
+.atacado-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 24px;
+  margin-bottom: 14px;
+}
+
+.atacado-filtros .filtro-genero {
+  grid-column: auto;
+}
+
+.atacado-filtros :is(.busca input, .segmento) {
+  height: 52px;
+}
+
+.atacado-filtros .busca input {
+  font-size: 18px;
+}
+
+@media (max-width: 1180px) {
+  .atacado {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    column-gap: 40px;
+  }
+
+  .atacado-topo h1 {
+    font-size: 44px;
+  }
+
+  .atacado-filtros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1000px) {
+  html:has(.atacado) {
+    scroll-padding-bottom: 150px;
+  }
+
+  .atacado {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: calc(100svh - var(--h));
+    padding-block: 40px 0;
+  }
+
+  .atacado-topo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 28px;
+  }
+
+  .atacado .pedido {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .atacado {
+    padding-top: 28px;
+  }
+
+  .atacado-topo {
+    padding-bottom: 24px;
+  }
+
+  .atacado-topo h1 {
+    font-size: 34px;
+  }
+
+  .atacado-topo p {
+    font-size: 17px;
+  }
+
+  .atacado-filtros {
+    margin-bottom: 4px;
+  }
+}
