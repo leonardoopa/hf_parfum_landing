@@ -1,0 +1,49 @@
+.campo-foto {
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: start;
+}
+
+.campo-foto > label,
+.campo-foto > p {
+  grid-column: 1 / -1;
+}
+
+.foto-quadro {
+  display: grid;
+  place-items: center;
+  height: 140px;
+  border: 1px solid var(--ln);
+  background: var(--s1);
+  color: var(--t2);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.foto-quadro img {
+  width: 100%;
+  height: 138px;
+  object-fit: contain;
+}
+
+.foto-acoes {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.foto-acoes .botao {
+  min-height: 46px;
+  padding-inline: 20px;
+}
+
+/* o campo do arquivo fica escondido: o botão mostra o foco e o erro por ele */
+.foto-acoes input:focus-visible + label {
+  outline: 2px solid var(--br);
+  outline-offset: 3px;
+}
+
+.foto-acoes input[aria-invalid="true"] + label {
+  border: 2px solid var(--tx);
+}
