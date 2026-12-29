@@ -36,6 +36,16 @@ class ContasComTrocaNoMeio(RepositorioContasSQL):
         return super().criar_sessao(token_hash, senha_verificada, criada_em, expira_em)
 
 
+class ContasComRedefinicaoNoMeio(RepositorioContasSQL):
+    """O comando do servidor grava outra senha depois de a atual ser conferida."""
+
+    def trocar_senha(self, senha_verificada: str, senha_hash: str, manter: str) -> bool:
+        self.gravar_senha("hash-do-comando")
+        agora = datetime.now(UTC)
+        self.criar_sessao("sessao-nova", "hash-do-comando", agora, agora)
+        return super().trocar_senha(senha_verificada, senha_hash, manter)
+
+
 class ArgonLento:
     """Anota quantas conferências rodaram ao mesmo tempo."""
 
@@ -108,6 +118,20 @@ def test_senha_trocada_durante_a_entrada_nao_cria_sessao(app: FastAPI, sessao: S
 
     assert recusa.value.status == 401
     assert sessao.scalars(select(SessaoDB)).all() == []
+
+
+def test_senha_redefinida_durante_a_troca_nao_e_sobrescrita(app: FastAPI, sessao: Session) -> None:
+    servico = ServicoAcesso(ContasComRedefinicaoNoMeio(app.state.sessoes), CHAVE)
+    senha = secrets.token_urlsafe(16)
+    servico.definir_senha(senha)
+    token = servico.entrar(senha)
+
+    with pytest.raises(ErroDeNegocio) as recusa:
+        servico.trocar_senha(token, senha, secrets.token_urlsafe(16))
+
+    assert (recusa.value.status, recusa.value.campo) == (422, "atual")
+    assert sessao.scalars(select(ContaDB.senha_hash)).one() == "hash-do-comando"
+    assert sessao.scalars(select(SessaoDB.token_hash)).all() == ["sessao-nova"]
 
 
 def test_no_maximo_duas_conferencias_de_senha_juntas(

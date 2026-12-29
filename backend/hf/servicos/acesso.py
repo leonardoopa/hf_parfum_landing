@@ -27,7 +27,9 @@ _HASH_SEM_CONTA = _SENHAS.hash(secrets.token_urlsafe(32))
 class RepositorioContas(Protocol):
     def senha_hash(self) -> str | None: ...
 
-    def gravar_senha(self, senha_hash: str, manter: str | None = None) -> None: ...
+    def gravar_senha(self, senha_hash: str) -> None: ...
+
+    def trocar_senha(self, senha_verificada: str, senha_hash: str, manter: str) -> bool: ...
 
     def criar_sessao(
         self, token_hash: str, senha_verificada: str, criada_em: datetime, expira_em: datetime
@@ -76,6 +78,10 @@ def _senha_errada() -> ErroDeNegocio:
     return ErroDeNegocio("Senha errada.", campo="senha", status=401)
 
 
+def _atual_nao_confere() -> ErroDeNegocio:
+    return ErroDeNegocio("A senha atual não confere.", campo="atual")
+
+
 class ServicoAcesso:
     def __init__(
         self, contas: RepositorioContas, chave: str, relogio: Callable[[], datetime] = _agora
@@ -110,9 +116,11 @@ class ServicoAcesso:
 
     def trocar_senha(self, token: str, atual: str, nova: str) -> None:
         """A sessão que pediu a troca continua; as outras caem."""
-        if self._hash_que_confere(atual) is None:
-            raise ErroDeNegocio("A senha atual não confere.", campo="atual")
-        self._contas.gravar_senha(_gerar_hash(nova), manter=self._resumo(token))
+        verificada = self._hash_que_confere(atual)
+        if verificada is None:
+            raise _atual_nao_confere()
+        if not self._contas.trocar_senha(verificada, _gerar_hash(nova), self._resumo(token)):
+            raise _atual_nao_confere()
 
     def _hash_que_confere(self, senha: str) -> str | None:
         guardado = self._contas.senha_hash()
