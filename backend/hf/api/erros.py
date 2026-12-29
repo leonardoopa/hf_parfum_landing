@@ -50,7 +50,7 @@ async def _de_validacao(_: Request, erro: RequestValidationError) -> JSONRespons
     return _resposta(422, _mensagem_de_validacao(primeiro["type"]), campo)
 
 
-async def _http(_: Request, erro: HTTPException) -> JSONResponse:
+async def responder_erro_http(_: Request, erro: HTTPException) -> JSONResponse:
     mensagem = MENSAGENS_HTTP.get(erro.status_code, MENSAGEM_GENERICA)
     return _resposta(erro.status_code, mensagem, cabecalhos=erro.headers)
 
@@ -67,6 +67,6 @@ async def _inesperado(_: Request, __: Exception) -> JSONResponse:
 def registrar_erros(app: FastAPI) -> None:
     app.exception_handler(ErroDeNegocio)(_de_negocio)
     app.exception_handler(RequestValidationError)(_de_validacao)
-    app.exception_handler(HTTPException)(_http)
+    app.exception_handler(HTTPException)(responder_erro_http)
     app.exception_handler(BancoIndisponivel)(_sem_banco)
     app.exception_handler(Exception)(_inesperado)

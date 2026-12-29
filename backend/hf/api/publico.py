@@ -54,7 +54,7 @@ def saude() -> dict[str, bool]:
     return {"ok": True}
 
 
-class FotosImutaveis(StaticFiles):
+class ArquivosImutaveis(StaticFiles):
     """O nome do arquivo muda junto com o conteúdo, então o cache pode ser longo."""
 
     def file_response(
@@ -69,5 +69,5 @@ class FotosImutaveis(StaticFiles):
         return resposta
 
 
-def fotos_estaticas(pasta: Path) -> FotosImutaveis:
-    return FotosImutaveis(directory=pasta)
+def fotos_estaticas(pasta: Path) -> ArquivosImutaveis:
+    return ArquivosImutaveis(directory=pasta)
