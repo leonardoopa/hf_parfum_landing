@@ -1,9 +1,9 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { fecharPainel } from "../../testes/painel";
-import { campo, semFormulario, tocar } from "../../testes/tela";
-import { abrir, doBanco, editar, preencherNovo } from "../../testes/telaDePerfumes";
+import { abrirPainel, fecharPainel } from "../../testes/painel";
+import { campo, dialogo, semFormulario, tocar } from "../../testes/tela";
+import { abrir, doBanco, editar, linha, preencherNovo } from "../../testes/telaDePerfumes";
 
 beforeEach(() => {
   // o jsdom não cria endereços de prévia
@@ -84,6 +84,22 @@ test("perfume novo cuja foto falhou não é incluído de novo", async () => {
   expect(api.enviados("POST /perfumes")).toHaveLength(1);
   expect(api.enviados("PUT /perfumes/HF54")).toHaveLength(1);
   expect(doBanco(api, "HF54")?.foto).toBe("/fotos/HF54-3.webp");
+});
+
+test("recarregar depois de a foto falhar não oferece incluir de novo o que já foi salvo", async () => {
+  const api = abrir();
+  await preencherNovo("HF54");
+  await escolherFoto(foto());
+  api.falhar("PUT /perfumes/HF54/foto", 422);
+  await tocar("Salvar perfume");
+  await screen.findByText(/O resto já foi salvo/);
+
+  cleanup();
+  abrirPainel("/painel/perfumes", api.banco);
+
+  await linha("HF54");
+  await dialogo("Novo perfume");
+  expect(campo("Código").value).toBe("");
 });
 
 test("tira a foto", async () => {
