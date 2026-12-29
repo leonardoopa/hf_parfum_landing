@@ -1,7 +1,8 @@
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-const api = "http://localhost:8000";
+const { HF_API: api = "http://localhost:8000" } = loadEnv("", ".", "HF_");
 /** Como em produção: recarregar /painel/pedidos abre o painel, e não o site. */
 const telasDoPainel = { target: api, bypass: () => "/painel.html" };
 
