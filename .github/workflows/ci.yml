@@ -21,14 +21,9 @@ env:
   NODE_VERSION: "24"
   PRE_COMMIT_VERSION: "4.7.0"
 
-# O pedido da staging para a main não roda de novo: o envio já testou o mesmo commit.
-# Cada trabalho repete a condição.
 jobs:
   backend:
     name: Backend
-    if: >-
-      github.event_name != 'pull_request' || github.head_ref != 'staging' ||
-      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -51,9 +46,6 @@ jobs:
 
   frontend:
     name: Frontend
-    if: >-
-      github.event_name != 'pull_request' || github.head_ref != 'staging' ||
-      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -79,9 +71,6 @@ jobs:
 
   ganchos:
     name: Ganchos
-    if: >-
-      github.event_name != 'pull_request' || github.head_ref != 'staging' ||
-      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -108,9 +97,6 @@ jobs:
 
   conteiner:
     name: Contêiner
-    if: >-
-      github.event_name != 'pull_request' || github.head_ref != 'staging' ||
-      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
