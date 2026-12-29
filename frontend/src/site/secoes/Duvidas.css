@@ -1,0 +1,99 @@
+.duvidas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 32px 64px;
+  align-items: start;
+  padding-top: 0;
+  interpolate-size: allow-keywords;
+}
+
+.duvidas-lista {
+  border-top: 1px solid var(--br);
+}
+
+.duvidas details {
+  border-bottom: 1px solid var(--ln);
+}
+
+.duvidas summary {
+  position: relative;
+  display: block;
+  padding: 24px 56px 24px 0;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  cursor: pointer;
+  transition: color 0.2s var(--e);
+}
+
+.duvidas summary::-webkit-details-marker {
+  display: none;
+}
+
+.duvidas summary::before,
+.duvidas summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 18px;
+  height: 1.5px;
+  background: var(--t2);
+  transition: transform 0.35s var(--e);
+}
+
+.duvidas summary::after {
+  transform: rotate(90deg);
+}
+
+.duvidas details[open] summary::before,
+.duvidas details[open] summary::after {
+  background: var(--br);
+  transform: none;
+}
+
+.duvidas summary:hover::before,
+.duvidas summary:hover::after {
+  background: var(--tx);
+}
+
+.duvidas p {
+  max-width: 62ch;
+  padding: 6px 56px 28px 0;
+  color: var(--t2);
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .duvidas details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.4s var(--e),
+      content-visibility 0.4s allow-discrete;
+  }
+
+  .duvidas details[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (max-width: 960px) {
+  .duvidas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .duvidas summary {
+    padding-block: 19px;
+    font-size: 19px;
+  }
+
+  .duvidas p {
+    padding: 6px 0 22px;
+    font-size: 17px;
+  }
+}
