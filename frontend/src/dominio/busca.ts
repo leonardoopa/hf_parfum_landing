@@ -65,11 +65,21 @@ function distancia(termo: string, palavra: string): number {
 const parecida = (palavra: string, termo: string) =>
   contem(palavra, termo) || distancia(termo, palavra) <= tolerancia(termo);
 
+// "sovage": em seis letras, dois erros só valem se a primeira letra for a mesma.
+const parecidaDeLonge = (palavra: string, termo: string) =>
+  parecida(palavra, termo) ||
+  (termo.length === 6 && termo[0] === palavra[0] && distancia(termo, palavra) <= 2);
+
 // Um algarismo no meio de outras palavras é do nome: "1 million" não é começo do código 19.
-function comTodos(perfumes: Perfume[], termos: string[], bate: typeof contem): Perfume[] {
+function comTodos(
+  perfumes: Perfume[],
+  termos: string[],
+  bate: typeof contem,
+  alvosDe = palavrasDe,
+): Perfume[] {
   const algarismoNoNome = (termo: string) => termos.length > 1 && /^\d$/.test(termo);
   return perfumes.filter((perfume) => {
-    const alvos = palavrasDe(perfume);
+    const alvos = alvosDe(perfume);
     return termos.every((termo) =>
       alvos.some((alvo) => (algarismoNoNome(termo) ? alvo === termo : bate(alvo, termo))),
     );
@@ -85,7 +95,10 @@ function porTexto(perfumes: Perfume[], texto: string): Perfume[] {
   const doCodigo = perfumes.filter((p) => numeroDe(p.codigo) === Number(numero));
   const exatos = comTodos(perfumes, termos, contem);
   if (doCodigo.length || exatos.length) return [...new Set([...doCodigo, ...exatos])];
-  return comTodos(perfumes, termos, parecida);
+  const parecidos = comTodos(perfumes, termos, parecida);
+  if (parecidos.length) return parecidos;
+  // só no nome: nas características, "natura" acharia "noturno"
+  return comTodos(perfumes, termos, parecidaDeLonge, ({ ref }) => palavras(ref).split(" "));
 }
 
 export function filtrar(

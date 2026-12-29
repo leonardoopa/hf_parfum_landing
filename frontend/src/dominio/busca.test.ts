@@ -20,6 +20,7 @@ test.each([
   ["5", "HF05"],
   ["dior sauvage", "HF05"],
   ["savage", "HF05"],
+  ["sovage", "HF05"],
   ["one milion", "HF01"],
   ["la vie e bela", "HF20"],
   ["invictos", "HF12"],
@@ -52,7 +53,7 @@ describe("código", () => {
   });
 });
 
-test.each(["savage", "one milion", "invictos", "good gril", "la vie e bela"])(
+test.each(["savage", "sovage", "one milion", "invictos", "good gril", "la vie e bela"])(
   "erro de digitação %s não traz o catálogo junto",
   (texto) => {
     expect(buscar(texto).length).toBeLessThanOrEqual(3);
@@ -69,6 +70,10 @@ test("aproximação só vale quando nada bate exatamente", () => {
 
 test("texto sem relação não acha nada", () => {
   expect(buscar("xyzabc")).toEqual([]);
+});
+
+test("a aproximação mais larga olha só o nome: natura não vira noturno", () => {
+  expect(buscar("natura")).toEqual([]);
 });
 
 test("vazio devolve todos; gênero filtra", () => {
