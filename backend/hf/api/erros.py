@@ -1,0 +1,66 @@
+"""Todo erro sai no formato do contrato: {"erro": ..., "campo": ...}."""
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
+
+from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
+
+MENSAGENS_HTTP = {
+    404: "Não encontramos o que você procura.",
+    405: "Ação não permitida neste endereço.",
+}
+MENSAGEM_GENERICA = "Não foi possível concluir. Tente de novo."
+MENSAGEM_BANCO = "Estamos fora do ar por um instante. Tente de novo em alguns minutos."
+
+
+def _resposta(
+    status: int,
+    erro: str,
+    campo: str | None = None,
+    cabecalhos: Mapping[str, str] | None = None,
+) -> JSONResponse:
+    return JSONResponse({"erro": erro, "campo": campo}, status_code=status, headers=cabecalhos)
+
+
+def _campo(local: Sequence[Any]) -> str | None:
+    nomes = [parte for parte in local[1:] if isinstance(parte, str)]
+    return nomes[-1] if nomes else None
+
+
+def _mensagem_de_validacao(tipo: str) -> str:
+    if tipo == "json_invalid":
+        return "Não foi possível ler o que foi enviado."
+    if tipo == "missing":
+        return "Preencha este campo."
+    return "Valor inválido."
+
+
+async def _de_negocio(_: Request, erro: ErroDeNegocio) -> JSONResponse:
+    return _resposta(erro.status, erro.mensagem, erro.campo)
+
+
+async def _de_validacao(_: Request, erro: RequestValidationError) -> JSONResponse:
+    primeiro = erro.errors()[0]
+    campo = _campo(primeiro["loc"])
+    return _resposta(422, _mensagem_de_validacao(primeiro["type"]), campo)
+
+
+async def _http(_: Request, erro: HTTPException) -> JSONResponse:
+    mensagem = MENSAGENS_HTTP.get(erro.status_code, MENSAGEM_GENERICA)
+    return _resposta(erro.status_code, mensagem, cabecalhos=erro.headers)
+
+
+async def _sem_banco(_: Request, __: BancoIndisponivel) -> JSONResponse:
+    return _resposta(503, MENSAGEM_BANCO)
+
+
+def registrar_erros(app: FastAPI) -> None:
+    app.exception_handler(ErroDeNegocio)(_de_negocio)
+    app.exception_handler(RequestValidationError)(_de_validacao)
+    app.exception_handler(HTTPException)(_http)
+    app.exception_handler(BancoIndisponivel)(_sem_banco)
