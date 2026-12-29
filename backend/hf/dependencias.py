@@ -16,6 +16,7 @@ from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
 from hf.servicos.acesso import ServicoAcesso
 from hf.servicos.catalogo import ServicoCatalogo
 from hf.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
+from hf.servicos.resumo import ServicoResumo
 from hf.servicos.vendas import ServicoVendas
 
 
@@ -43,6 +44,10 @@ def obter_servico_painel_pedidos(request: Request) -> ServicoPainelPedidos:
 
 def obter_servico_vendas(request: Request) -> ServicoVendas:
     return cast(ServicoVendas, request.app.state.servico_vendas)
+
+
+def obter_servico_resumo(request: Request) -> ServicoResumo:
+    return cast(ServicoResumo, request.app.state.servico_resumo)
 
 
 def obter_limite_de_pedidos(request: Request) -> LimitePorJanela:

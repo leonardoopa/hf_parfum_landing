@@ -1,4 +1,4 @@
-"""Formato das vendas do painel, conforme docs/contrato-api.md."""
+"""Formato das vendas e do resumo do painel, conforme docs/contrato-api.md."""
 
 import datetime as dt
 from typing import Annotated, Literal, Self
@@ -71,3 +71,36 @@ class PaginaDeVendas(BaseModel):
             itens=[VendaResposta.model_validate(venda) for venda in pagina.itens],
             proximo=pagina.proximo,
         )
+
+
+class _DoDominio(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MaisVendidoResposta(_DoDominio):
+    codigo: str
+    ref: str
+    unidades: int
+
+
+class TotalPorCanalResposta(_DoDominio):
+    canal: Canal
+    vendas: int
+    total: int
+
+
+class TotalPorTipoResposta(_DoDominio):
+    tipo: Tipo
+    vendas: int
+    unidades: int
+    total: int
+
+
+class ResumoResposta(_DoDominio):
+    total: int
+    vendas: int
+    unidades: int
+    aguardando: int
+    mais_vendidos: list[MaisVendidoResposta]
+    por_canal: list[TotalPorCanalResposta]
+    por_tipo: list[TotalPorTipoResposta]
