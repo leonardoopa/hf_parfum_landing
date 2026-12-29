@@ -32,6 +32,14 @@
   z-index: 1;
 }
 
+.opcoes[data-erro] button {
+  border-color: var(--tx);
+}
+
+.campo .opcoes button {
+  min-height: 52px;
+}
+
 .opcoes button[aria-pressed="true"] {
   border-color: var(--tx);
   background: var(--tx);
@@ -42,6 +50,10 @@
 @media (min-width: 900px) {
   .opcoes {
     display: inline-flex;
+  }
+
+  .campo .opcoes {
+    display: flex;
   }
 
   .opcoes button {
