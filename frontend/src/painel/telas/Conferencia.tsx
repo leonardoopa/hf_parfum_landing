@@ -39,7 +39,7 @@ const inicial = (pedido: Pedido): Dados => ({
   itens: pedido.itens,
   tipo: null,
   valor: null,
-  data: diaDe(new Date(pedido.criado_em)),
+  data: diaDe(new Date()),
   observacao: "",
 });
 

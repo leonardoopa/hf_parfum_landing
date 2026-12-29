@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { abrirPainel, fecharPainel } from "../../testes/painel";
 import { SENHA } from "../../testes/rotasFalsas";
 import {
@@ -16,7 +16,10 @@ import {
   varejo,
 } from "../../testes/telaDePedidos";
 
-afterEach(fecharPainel);
+afterEach(() => {
+  fecharPainel();
+  vi.unstubAllEnvs();
+});
 
 test("vendido abre conferência; varejo vem com valor, atacado vem vazio e obrigatório", async () => {
   const api = abrirPainel("/painel/pedidos", { pedidos: [varejo, atacado] });
@@ -28,7 +31,7 @@ test("vendido abre conferência; varejo vem com valor, atacado vem vazio e obrig
 
   await conferir("M3XQ");
   expect(campo("Valor da venda").value).toBe("");
-  expect(campo("Data da venda").value).toBe("2026-12-28");
+  expect(campo("Data da venda").value).toBe("2026-12-29");
   await tocar("Confirmar venda");
   expect(screen.getByText("Digite o valor da venda, como 950 ou 1.250,50.")).toBeTruthy();
   expect(campo("Valor da venda").getAttribute("aria-invalid")).toBe("true");
@@ -46,12 +49,24 @@ test("vendido abre conferência; varejo vem com valor, atacado vem vazio e obrig
         { codigo: "HF05", ml: 100, qtd: 4 },
       ],
       valor: 125050,
-      data: "2026-12-28",
+      data: "2026-12-29",
       tipo: "atacado",
       observacao: "",
     },
   ]);
   expect((await pedido("M3XQ")).textContent).toContain("Vendido");
+});
+
+test("a data da venda é hoje em São Paulo, mesmo com o aparelho em outro fuso", async () => {
+  vi.stubEnv("TZ", "Asia/Tokyo");
+  abrirPainel("/painel/pedidos", { pedidos: [atacado] });
+  expect(new Date().getDate()).toBe(30);
+
+  expect((await pedido("M3XQ")).textContent).toContain("Ontem, 23:05");
+  await conferir("M3XQ");
+
+  expect(campo("Data da venda").value).toBe("2026-12-29");
+  expect(campo("Data da venda").max).toBe("2026-12-29");
 });
 
 test("mudar item no varejo sugere novo valor, sem apagar o que o dono digitou", async () => {
