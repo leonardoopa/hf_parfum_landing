@@ -70,6 +70,19 @@ test("preço digitado sobrevive a recarregar, e dá para voltar ao atual", async
   expect(sessionStorage).toHaveLength(0);
 });
 
+test("o rascunho guarda só o preço digitado, e o outro acompanha o servidor", async () => {
+  const api = abrirPainel("/painel/ajustes");
+  await preco(100);
+  await digitar("Preço de 100 mL", "140");
+
+  cleanup();
+  api.banco.precos = { ...api.banco.precos, 30: 6000 };
+  abrirPainel("/painel/ajustes", api.banco);
+
+  expect((await preco(100)).value).toBe("140");
+  expect((await preco(30)).value).toBe("60");
+});
+
 test("voltar aos preços atuais tira o erro e não perde o foco", async () => {
   abrirPainel("/painel/ajustes");
   await preco(30);

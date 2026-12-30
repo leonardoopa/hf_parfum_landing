@@ -17,11 +17,19 @@ const LIMITES = "De R$ 1 a R$ 100.000.";
 const FORA_DOS_LIMITES = "Digite um preço de R$ 1 a R$ 100.000.";
 
 type Textos = Record<Ml, string>;
+type Digitados = Partial<Textos>;
 
 const escrever = (precos: Precos): Textos => ({
   100: escreverValor(precos[100]),
   30: escreverValor(precos[30]),
 });
+
+/** Só o que difere do preço atual, para o outro tamanho continuar vindo do servidor. */
+function soDigitados(textos: Textos, precos: Precos): Digitados | null {
+  const atuais = escrever(precos);
+  const mudados = TAMANHOS.filter((ml) => textos[ml] !== atuais[ml]);
+  return mudados.length ? Object.fromEntries(mudados.map((ml) => [ml, textos[ml]])) : null;
+}
 
 function lerPreco(texto: string): number | null {
   const centavos = lerValor(texto);
@@ -31,17 +39,17 @@ function lerPreco(texto: string): number | null {
 type Props = { precos: Precos; aoSalvar: (precos: Precos) => void };
 
 export function PrecosPadrao({ precos, aoSalvar }: Props) {
-  const [digitados, guardar] = useRascunho<Textos | null>("precos", () => null);
+  const [digitados, setDigitados] = useRascunho<Digitados | null>("precos", () => null);
   const [pronto, setPronto] = useState(false);
-  const textos = digitados ?? escrever(precos);
+  const textos = { ...escrever(precos), ...digitados };
   const mudou = (ml: Ml) => lerValor(textos[ml]) !== precos[ml];
 
   const { idDoBotao, gravando, erros, falha, mudar, recusar, enviar } = useFormulario(
     textos,
-    guardar,
+    (novos) => setDigitados(soDigitados(novos, precos)),
     async (novos: Precos) => {
       aoSalvar(await api.mudarPrecos(novos));
-      guardar(null);
+      setDigitados(null);
       setPronto(true);
     },
   );
@@ -52,7 +60,6 @@ export function PrecosPadrao({ precos, aoSalvar }: Props) {
   };
   const voltar = () => {
     mudar(escrever(precos));
-    guardar(null);
     // este botão some, e levaria o foco junto
     document.getElementById(idDoBotao)?.focus();
   };
