@@ -14,7 +14,12 @@ export function situacaoDoAtacado(soma: number, minimo: number): string {
   return `${plural(falta, "Falta", "Faltam")} ${falta} para enviar.`;
 }
 
+/** O número não se separa da unidade nem do "R$" no fim da linha. */
+const inteiro = (medida: string) => medida.replaceAll(" ", "\u00a0");
+
 /** "100 mL por R$ 130 e 30 mL por R$ 50". */
 export function precosEscritos(tabela: Precos): string {
-  return TAMANHOS.map((ml) => `${ml} mL por ${reais(tabela[ml])}`).join(" e ");
+  return TAMANHOS.map((ml) => `${inteiro(`${ml} mL`)} por ${inteiro(reais(tabela[ml]))}`).join(
+    " e ",
+  );
 }

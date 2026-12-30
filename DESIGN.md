@@ -61,6 +61,7 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 - Nada fixo atrapalha a compra. No celular os balões saem enquanto a pessoa desce pela lista de
   perfumes e voltam quando ela sobe ou passa do fim. No atacado do celular não há balões: a barra do
   pedido traz "Falar com a loja". Em tela maior eles ficam na margem, fora do conteúdo.
+- O preço não se separa do "R$" no fim da linha.
 
 ## Movimento
 
