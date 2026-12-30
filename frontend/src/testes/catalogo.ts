@@ -68,6 +68,6 @@ export const catalogo: Catalogo = {
   minimo_atacado: 10,
   originais: true,
   precos: { 100: 13000, 30: 5000 },
-  precos_atacado: { 100: 5990 },
+  precos_atacado: { 100: 5990, 30: 3490 },
   perfumes,
 };

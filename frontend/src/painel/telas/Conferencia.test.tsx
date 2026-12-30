@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-test("vendido abre conferência; varejo vem com valor, atacado com 30 mL vem vazio e obrigatório", async () => {
+test("vendido abre conferência; vem com o valor do tipo do pedido, que é obrigatório", async () => {
   const api = abrirPainel("/painel/pedidos", { pedidos: [varejo, atacado] });
 
   await conferir("K7P2");
@@ -30,8 +30,9 @@ test("vendido abre conferência; varejo vem com valor, atacado com 30 mL vem vaz
   await tocar("Fechar");
 
   await conferir("M3XQ");
-  expect(campo("Valor da venda").value).toBe("");
+  expect(campo("Valor da venda").value).toBe("518,80");
   expect(campo("Data da venda").value).toBe("2026-12-29");
+  await userEvent.clear(campo("Valor da venda"));
   await tocar("Confirmar venda");
   expect(screen.getByText("Digite o valor da venda, como 950 ou 1.250,50.")).toBeTruthy();
   expect(campo("Valor da venda").getAttribute("aria-invalid")).toBe("true");

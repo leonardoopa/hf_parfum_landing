@@ -1,12 +1,7 @@
 import { useId } from "react";
-import { aCombinar, faltam, tabelaDe, tipoDe, unidades } from "../../dominio/sacola";
-import {
-  avisoDeValorACombinar,
-  plural,
-  precosEscritos,
-  situacaoDoAtacado,
-  totalEscrito,
-} from "../../dominio/texto";
+import { reais } from "../../dominio/dinheiro";
+import { faltam, tabelaDe, tipoDe, total, unidades } from "../../dominio/sacola";
+import { plural, precosEscritos, situacaoDoAtacado } from "../../dominio/texto";
 import { useCatalogo } from "../contexto";
 import { AvisoDeEnvio } from "./AvisoDeEnvio";
 import { BotaoEnviar } from "./BotaoEnviar";
@@ -21,11 +16,9 @@ export function ResumoDaSacola({ soAtacado }: { soAtacado: boolean }) {
   const { itens, esvaziar } = useSacola();
   const recado = useId();
   const atacado = tipoDe(itens, minimo) === "atacado";
-  const tabela = tabelaDe(itens, catalogo);
-  const pendentes = aCombinar(itens, tabela);
   const falta = faltam(itens, minimo);
   const soma = unidades(itens);
-  const noAtacado = `Preço de atacado: ${precosEscritos(precos_atacado)}. ${avisoDeValorACombinar(pendentes)}`;
+  const noAtacado = `Preço de atacado: ${precosEscritos(precos_atacado)}.`;
   const noVarejo = soAtacado
     ? situacaoDoAtacado(soma, minimo)
     : `${plural(falta, "Falta", "Faltam")} ${falta} para o preço de atacado.`;
@@ -38,11 +31,7 @@ export function ResumoDaSacola({ soAtacado }: { soAtacado: boolean }) {
           <span>
             {soma} {plural(soma, "unidade", "unidades")}
           </span>
-          {(atacado || !soAtacado) && (
-            <b className={pendentes.length > 0 ? "resumo-parcial" : undefined}>
-              {totalEscrito(itens, tabela)}
-            </b>
-          )}
+          {(atacado || !soAtacado) && <b>{reais(total(itens, tabelaDe(itens, catalogo)))}</b>}
         </p>
       </div>
       <BotaoEnviar minimo={soAtacado ? minimo : 1} motivo={recado}>

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Item } from "../dominio/tipos";
 import { fechar, tipoAtual, valorEscrito, valorSugerido, type Conferencia } from "./fechamento";
 
-const tabelas = { varejo: { 100: 12000, 30: 5000 }, atacado: { 100: 5990 } };
+const tabelas = { varejo: { 100: 12000, 30: 5000 }, atacado: { 100: 5990, 30: 3490 } };
 const hoje = "2026-12-29";
 const dois: Item[] = [{ codigo: "HF05", ml: 100, qtd: 2 }];
 const dez: Item[] = [{ codigo: "HF05", ml: 30, qtd: 10 }];
@@ -16,11 +16,11 @@ const conferencia = (parcial: Partial<Conferencia> = {}): Conferencia => ({
   ...parcial,
 });
 
-test("sugere o total do tipo da venda, ou nada quando falta preço", () => {
+test("sugere o total do tipo da venda", () => {
   expect(valorEscrito(conferencia(), tabelas)).toBe("240");
   expect(tipoAtual(conferencia({ itens: dez }))).toBe("atacado");
-  expect(valorEscrito(conferencia({ itens: dez }), tabelas)).toBe("");
-  expect(valorEscrito(conferencia({ itens: [{ ...dois[0]!, qtd: 10 }] }), tabelas)).toBe("599");
+  expect(valorEscrito(conferencia({ itens: dez }), tabelas)).toBe("349");
+  expect(valorEscrito(conferencia({ itens: [] }), tabelas)).toBe("");
 });
 
 test("o que o dono digitou ou escolheu vale mais que a sugestão", () => {

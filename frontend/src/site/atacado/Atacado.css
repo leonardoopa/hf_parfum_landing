@@ -37,9 +37,8 @@ html:has(.atacado) {
   font-size: 16px;
 }
 
-.atacado-topo .preco-atacado {
+.atacado-topo .precos-atacado {
   margin-block: 20px 16px;
-  color: var(--tx);
 }
 
 .atacado-lista h2 {
@@ -163,7 +162,7 @@ html:has(.atacado) {
     padding-bottom: 12px;
   }
 
-  .atacado-topo .preco-atacado {
+  .atacado-topo .precos-atacado {
     margin-block: 10px 8px;
   }
 

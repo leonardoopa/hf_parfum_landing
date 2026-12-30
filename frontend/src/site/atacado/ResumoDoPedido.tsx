@@ -1,7 +1,8 @@
 import { useId, useRef } from "react";
+import { reais } from "../../dominio/dinheiro";
 import { linkWhatsapp, MENSAGEM_TABELA } from "../../dominio/mensagem";
-import { unidades } from "../../dominio/sacola";
-import { plural, situacaoDoAtacado, totalEscrito } from "../../dominio/texto";
+import { total, unidades } from "../../dominio/sacola";
+import { plural, situacaoDoAtacado } from "../../dominio/texto";
 import { useCatalogo } from "../contexto";
 import { AvisoDeEnvio } from "../sacola/AvisoDeEnvio";
 import { BotaoEnviar } from "../sacola/BotaoEnviar";
@@ -35,7 +36,7 @@ export function ResumoDoPedido({ vendoEscolhidos, aoAlternar, aoEsvaziar }: Prop
       <p className="pedido-soma" role="status">
         <b>{soma}</b> <span>{plural(soma, "unidade", "unidades")}</span>{" "}
         <span id={situacao} className={pronto ? "pedido-situacao pedido-total" : "pedido-situacao"}>
-          {pronto ? totalEscrito(itens, precos_atacado) : situacaoDoAtacado(soma, minimo)}
+          {pronto ? reais(total(itens, precos_atacado)) : situacaoDoAtacado(soma, minimo)}
         </span>
       </p>
       <Medidor soma={soma} minimo={minimo} />

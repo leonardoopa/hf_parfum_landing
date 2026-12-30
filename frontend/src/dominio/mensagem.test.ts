@@ -32,42 +32,22 @@ test("um perfume só não deixa título de tamanho vazio", () => {
   expect(mensagem(de30("HF22", 1))).not.toContain("100 mL");
 });
 
-test("atacado só de 100 mL vai com o preço de atacado e o total", () => {
-  expect(mensagem(de100("HF05", 10))).toBe(
-    `Olá, HF Parfum! Quero fazer este pedido no atacado:
-
-*100 mL* (R$ 59,90 cada)
-10x HF05, ref. Sauvage Dior
-
-*Total: R$ 599* (10 unidades)
-
-Como combinamos o pagamento e a entrega?
-
-Pedido K7P2`,
-  );
-});
-
-test("atacado com 30 mL soma o que tem preço e pergunta o resto", () => {
+test("atacado vai com os preços de atacado", () => {
   expect(mensagem(de100("HF05", 9), de30("HF22", 1))).toBe(
     `Olá, HF Parfum! Quero fazer este pedido no atacado:
 
 *100 mL* (R$ 59,90 cada)
 9x HF05, ref. Sauvage Dior
 
-*30 mL* (valor a combinar)
+*30 mL* (R$ 34,90 cada)
 1x HF22, ref. Scandal
 
-*Total: R$ 539,10 + 30 mL* (10 unidades)
+*Total: R$ 574* (10 unidades)
 
-Qual é o valor do 30 mL? Quero combinar também o pagamento e a entrega.
+Como combinamos o pagamento e a entrega?
 
 Pedido K7P2`,
   );
-});
-
-test("atacado só de 30 mL não inventa total", () => {
-  expect(mensagem(de30("HF22", 12))).toContain("*Total: 12 unidades*\n\nQual é o valor do 30 mL?");
-  expect(mensagem(de30("HF22", 12))).not.toContain("R$");
 });
 
 test("pedido da tabela não traz preço", () => {

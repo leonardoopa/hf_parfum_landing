@@ -2,7 +2,7 @@ import frascoBranco from "../../assets/frasco-branco.webp";
 import frascoPreto from "../../assets/frasco-preto.webp";
 import "../../ui/Botao.css";
 import { IconeSeta } from "../../ui/Icones";
-import { PrecoDoAtacado } from "../atacado/PrecoDoAtacado";
+import { PrecosDoAtacado } from "../atacado/PrecosDoAtacado";
 import { useCatalogo } from "../contexto";
 import { Ligacao } from "../rota";
 import "./ChamadaAtacado.css";
@@ -15,7 +15,7 @@ export function ChamadaAtacado() {
         <div className="chamada-texto">
           <h2 id="chamada-titulo">Seja um revendedor.</h2>
           <p>A partir de {minimo} unidades, temos um preço agressivo para você.</p>
-          <PrecoDoAtacado />
+          <PrecosDoAtacado />
           <p className="chamada-destaque">A melhor margem de lucro do mercado.</p>
           <Ligacao para="/atacado" className="botao botao-principal">
             Quero revender <IconeSeta para="direita" />

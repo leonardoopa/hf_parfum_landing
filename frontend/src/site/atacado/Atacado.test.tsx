@@ -93,29 +93,20 @@ test("convida a revender", () => {
       "A partir de 10 unidades, temos um preço agressivo para você, com a melhor margem de lucro do mercado.",
     ),
   ).toBeTruthy();
-  expect(screen.getByText("R$ 59,90").parentElement!.textContent).toBe(
-    "R$ 59,90 cada perfume de 100 mL",
-  );
-  expect(
-    screen.getByText("Misture perfumes e tamanhos. O valor do 30 mL a loja informa no WhatsApp."),
-  ).toBeTruthy();
+  expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    "R$ 59,90 frasco de 100 mL",
+    "R$ 34,90 frasco de 30 mL",
+  ]);
 });
 
-test("com 10 unidades o resumo mostra o total, sem esconder o que falta combinar", async () => {
+test("com 10 unidades o resumo mostra o total de atacado", async () => {
   abrir();
   await digitar("HF05", 100, "9");
   expect(contagem()).not.toContain("R$");
 
   await digitar("HF22", 30, "1");
-  expect(contagem()).toBe("10 unidades R$ 539,10 + 30 mL");
 
-  await digitar("HF22", 30, "0");
-  await digitar("HF05", 100, "10");
-  expect(contagem()).toBe("10 unidades R$ 599");
-
-  await digitar("HF05", 100, "0");
-  await digitar("HF22", 30, "10");
-  expect(contagem()).toBe("10 unidades A combinar");
+  expect(contagem()).toBe("10 unidades R$ 574");
 });
 
 test("enviar só libera com 10", async () => {
@@ -130,7 +121,7 @@ test("enviar só libera com 10", async () => {
   await digitar("HF22", 30, "1");
 
   expect(mensagem(enviar())).toContain("1x HF22, ref. Scandal");
-  expect(mensagem(enviar())).toContain("Qual é o valor do 30 mL?");
+  expect(mensagem(enviar())).toContain("*Total: R$ 574*");
 });
 
 test("quantidade aceita digitação", async () => {

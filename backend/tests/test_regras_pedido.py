@@ -29,7 +29,6 @@ def test_total() -> None:
     itens = [Item("HF05", 100, 2), Item("HF22", 30, 1)]
 
     assert total_de(itens, PRECOS) == 29000
-    assert total_de(itens, {100: 5990}) is None
 
 
 def test_soma_so_o_mesmo_perfume_no_mesmo_tamanho() -> None:
