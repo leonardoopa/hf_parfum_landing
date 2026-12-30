@@ -6,7 +6,7 @@ source "$(dirname "$0")/../comum.sh"
 
 sem_preco_de_varejo() { # quando
   igual "preço de varejo no atacado, $1" false \
-    "$(navegador eval "/R\\$\\s(130|50|1\\.170)(?![\\d,])/.test(document.body.innerText)")"
+    "$(navegador eval "/R\\$\\s(129,90|49,90|1\\.169,10)(?![\\d,])/.test(document.body.innerText)")"
 }
 
 conferir_sacola() { # unidades texto_esperado
@@ -19,11 +19,11 @@ conferir_sacola() { # unidades texto_esperado
 abrir_navegador
 abrir /
 
-por_na_sacola HF05 "Sauvage Dior" 100 130
+por_na_sacola HF05 "Sauvage Dior" 100 129,90
 clicar button "Sacola 1 unidade"
 preencher "Quantidade de HF05 de 100 mL" 9
 esperar_texto "Falta 1 para o preço de atacado."
-contem "total com 9" "$(texto_de 'dialog[open]')" "R\$ 1.170"
+contem "total com 9" "$(texto_de 'dialog[open]')" "R\$ 1.169,10"
 
 clicar button "Aumentar HF05 de 100 mL"
 esperar_texto "Preço de atacado: 100 mL por R\$ 59,90 e 30 mL por R\$ 34,90."
