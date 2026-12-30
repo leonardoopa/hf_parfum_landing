@@ -9,7 +9,7 @@ Genero = Literal["m", "f"]
 Precos = dict[int, int]
 
 TAMANHOS = (100, 30)
-PRECOS_INICIAIS: Precos = {100: 12000, 30: 5000}
+PRECOS_INICIAIS: Precos = {100: 13000, 30: 5000}
 MINIMO_ATACADO = 10
 
 

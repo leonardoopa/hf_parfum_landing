@@ -115,6 +115,16 @@
   font-size: 20px;
 }
 
+.abertura-texto p:has(+ .abertura-clientes) {
+  margin-bottom: 8px;
+}
+
+.abertura-texto .abertura-clientes {
+  margin-top: 0;
+  color: var(--tx);
+  font-weight: 600;
+}
+
 .abertura-acao,
 .abertura-pausa {
   pointer-events: auto;
@@ -125,11 +135,17 @@
   pointer-events: none;
 }
 
+/* a largura fixa deixa o "Pausar" encostar ao lado sem sair do lugar dele no HTML */
+.abertura-acao {
+  width: 212px;
+}
+
+/* ao lado de "Ver os perfumes", e acompanhando a subida do texto */
 .abertura-pausa {
   position: absolute;
-  right: var(--margem);
   bottom: 64px;
-  min-height: var(--alvo);
+  left: calc(max(0px, (100% - var(--largura)) / 2) + var(--margem) + 224px);
+  transform: translateY(calc((var(--visao) - 1) * 60px));
   padding-inline: 18px;
   background: rgb(20 22 24 / 0.72);
 }
@@ -161,8 +177,27 @@
     font-size: 17px;
   }
 
+  .abertura-texto p:has(+ .abertura-clientes) {
+    margin-bottom: 6px;
+  }
+
+  .abertura-texto .abertura-clientes {
+    margin-top: 0;
+  }
+
+  /* em 360 px, sobra um vão até o balão do Instagram */
+  .abertura-acao {
+    width: auto;
+    padding-inline: 22px;
+  }
+
   .abertura-pausa {
-    bottom: 32px;
+    min-height: var(--alvo);
+    top: calc(var(--h) + 12px);
+    right: var(--margem);
+    bottom: auto;
+    left: auto;
+    transform: none;
   }
 }
 
@@ -186,7 +221,15 @@
     font-size: 17px;
   }
 
+  .abertura-texto p:has(+ .abertura-clientes) {
+    margin-bottom: 6px;
+  }
+
+  .abertura-texto .abertura-clientes {
+    margin-top: 0;
+  }
+
   .abertura-pausa {
-    bottom: 32px;
+    bottom: 28px;
   }
 }

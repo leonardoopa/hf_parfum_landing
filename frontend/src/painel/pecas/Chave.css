@@ -18,6 +18,7 @@
   height: 24px;
   padding: 3px;
   border: 1px solid var(--bd);
+  border-radius: var(--toque);
   transition:
     background 0.2s var(--e),
     border-color 0.2s var(--e);
@@ -28,6 +29,7 @@
   display: block;
   width: 16px;
   height: 16px;
+  border-radius: 50%;
   background: var(--t2);
   transition:
     transform 0.2s var(--e),

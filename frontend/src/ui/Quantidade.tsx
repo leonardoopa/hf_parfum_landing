@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LIMITE_POR_ITEM } from "../dominio/sacola";
+import { IconeMais, IconeMenos } from "./Icones";
 import "./Quantidade.css";
 
 type Props = {
@@ -7,13 +8,14 @@ type Props = {
   aoMudar: (valor: number) => void;
   /** Diz de que item é a quantidade, por exemplo "HF05 100 mL". */
   rotulo: string;
+  minimo?: number;
   desabilitado?: boolean;
   /** Em listas longas, Tab passa só pelos campos; os botões ficam para o toque e o cursor. */
   tabSoNoCampo?: boolean;
 };
 
 export function Quantidade(props: Props) {
-  const { valor, aoMudar, rotulo, desabilitado = false, tabSoNoCampo = false } = props;
+  const { valor, aoMudar, rotulo, minimo = 0, desabilitado = false, tabSoNoCampo = false } = props;
   const tabDoBotao = tabSoNoCampo ? -1 : undefined;
   // o campo pode ficar vazio enquanto se digita, sem remover o item
   const [rascunho, setRascunho] = useState<string | null>(null);
@@ -25,10 +27,10 @@ export function Quantidade(props: Props) {
     const numero = Math.min(LIMITE_POR_ITEM, Number(inteiro));
     // a vírgula fica à vista até sair do campo: sem ela, o próximo algarismo entraria no número
     setRascunho(`${numero}${fracao}`);
-    aoMudar(numero);
+    aoMudar(Math.max(minimo, numero));
   };
   const sair = () => {
-    if (rascunho === "") aoMudar(0);
+    if (rascunho === "") aoMudar(minimo);
     setRascunho(null);
   };
   const somar = (delta: number) => aoMudar(valor + delta);
@@ -39,10 +41,10 @@ export function Quantidade(props: Props) {
         type="button"
         aria-label={`Diminuir ${rotulo}`}
         tabIndex={tabDoBotao}
-        disabled={desabilitado || valor <= 0}
+        disabled={desabilitado || valor <= minimo}
         onClick={() => somar(-1)}
       >
-        −
+        <IconeMenos />
       </button>
       <input
         inputMode="numeric"
@@ -61,7 +63,7 @@ export function Quantidade(props: Props) {
         disabled={desabilitado || valor >= LIMITE_POR_ITEM}
         onClick={() => somar(1)}
       >
-        +
+        <IconeMais />
       </button>
     </div>
   );

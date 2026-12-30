@@ -1,5 +1,21 @@
 import { Logo } from "../ui/Logo";
+import { Contatos } from "./Contatos";
+import { Ligacao, useRota } from "./rota";
 import "./Rodape.css";
+
+function SecoesDoSite() {
+  // as seções só existem na página de Cliente
+  const base = useRota() === "cliente" ? "" : "/";
+  return (
+    <nav className="rodape-secoes" aria-label="Seções do site">
+      <a href={`${base}#perfumes`}>Perfumes</a>
+      <a href={`${base}#como-funciona`}>Como funciona</a>
+      <Ligacao para="/atacado">Atacado</Ligacao>
+      <a href={`${base}#a-loja`}>A loja</a>
+      <a href={`${base}#duvidas`}>Dúvidas</a>
+    </nav>
+  );
+}
 
 export function Rodape() {
   return (
@@ -7,10 +23,15 @@ export function Rodape() {
       <div className="largura">
         <div className="rodape-conteudo">
           <Logo variante="completa" />
-          <p>
-            HF Parfum não tem vínculo com as marcas citadas. Nomes e fotos dos originais servem
-            apenas como referência olfativa.
-          </p>
+          <Contatos />
+          <SecoesDoSite />
+          <div className="rodape-avisos">
+            <p>Envio para todo o Brasil.</p>
+            <p>
+              Perfumes inspirados. A HF Parfum não tem vínculo com as marcas citadas: nomes e fotos
+              delas servem só como referência de cheiro.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tipoDe, unidades } from "../../dominio/sacola";
 import { plural } from "../../dominio/texto";
 import type { Item } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
+import { BotaoFechar } from "../../ui/BotaoFechar";
+import { IconeSacola } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
 import { useRota } from "../rota";
+import { AvisoDaSacola } from "./AvisoDaSacola";
 import { ItemDaSacola } from "./ItemDaSacola";
 import { useSacola } from "./loja";
 import { ResumoDaSacola } from "./ResumoDaSacola";
 import { Retirados } from "./Retirados";
 import "./Sacola.css";
+
+const ABRIDOR = "abrir-sacola";
 
 /** Botão do cabeçalho e o painel que ele abre. */
 export function Sacola() {
@@ -18,13 +23,11 @@ export function Sacola() {
   const [retirados, setRetirados] = useState<Item[]>([]);
   const painel = useRef<HTMLDialogElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const botao = useRef<HTMLButtonElement>(null);
   const soma = unidades(itens);
   const soAtacado = useRota() === "atacado";
   const semPreco = soAtacado || tipoDe(itens, catalogo.minimo_atacado) === "atacado";
 
-  const abrir = (evento: MouseEvent<HTMLButtonElement>) => {
-    botao.current = evento.currentTarget;
+  const abrir = () => {
     setRetirados(conferir(catalogo));
     painel.current?.showModal();
   };
@@ -36,24 +39,34 @@ export function Sacola() {
 
   return (
     <>
-      <Botao variante="contorno" className="sacola-abrir" aria-haspopup="dialog" onClick={abrir}>
-        Sacola <span className="sacola-contador">{soma}</span>{" "}
+      <Botao
+        id={ABRIDOR}
+        variante="contorno"
+        className="sacola-abrir"
+        aria-haspopup="dialog"
+        onClick={abrir}
+      >
+        <IconeSacola />
+        <span className="sacola-palavra">Sacola</span>{" "}
+        <span className={soma > 0 ? "sacola-contador sacola-contador-cheio" : "sacola-contador"}>
+          {soma}
+        </span>{" "}
         <span className="vh">{plural(soma, "unidade", "unidades")}</span>
       </Botao>
+      <AvisoDaSacola aoVer={abrir} />
       <dialog
         ref={painel}
         className="sacola"
         aria-labelledby="sacola-titulo"
         closedby="any"
-        onClose={() => botao.current?.focus()}
+        // quem abriu pode ter sido o aviso, que já sumiu: o foco vai ao botão do cabeçalho
+        onClose={() => document.getElementById(ABRIDOR)?.focus()}
       >
         <div className="sacola-topo">
           <h2 id="sacola-titulo" ref={titulo} tabIndex={-1}>
             Sacola
           </h2>
-          <Botao variante="contorno" onClick={() => painel.current?.close()}>
-            Fechar
-          </Botao>
+          <BotaoFechar aoFechar={() => painel.current?.close()} />
         </div>
         <div className="sacola-conteudo">
           <Retirados itens={retirados} />

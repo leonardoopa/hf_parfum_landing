@@ -18,7 +18,7 @@ test("mudar soma no mesmo item e separa tamanhos, sem alterar a original", () =>
 
 test("total e unidades", () => {
   expect(unidades(sacola)).toBe(3);
-  expect(total(sacola, catalogo.precos)).toBe(29000);
+  expect(total(sacola, catalogo.precos)).toBe(31000);
 });
 
 test("9 é varejo, 10 é atacado, misturando perfumes e tamanhos", () => {

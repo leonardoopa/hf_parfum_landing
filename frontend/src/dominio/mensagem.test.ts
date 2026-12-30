@@ -18,7 +18,7 @@ test("mensagem de varejo", () => {
 HF05 (ref. Sauvage Dior), 100 mL: 2
 HF22 (ref. Scandal), 30 mL: 1
 
-Total: R$ 290
+Total: R$ 310
 Pedido K7P2`,
   );
 });

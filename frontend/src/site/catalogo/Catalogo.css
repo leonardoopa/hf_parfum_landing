@@ -44,10 +44,6 @@
   list-style: none;
 }
 
-.catalogo-mais {
-  margin-top: 32px;
-}
-
 @media (max-width: 1180px) {
   .catalogo-topo {
     grid-template-columns: minmax(0, 1fr) 360px;
@@ -79,10 +75,5 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-inline: calc(var(--margem) * -1);
     padding-inline: 0;
-  }
-
-  .catalogo-mais {
-    width: 100%;
-    margin-top: 24px;
   }
 }

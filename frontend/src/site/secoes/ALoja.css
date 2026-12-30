@@ -11,14 +11,40 @@
   font-weight: 400;
 }
 
-.loja-presenca {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px 48px;
+.loja-fatos {
   margin-top: 64px;
-  font-size: 20px;
+  border-top: 1px solid var(--ln);
+}
+
+.loja-fatos > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 4px 64px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--ln);
+}
+
+.loja-fatos dt {
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+.loja-fatos dd {
+  color: var(--t2);
+  font-size: 19px;
+  text-wrap: pretty;
+}
+
+.loja .contatos {
+  gap: 8px 64px;
+  margin-top: 40px;
+  font-size: clamp(28px, 3.4vw, 48px);
+  letter-spacing: -0.022em;
+}
+
+.loja .contatos a {
+  min-height: 56px;
 }
 
 @media (max-width: 760px) {
@@ -26,8 +52,24 @@
     padding-top: 32px;
   }
 
-  .loja-presenca {
+  .loja-fatos {
     margin-top: 36px;
+  }
+
+  .loja-fatos > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 18px;
+  }
+
+  .loja-fatos dt {
+    font-size: 19px;
+  }
+
+  .loja-fatos dd {
     font-size: 17px;
+  }
+
+  .loja .contatos {
+    margin-top: 28px;
   }
 }

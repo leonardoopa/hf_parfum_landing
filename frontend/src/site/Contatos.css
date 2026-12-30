@@ -1,0 +1,27 @@
+.contatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.contatos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--alvo);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.contatos a:hover {
+  color: var(--br);
+}
+
+.contatos svg {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--br);
+}

@@ -7,7 +7,7 @@ abrir_navegador
 navegador network route '*/api/pedidos' --abort >/dev/null
 abrir /
 
-clicar button "100 mL R\$ 120 : pôr HF05 na sacola"
+por_na_sacola HF05 "Sauvage Dior" 100 130
 clicar button "Sacola 1 unidade"
 
 link=$(atributo_de link "Enviar pelo WhatsApp" href)
@@ -16,9 +16,7 @@ navegador network requests --clear >/dev/null
 enviar "Enviar pelo WhatsApp"
 esperar_texto "Pedido $codigo aberto no WhatsApp"
 
-tentativas=$(registros_de_pedido)
-igual "o envio tentou registrar e nenhuma tentativa passou" true \
-  "$(jq 'length > 0 and all(.error != null)' <<<"$tentativas")"
+esperar_recusa
 
 nao_contem "tela depois da falha" "$(texto_de 'dialog[open]')" "Erro"
 contem "sacola continua cheia" "$(texto_de 'dialog[open]')" "1 unidade"

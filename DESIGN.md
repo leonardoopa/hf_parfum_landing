@@ -14,13 +14,24 @@ Os valores moram em `frontend/src/estilo/tokens.css`. Use sempre a variável.
 | `--s2` | `#24282c` | Item sob o cursor ou ativo |
 | `--ln` | `#353a3f` | Linhas que só separam |
 | `--bd` | `#757b81` | Borda de campo e de botão |
-| `--tx` | `#eceded` | Texto e botão principal |
+| `--tx` | `#eceded` | Texto e a opção em que se está |
 | `--t2` | `#a9aeb3` | Texto de apoio |
 | `--br` | `#c2a56c` | Dourado |
+| `--metal` | degradê de `--br` | Botão principal e balão do WhatsApp |
 
 O dourado marca o que é da HF: código do perfume, preço, logo, item ativo e foco do teclado. Não
-serve para texto corrido, fundo de área grande nem aviso de erro. O botão principal é claro, não
-dourado.
+serve para texto corrido, fundo de área grande nem aviso de erro.
+
+## Botões
+
+- O principal é o metal da tampa do frasco, com texto escuro e um fio de luz na quina. O brilho passa
+  quando o cursor chega. Há um por tela ou por quadro: é o próximo passo da compra.
+- Os outros têm contorno fino e ficam dourados na borda com o cursor.
+- Claro cheio é "onde estou": aba, filtro e página atual. Dourado é "o que fazer".
+- Botão, aba, página, quantidade e busca são redondos (`--toque`), como os balões. Cartão, quadro,
+  aviso e campo de formulário têm canto reto.
+- Desenho só ao lado da palavra. Sozinho, apenas em fechar e na sacola do celular, com o nome para o
+  leitor de tela.
 
 ## Letra
 
@@ -29,7 +40,8 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 
 ## Forma
 
-- Cantos retos e linhas de 1 px. Sem sombra decorativa e sem cartão flutuante.
+- Cantos retos e linhas de 1 px no que se lê; redondo no que se toca. Sem sombra decorativa e sem
+  cartão flutuante. Só os balões de WhatsApp e Instagram flutuam, a pedido do cliente.
 - Largura máxima de 1520 px, com margem de 64 px no computador e 20 px no celular.
 - Alvo de toque de 44 px no mínimo (`--alvo`).
 - A moldura dourada fina sobre fundo quase preto repete o rótulo. Só a chamada do atacado usa.
@@ -39,7 +51,15 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 - Rótulo preto é masculino e rótulo branco é feminino.
 - Os cartões usam as fotos reais recortadas. A abertura usa um modelo 3D feito com as medidas da
   foto, sem a tampa, para borrifar.
-- O perfume original aparece ao passar o cursor, ou ao tocar, sempre com o nome escrito.
+- O perfume famoso aparece ao passar o cursor no cartão e na escolha de tamanho, sempre com
+  "Inspirado em" e o nome escrito. O site nunca diz "original".
+
+## Celular primeiro
+
+- Desenhe em 390x844 e confira em 360x640 antes do computador.
+- A escolha de tamanho é uma folha que sobe de baixo no celular e um diálogo central no computador.
+- Nada fixo cobre um botão. No atacado do celular os balões ficam à esquerda, porque os controles de
+  quantidade ficam à direita.
 
 ## Movimento
 

@@ -19,7 +19,7 @@ clicar button "Acrescentar HF05 100 mL"
 preencher "Acrescentar perfume" HF22
 clicar button "Acrescentar HF22 30 mL"
 esperar "o valor sugerido não apareceu" \
-  "[...document.querySelectorAll('dialog input')].some((campo) => campo.value === '170')"
+  "[...document.querySelectorAll('dialog input')].some((campo) => campo.value === '180')"
 clicar button Feira
 preencher "Observação, se quiser" "$observacao"
 clicar button "Salvar venda"
@@ -27,11 +27,11 @@ clicar button "Salvar venda"
 esperar_texto "$observacao"
 venda=$(navegador eval "[...document.querySelectorAll('ul[aria-label=Vendas] > li')]
   .find((linha) => linha.innerText.includes('$observacao')).innerText.replaceAll('\\u00a0', ' ')")
-contem "venda na lista" "$venda" "R\$ 170"
+contem "venda na lista" "$venda" "R\$ 180"
 contem "venda na lista" "$venda" "Feira. Varejo"
 contem "venda na lista" "$venda" "2 unidades"
 
 clicar link Resumo
 esperar_texto "Total vendido"
-igual "total do resumo, em centavos" $((antes + 17000)) "$(total_do_resumo)"
+igual "total do resumo, em centavos" $((antes + 18000)) "$(total_do_resumo)"
 contem "divisão por canal" "$(texto_de main)" "Feira"

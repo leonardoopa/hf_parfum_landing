@@ -1,51 +1,44 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { emDestaque, filtrar } from "../../dominio/busca";
-import { LIMITE_POR_ITEM, quantidade, unidades } from "../../dominio/sacola";
-import { plural } from "../../dominio/texto";
-import type { Ml } from "../../dominio/tipos";
-import { Botao } from "../../ui/Botao";
+import { paginar } from "../../dominio/paginas";
+import type { Perfume } from "../../dominio/tipos";
 import { useCatalogo } from "../contexto";
-import { useSacola } from "../sacola/loja";
 import { Cartao } from "./Cartao";
 import "./Catalogo.css";
+import { EscolhaDeTamanho } from "./EscolhaDeTamanho";
 import { Filtros, type Filtro } from "./Filtros";
+import { Paginas } from "./Paginas";
 import { SemResultado } from "./SemResultado";
-
-const PRIMEIROS = 12;
+import { usePagina } from "./usarPagina";
 
 export function Catalogo() {
   const { perfumes } = useCatalogo();
-  const { itens, mudar } = useSacola();
+  const { pagina: pedida, irPara, voltarAoInicio } = usePagina();
   const [filtro, setFiltro] = useState<Filtro>({ texto: "", genero: null });
-  const [todos, setTodos] = useState(false);
-  const [aberto, setAberto] = useState<string | null>(null);
-  const [aviso, setAviso] = useState("");
+  const [escolhido, setEscolhido] = useState<Perfume | null>(null);
   const lista = useRef<HTMLUListElement>(null);
+  const abridor = useRef<HTMLButtonElement>(null);
 
-  const buscando = filtro.texto.trim() !== "";
   const achados = filtrar(emDestaque(perfumes), filtro);
-  const resumido = !todos && !buscando && achados.length > PRIMEIROS;
-  const visiveis = resumido ? achados.slice(0, PRIMEIROS) : achados;
+  const { visiveis, pagina, total } = paginar(achados, pedida);
 
-  // o botão some ao abrir a lista: o foco segue para o primeiro cartão novo
-  const mostrarTodos = () => {
-    flushSync(() => setTodos(true));
-    const novo = lista.current?.children[PRIMEIROS] as HTMLElement | undefined;
-    novo?.focus({ preventScroll: true });
+  const filtrarPor = (novo: Filtro) => {
+    setFiltro(novo);
+    voltarAoInicio();
   };
-  const alternar = (codigo: string, abrir: boolean) =>
-    setAberto((atual) => (abrir ? codigo : atual === codigo ? null : atual));
-  const por = (codigo: string, ml: Ml) => {
-    if (quantidade(itens, codigo, ml) >= LIMITE_POR_ITEM) {
-      setAviso(`${codigo} de ${ml} mL já está no limite de ${LIMITE_POR_ITEM} unidades.`);
-      return;
-    }
-    mudar(codigo, ml, 1);
-    const total = unidades(itens) + 1;
-    setAviso(
-      `${codigo} de ${ml} mL na sacola. Total de ${total} ${plural(total, "unidade", "unidades")}.`,
-    );
+  const mudarPagina = (nova: number) => {
+    flushSync(() => irPara(nova));
+    lista.current?.scrollIntoView({ behavior: "instant", block: "start" });
+    lista.current?.focus({ preventScroll: true });
+  };
+  const escolher = (perfume: Perfume, botao: HTMLButtonElement) => {
+    abridor.current = botao;
+    setEscolhido(perfume);
+  };
+  const fechar = () => {
+    setEscolhido(null);
+    abridor.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -54,39 +47,38 @@ export function Catalogo() {
         <div className="catalogo-topo">
           <div>
             <h2 id="catalogo-titulo">Qual perfume você já usa?</h2>
-            {perfumes.some(({ foto }) => foto) && (
-              <p className="catalogo-dica">
-                <span className="com-cursor">Passe o cursor</span>
-                <span className="com-toque">Toque</span> no frasco HF para ver o perfume original.
-              </p>
-            )}
+            <p className="catalogo-dica">
+              {perfumes.some(({ foto }) => foto) && (
+                <span className="com-cursor">
+                  Passe o cursor para ver em qual perfume ele foi inspirado.
+                </span>
+              )}
+              <span className="com-toque">Toque no perfume para escolher o tamanho.</span>
+            </p>
           </div>
-          <Filtros filtro={filtro} aoMudar={setFiltro} />
+          <Filtros filtro={filtro} aoMudar={filtrarPor} />
         </div>
-        <p className="vh" role="status">
-          {aviso}
-        </p>
-        {buscando && achados.length === 0 ? (
-          <SemResultado filtro={filtro} aoLimpar={() => setFiltro({ ...filtro, texto: "" })} />
+        {achados.length === 0 && filtro.texto.trim() !== "" ? (
+          <SemResultado filtro={filtro} aoLimpar={() => filtrarPor({ ...filtro, texto: "" })} />
         ) : (
-          <ul className="catalogo-lista" ref={lista}>
+          <ul
+            className="catalogo-lista"
+            ref={lista}
+            tabIndex={-1}
+            aria-label={`Perfumes, página ${pagina} de ${total}`}
+          >
             {visiveis.map((perfume) => (
               <Cartao
                 key={perfume.codigo}
                 perfume={perfume}
-                aberto={aberto === perfume.codigo}
-                aoAlternar={(abrir) => alternar(perfume.codigo, abrir)}
-                aoPor={(ml) => por(perfume.codigo, ml)}
+                aoEscolher={(botao) => escolher(perfume, botao)}
               />
             ))}
           </ul>
         )}
-        {resumido && (
-          <Botao variante="contorno" className="catalogo-mais" onClick={mostrarTodos}>
-            Ver todos os {achados.length}
-          </Botao>
-        )}
+        <Paginas pagina={pagina} total={total} aoMudar={mudarPagina} />
       </div>
+      <EscolhaDeTamanho perfume={escolhido} aoFechar={fechar} />
     </section>
   );
 }

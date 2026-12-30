@@ -19,11 +19,11 @@ conferir_sacola_sem_preco() { # unidades
 abrir_navegador
 abrir /
 
-clicar button "100 mL R\$ 120 : pôr HF05 na sacola"
+por_na_sacola HF05 "Sauvage Dior" 100 130
 clicar button "Sacola 1 unidade"
 preencher "Quantidade de HF05 de 100 mL" 9
 esperar_texto "Falta 1 para o preço de atacado."
-contem "total com 9" "$(texto_de 'dialog[open]')" "R\$ 1.080"
+contem "total com 9" "$(texto_de 'dialog[open]')" "R\$ 1.170"
 
 clicar button "Aumentar HF05 de 100 mL"
 esperar_texto "O preço de atacado é melhor"
@@ -41,7 +41,7 @@ Pedido $codigo" "$mensagem"
 clicar button Fechar
 
 clicar link Atacado
-esperar_texto "Atacado a partir de 10 unidades."
+esperar_texto "Seja um revendedor."
 
 preencher "Quantidade de HF05 Sauvage Dior de 100 mL" 9
 esperar_texto "Falta 1 para enviar."

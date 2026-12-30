@@ -1,6 +1,8 @@
 import { useCallback, useRef } from "react";
+import { CLIENTES_ATENDIDOS } from "../../dominio/contato";
 import { reais } from "../../dominio/dinheiro";
 import { Botao } from "../../ui/Botao";
+import { IconeContinuar, IconePausar, IconeSeta } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
 import { visaoDoTexto } from "./cena/tempo";
 import { useCena } from "./usarCena";
@@ -37,12 +39,14 @@ export function Abertura() {
             {semQuebra(`100 mL por ${reais(precos[100])}`)},{" "}
             {semQuebra(`30 mL por ${reais(precos[30])}`)}.
           </p>
+          <p className="abertura-clientes">{CLIENTES_ATENDIDOS}.</p>
           <Botao className="abertura-acao" href="#perfumes">
-            Ver os perfumes
+            Ver os perfumes <IconeSeta para="baixo" />
           </Botao>
         </div>
         {estado === "viva" && (
           <Botao className="abertura-pausa" variante="contorno" onClick={alternar}>
+            {pausada ? <IconeContinuar /> : <IconePausar />}
             {pausada ? "Continuar" : "Pausar"} <span className="vh">o spray</span>
           </Botao>
         )}

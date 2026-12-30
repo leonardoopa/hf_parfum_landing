@@ -101,6 +101,7 @@ main:focus {
   align-items: center;
   min-height: var(--alvo);
   padding-inline: 18px;
+  border-radius: var(--toque);
   background: var(--tx);
   color: var(--bg);
 }
