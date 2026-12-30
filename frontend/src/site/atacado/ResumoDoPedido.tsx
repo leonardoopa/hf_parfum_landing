@@ -1,19 +1,21 @@
 import { useId, useRef } from "react";
 import { reais } from "../../dominio/dinheiro";
-import { linkWhatsapp, MENSAGEM_TABELA } from "../../dominio/mensagem";
 import { total, unidades } from "../../dominio/sacola";
 import { plural, situacaoDoAtacado } from "../../dominio/texto";
+import { IconeWhatsapp } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
 import { AvisoDeEnvio } from "../sacola/AvisoDeEnvio";
 import { BotaoEnviar } from "../sacola/BotaoEnviar";
 import { useSacola } from "../sacola/loja";
 import { Medidor } from "../sacola/Medidor";
+import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../usarContato";
 import "./ResumoDoPedido.css";
 
 type Props = { vendoEscolhidos: boolean; aoAlternar: () => void; aoEsvaziar: () => void };
 
 export function ResumoDoPedido({ vendoEscolhidos, aoAlternar, aoEsvaziar }: Props) {
-  const { whatsapp, precos_atacado, minimo_atacado: minimo } = useCatalogo();
+  const { precos_atacado, minimo_atacado: minimo } = useCatalogo();
+  const conversa = useLinkDoWhatsapp();
   const { itens } = useSacola();
   const quadro = useRef<HTMLElement>(null);
   const situacao = useId();
@@ -49,8 +51,11 @@ export function ResumoDoPedido({ vendoEscolhidos, aoAlternar, aoEsvaziar }: Prop
             {vendoEscolhidos ? "Ver a lista toda" : "Ver só os escolhidos"}
           </button>
         )}
-        <a href={linkWhatsapp(whatsapp, MENSAGEM_TABELA)} target="_blank" rel="noopener">
-          Só quero a tabela de preços
+        <a href={conversa} {...EM_OUTRA_ABA}>
+          <IconeWhatsapp />
+          <span>
+            Falar com a loja <span className="vh">no WhatsApp (abre em outra aba)</span>
+          </span>
         </a>
       </div>
       <AvisoDeEnvio aoEsvaziar={esvaziar} />

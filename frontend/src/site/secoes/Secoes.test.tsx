@@ -136,12 +136,15 @@ test("dúvidas usam os preços e o mínimo do catálogo", () => {
     precos: { 100: 13000, 30: 5550 },
   });
 
-  const precos = screen.getByText("Quais são os tamanhos e os preços?").closest("details")!;
-  expect(precos.textContent).toContain("100 mL por R$ 130");
-  expect(precos.textContent).toContain("30 mL por R$ 55,50");
-  const atacado = screen.getByText("Como eu viro revendedor?").closest("details")!;
-  expect(atacado.textContent).toContain("A partir de 12 unidades");
-  expect(atacado.textContent).toContain("100 mL por R$ 59,90 e 30 mL por R$ 34,90.");
+  // o espaço que não quebra a linha conta como espaço
+  const resposta = (pergunta: string) =>
+    screen.getByText(pergunta).closest("details")!.textContent.replace(/\s/g, " ");
+  const precos = resposta("Quais são os tamanhos e os preços?");
+  expect(precos).toContain("100 mL por R$ 130");
+  expect(precos).toContain("30 mL por R$ 55,50");
+  const atacado = resposta("Como eu viro revendedor?");
+  expect(atacado).toContain("A partir de 12 unidades");
+  expect(atacado).toContain("100 mL por R$ 59,90 e 30 mL por R$ 34,90.");
 });
 
 // Enter e espaço num summary viram clique no navegador; o jsdom só faz a parte do clique

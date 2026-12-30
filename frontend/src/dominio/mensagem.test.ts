@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { catalogo } from "../testes/catalogo";
-import { linkWhatsapp, MENSAGEM_TABELA, mensagemDoPedido } from "./mensagem";
+import { linkWhatsapp, mensagemDoPedido } from "./mensagem";
 import type { Item } from "./tipos";
 
 const de100 = (codigo: string, qtd: number): Item => ({ codigo, ml: 100, qtd });
@@ -48,11 +48,6 @@ Como combinamos o pagamento e a entrega?
 
 Pedido K7P2`,
   );
-});
-
-test("pedido da tabela não traz preço", () => {
-  expect(MENSAGEM_TABELA).toContain("tabela");
-  expect(MENSAGEM_TABELA).not.toContain("R$");
 });
 
 test("link", () => {

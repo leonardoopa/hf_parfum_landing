@@ -58,8 +58,10 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 
 - Desenhe em 390x844 e confira em 360x640 antes do computador.
 - A escolha de tamanho é uma folha que sobe de baixo no celular e um diálogo central no computador.
-- Nada fixo cobre um botão. No atacado do celular os balões ficam à esquerda, porque os controles de
-  quantidade ficam à direita.
+- Nada fixo atrapalha a compra. No celular os balões saem enquanto a pessoa desce pela lista de
+  perfumes e voltam quando ela sobe ou passa do fim. No atacado do celular não há balões: a barra do
+  pedido traz "Falar com a loja". Em tela maior eles ficam na margem, fora do conteúdo.
+- O preço não se separa do "R$" no fim da linha.
 
 ## Movimento
 
