@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { catalogo } from "../testes/catalogo";
+import "../testes/dialogo";
 import { Cabecalho } from "./Cabecalho";
 import { Catalogo } from "./catalogo/Catalogo";
 import { ProvedorDoCatalogo } from "./contexto";
@@ -33,7 +34,8 @@ test("pôr na sacola atualiza o contador", async () => {
   abrir();
   const sacola = screen.getByRole("button", { name: "Sacola 0 unidades" });
 
-  await userEvent.click(screen.getAllByRole("button", { name: /30 mL/ })[0]!);
+  await userEvent.click(screen.getAllByRole("button", { name: /Escolher tamanho/ })[0]!);
+  await userEvent.click(screen.getByRole("button", { name: /^Pôr na sacola/ }));
 
   expect(sacola.textContent).toBe("Sacola 1 unidade");
 });
