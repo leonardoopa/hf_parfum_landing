@@ -46,7 +46,8 @@ export function useCarregamento<T>(chave: string, buscar: (naTela?: T) => Promis
   return {
     dados: resultado.dados,
     erro: carregando ? undefined : resultado.erro,
-    carregando,
+    /** Nada na tela ainda, e a resposta a caminho. */
+    esperando: carregando && resultado.dados === undefined,
     trocando: resultado.chave !== chave,
     recarregar,
     /** Muda o que está na tela sem buscar, seja de que chave for. */

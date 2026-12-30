@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { reais } from "../../../modelo/dinheiro";
+import type { useCatalogoDoPainel } from "../../controle/catalogo";
 import {
   tipoAtual,
   valorEscrito,
@@ -14,6 +15,8 @@ import { escreverValor, lerValor } from "../../modelo/valor";
 import { Campo } from "./Campo";
 import { CampoValor } from "./CampoValor";
 import "./CamposDaVenda.css";
+import { EditorDeItens } from "./EditorDeItens";
+import { Falha } from "./Falha";
 import { Opcoes } from "./Opcoes";
 
 const TIPOS = [
@@ -26,6 +29,23 @@ type Props = {
   erros: Erros;
   mudar: (mudanca: Partial<Conferencia>) => void;
 };
+
+type PropsDosItens = Props & { catalogo: ReturnType<typeof useCatalogoDoPainel> };
+
+export function ItensDaVenda({ dados, erros, mudar, catalogo }: PropsDosItens) {
+  return (
+    <>
+      <EditorDeItens
+        itens={dados.itens}
+        // o valor sugerido muda junto, e o erro dele deixa de valer
+        aoMudar={(itens) => mudar({ itens, valor: dados.valor })}
+        perfumes={catalogo.dados?.perfumes ?? []}
+        erro={erros.itens}
+      />
+      {catalogo.erro && <Falha texto={catalogo.erro.mensagem} aoTentar={catalogo.recarregar} />}
+    </>
+  );
+}
 
 export function ValorDaVenda({ dados, erros, mudar, tabelas }: Props & { tabelas: Tabelas }) {
   const escrito = valorEscrito(dados, tabelas);

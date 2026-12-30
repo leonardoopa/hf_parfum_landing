@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { IconeSeta } from "../../../visao/Icones";
-import { doNavegador } from "../../controle/rota";
+import { doNavegador } from "../../../controle/clique";
 import "./Paginas.css";
 import { enderecoDaPagina } from "../../controle/usarPagina";
 

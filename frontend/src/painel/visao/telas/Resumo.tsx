@@ -1,17 +1,14 @@
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { reais } from "../../../modelo/dinheiro";
-import { api } from "../../modelo/api";
-import type { Resumo as Numeros } from "../../modelo/tipos";
-import { Barras } from "../pecas/Barras";
-import { Falha } from "../pecas/Falha";
-import { NovaVenda } from "../pecas/NovaVenda";
-import { Periodo } from "../pecas/Periodo";
-import { periodoDe, porExtenso } from "../../modelo/periodo";
-import { useAoVoltar } from "../../controle/aba";
-import { useCarregamento } from "../../controle/carregamento";
 import { navegar } from "../../controle/rotas";
+import { useTelaDeResumo } from "../../controle/telas/resumo";
 import { PEDIDOS_AGUARDANDO } from "../../modelo/telas";
 import { contar, contarUnidades, NOME_DO_CANAL, NOME_DO_TIPO } from "../../modelo/texto";
+import type { Resumo as Numeros } from "../../modelo/tipos";
+import { Barras } from "../pecas/Barras";
+import { Espera } from "../pecas/Espera";
+import { NovaVenda } from "../pecas/NovaVenda";
+import { Periodo } from "../pecas/Periodo";
 import "./Resumo.css";
 
 const doMaior = <T extends { total: number }>(lista: T[]) =>
@@ -114,20 +111,13 @@ function Conteudo({ numeros, extenso, apagado }: PropsDoConteudo) {
 }
 
 export function Resumo() {
-  const [periodo, setPeriodo] = useState(() => periodoDe("mes", new Date()));
-  // o período vai com os números: enquanto os novos não chegam, os antigos dizem de quando são
-  const { dados, erro, carregando, trocando, recarregar } = useCarregamento(
-    `${periodo.de}/${periodo.ate}`,
-    async () => ({ numeros: await api.resumo(periodo), extenso: porExtenso(periodo) }),
-  );
-  useAoVoltar(recarregar);
+  const { periodo, mudarPeriodo, busca } = useTelaDeResumo();
   return (
     <div className="resumo">
       <h1>Resumo</h1>
-      <Periodo valor={periodo} aoMudar={setPeriodo} />
-      {erro && <Falha texto={erro.mensagem} aoTentar={recarregar} />}
-      {!dados && carregando && <p className="carregando">Carregando…</p>}
-      {dados && <Conteudo {...dados} apagado={trocando} />}
+      <Periodo valor={periodo} aoMudar={mudarPeriodo} />
+      <Espera busca={busca} />
+      {busca.dados && <Conteudo {...busca.dados} apagado={busca.trocando} />}
     </div>
   );
 }

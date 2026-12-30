@@ -1,6 +1,6 @@
 import { tipoDe, total } from "../../modelo/sacola";
 import type { Item, Precos, Tipo } from "../../modelo/tipos";
-import type { CatalogoDoPainel, Fechamento } from "./tipos";
+import type { CatalogoDoPainel, Fechamento, Pedido } from "./tipos";
 import { PRIMEIRO_DIA } from "./periodo";
 import { escreverValor, lerValor } from "./valor";
 
@@ -16,6 +16,12 @@ export function tabelasDe(catalogo: CatalogoDoPainel | null | undefined): Tabela
   return catalogo ? { varejo: catalogo.precos, atacado: catalogo.precos_atacado } : SEM_PRECOS;
 }
 
+/** No varejo vale o preço da época do pedido. O atual serve só para o tamanho que ele não tinha. */
+export function daEpoca(pedido: Pedido, atuais: Tabelas): Tabelas {
+  const precos = Object.fromEntries(pedido.itens.map(({ ml, preco }) => [ml, preco]));
+  return { ...atuais, varejo: { ...atuais.varejo, ...precos } };
+}
+
 /** O que está no formulário. `tipo` e `valor` nulos seguem a sugestão até o dono mudar. */
 export type Conferencia = {
   itens: Item[];
@@ -24,6 +30,15 @@ export type Conferencia = {
   data: string;
   observacao: string;
 };
+
+/** A venda é do dia em que o dono a fecha, não do dia em que o pedido chegou. */
+export const conferenciaDe = ({ itens }: Pedido, hoje: string): Conferencia => ({
+  itens,
+  tipo: null,
+  valor: null,
+  data: hoje,
+  observacao: "",
+});
 
 export type Erros = Partial<Record<keyof Conferencia, string>>;
 

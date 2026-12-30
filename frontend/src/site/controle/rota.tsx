@@ -4,6 +4,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { doNavegador } from "../../controle/clique";
 import { criarOuvintes } from "../../modelo/ouvintes";
 
 export type Rota = "cliente" | "atacado";
@@ -55,15 +56,6 @@ function assinar(ouvir: () => void) {
 export function useRota(): Rota {
   return useSyncExternalStore(assinar, rotaAtual);
 }
-
-/** Clique que abre em outra aba ou janela: não é a página que responde. */
-export const doNavegador = (evento: MouseEvent) =>
-  evento.defaultPrevented ||
-  evento.button !== 0 ||
-  evento.metaKey ||
-  evento.ctrlKey ||
-  evento.shiftKey ||
-  evento.altKey;
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick"> & {
   para: Caminho;

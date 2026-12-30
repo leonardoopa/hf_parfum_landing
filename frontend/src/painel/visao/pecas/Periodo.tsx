@@ -1,17 +1,7 @@
-import { useEffect, useEffectEvent, useState } from "react";
-import {
-  diaDe,
-  periodoDe,
-  PRIMEIRO_DIA,
-  problemaDoPeriodo,
-  type Atalho,
-  type Periodo as Intervalo,
-} from "../../modelo/periodo";
-import { useAoVoltar } from "../../controle/aba";
+import { useEscolhaDePeriodo } from "../../controle/pecas/periodo";
+import { PRIMEIRO_DIA, type Periodo as Intervalo } from "../../modelo/periodo";
 import { Opcoes } from "./Opcoes";
 import "./Periodo.css";
-
-type Escolha = Atalho | "datas";
 
 const ESCOLHAS = [
   ["hoje", "Hoje"],
@@ -28,32 +18,10 @@ type Props = {
 };
 
 export function Periodo({ valor, aoMudar }: Props) {
-  const [escolha, setEscolha] = useState<Escolha>("mes");
-  const [datas, setDatas] = useState(valor);
-  const hoje = diaDe(new Date());
-  const problema = problemaDoPeriodo(datas, hoje);
-
-  // a tela pode estar aberta desde ontem: "Hoje" e "Este mês" acompanham o dia
-  const acertar = () => {
-    if (escolha === "datas") return;
-    const atual = periodoDe(escolha, new Date());
-    if (atual.de !== valor.de || atual.ate !== valor.ate) aoMudar(atual);
-  };
-  const acertarAoAparecer = useEffectEvent(acertar);
-  useEffect(() => acertarAoAparecer(), []);
-  useAoVoltar(acertar);
-
-  const escolher = (nova: Escolha) => {
-    setEscolha(nova);
-    if (nova === "datas") setDatas(valor);
-    else aoMudar(periodoDe(nova, new Date()));
-  };
-  const mudarData = (mudanca: Partial<Intervalo>) => {
-    const novas = { ...datas, ...mudanca };
-    setDatas(novas);
-    if (!problemaDoPeriodo(novas, hoje)) aoMudar(novas);
-  };
-
+  const { escolha, datas, hoje, problema, escolher, mudarData } = useEscolhaDePeriodo(
+    valor,
+    aoMudar,
+  );
   return (
     <div className="periodo">
       <Opcoes rotulo="Período" opcoes={ESCOLHAS} valor={escolha} aoMudar={escolher} />

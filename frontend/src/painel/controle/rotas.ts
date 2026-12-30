@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useSyncExternalStore, type MouseEvent } from "react";
+import { doNavegador } from "../../controle/clique";
 import { criarOuvintes } from "../../modelo/ouvintes";
 import { telaDe, type Tela } from "../modelo/telas";
 
@@ -42,9 +43,7 @@ export function mudarParametro(nome: string, valor: string | null) {
 
 /** `onClick` dos links do painel: troca de tela sem recarregar. */
 export function navegar(evento: MouseEvent<HTMLAnchorElement>) {
-  const doNavegador =
-    evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey;
-  if (doNavegador) return;
+  if (doNavegador(evento)) return;
   evento.preventDefault();
   irPara(evento.currentTarget.getAttribute("href")!);
 }

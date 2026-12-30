@@ -1,13 +1,9 @@
-import { useState } from "react";
-import type { Ml } from "../../../modelo/tipos";
+import { TAMANHOS } from "../../../modelo/sacola";
+import { useEsgotado } from "../../controle/pecas/esgotado";
 import type { PerfumePainel } from "../../modelo/tipos";
-import { mudarEsgotado } from "../../modelo/perfumes";
-import { useAcao } from "../../controle/acao";
 import { Chave } from "./Chave";
 import { Falha } from "./Falha";
 import "./LinhaDePerfume.css";
-
-const TAMANHOS: Ml[] = [100, 30];
 
 type Props = {
   perfume: PerfumePainel;
@@ -17,19 +13,7 @@ type Props = {
 
 export function LinhaDePerfume({ perfume, aoMudar, aoEditar }: Props) {
   const { codigo, ref, notas, oculto } = perfume;
-  const [escolhido, setEscolhido] = useState<Ml[]>([]);
-  const { rodando, erro, rodar } = useAcao(async (esgotado: Ml[]) =>
-    aoMudar(await mudarEsgotado(perfume, esgotado)),
-  );
-  // a chave muda no toque; se a gravação falhar, volta
-  const esgotado = rodando ? escolhido : perfume.esgotado;
-
-  const marcar = (ml: Ml, sim: boolean) => {
-    const novo = sim ? [...esgotado, ml] : esgotado.filter((tamanho) => tamanho !== ml);
-    setEscolhido(novo);
-    void rodar(novo);
-  };
-
+  const { esgotado, marcar, gravando, erro } = useEsgotado(perfume, aoMudar);
   return (
     <li className="perfume">
       <h2>
@@ -47,7 +31,7 @@ export function LinhaDePerfume({ perfume, aoMudar, aoEditar }: Props) {
             rotulo={`${ml} mL`}
             nome={`${codigo} ${ml} mL esgotado`}
             ligada={esgotado.includes(ml)}
-            ocupada={rodando}
+            ocupada={gravando}
             aoMudar={(sim) => marcar(ml, sim)}
           />
         ))}

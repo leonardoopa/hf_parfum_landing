@@ -1,56 +1,12 @@
-import { useState, type FormEvent } from "react";
-import { Botao } from "../../../visao/Botao";
-import { api } from "../../modelo/api";
-import { useFormulario } from "../../controle/formulario";
-import type { ErrosDe } from "../../modelo/tipos";
+import { useTrocaDeSenha } from "../../controle/telas/trocarSenha";
 import { Aviso } from "../pecas/Aviso";
 import { Campo } from "../pecas/Campo";
 import { Falha } from "../pecas/Falha";
+import { BotaoDeGravar } from "../pecas/Gravar";
 
-type Senhas = { atual: string; nova: string; repetida: string };
-
-const VAZIAS: Senhas = { atual: "", nova: "", repetida: "" };
-const MENOR_SENHA = 10;
-const MAIOR_SENHA = 200;
-
-function errosDas({ atual, nova, repetida }: Senhas): ErrosDe<Senhas> {
-  // conta letras como o servidor: um símbolo composto vale um, e não dois
-  const letras = [...nova].length;
-  const foraDosLimites = letras < MENOR_SENHA || letras > MAIOR_SENHA;
-  return {
-    ...(!atual && { atual: "Digite a senha atual." }),
-    ...(foraDosLimites && { nova: "Use de 10 a 200 caracteres." }),
-    ...(repetida !== nova && { repetida: "As duas senhas novas não são iguais." }),
-  };
-}
-
-/** As senhas ficam só na memória da tela, nunca no rascunho. */
 export function TrocarSenha() {
-  const [senhas, setSenhas] = useState(VAZIAS);
-  const [visiveis, setVisiveis] = useState(false);
-  const [pronto, setPronto] = useState(false);
-
-  const { idDoBotao, gravando, erros, falha, mudar, recusar, enviar } = useFormulario(
-    senhas,
-    setSenhas,
-    async ({ atual, nova }: Senhas) => {
-      await api.trocarSenha(atual, nova);
-      setSenhas(VAZIAS);
-      setVisiveis(false);
-      setPronto(true);
-    },
-  );
-
-  const digitar = (mudanca: Partial<Senhas>) => {
-    setPronto(false);
-    mudar(mudanca);
-  };
-  const salvar = (evento: FormEvent) => {
-    evento.preventDefault();
-    const novos = errosDas(senhas);
-    if (Object.keys(novos).length) recusar(novos);
-    else enviar(senhas);
-  };
+  const { senhas, erros, visiveis, pronto, gravacao, ...acoes } = useTrocaDeSenha();
+  const { alternarVisao, digitar, salvar } = acoes;
   const comuns = {
     type: visiveis ? "text" : "password",
     autoCapitalize: "none",
@@ -61,7 +17,7 @@ export function TrocarSenha() {
     <form aria-labelledby="titulo-senha" onSubmit={salvar} noValidate>
       <h2 id="titulo-senha">Trocar senha</h2>
       <input hidden readOnly name="usuario" autoComplete="username" value="HF Parfum" />
-      <div className="ajustes-senhas" inert={gravando}>
+      <div className="ajustes-senhas" inert={gravacao.gravando}>
         <Campo
           {...comuns}
           rotulo="Senha atual"
@@ -87,20 +43,13 @@ export function TrocarSenha() {
           aoMudar={(repetida) => digitar({ repetida })}
           erro={erros.repetida}
         />
-        <button
-          type="button"
-          className="em-texto"
-          aria-pressed={visiveis}
-          onClick={() => setVisiveis(!visiveis)}
-        >
+        <button type="button" className="em-texto" aria-pressed={visiveis} onClick={alternarVisao}>
           Mostrar senhas
         </button>
       </div>
-      {falha && <Falha texto={falha} />}
+      {gravacao.falha && <Falha texto={gravacao.falha} />}
       {pronto && <Aviso frase="Senha trocada. Nos outros aparelhos, entre de novo." />}
-      <Botao id={idDoBotao} type="submit" disabled={gravando}>
-        {falha ? "Tentar de novo" : "Trocar senha"}
-      </Botao>
+      <BotaoDeGravar gravacao={gravacao}>Trocar senha</BotaoDeGravar>
     </form>
   );
 }

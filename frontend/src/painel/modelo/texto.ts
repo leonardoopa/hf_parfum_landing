@@ -17,6 +17,10 @@ export const NOME_DO_ESTADO: Record<EstadoDoPedido, string> = {
   nao_fechou: "Não fechou",
 };
 
+/** O que veio do endereço da página, se for um dos nomes conhecidos. */
+export const umDe = <T extends string>(nomes: Record<T, string>, texto: string | null): T | null =>
+  (Object.keys(nomes) as T[]).find((nome) => nome === texto) ?? null;
+
 /** "1 venda", "1.200 vendas". */
 export function contar(quantos: number, um: string, varios = `${um}s`): string {
   return `${quantos.toLocaleString("pt-BR")} ${quantos === 1 ? um : varios}`;

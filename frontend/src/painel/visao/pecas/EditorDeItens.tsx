@@ -1,12 +1,11 @@
 import { useId, useRef, useState } from "react";
 import { filtrar } from "../../../modelo/busca";
-import { definir, mudar, unidades } from "../../../modelo/sacola";
+import { definir, mudar, TAMANHOS, unidades } from "../../../modelo/sacola";
 import type { Item, Ml, Perfume } from "../../../modelo/tipos";
 import { Quantidade } from "../../../visao/Quantidade";
 import { contarUnidades } from "../../modelo/texto";
 import "./EditorDeItens.css";
 
-const TAMANHOS: Ml[] = [100, 30];
 const SUGESTOES = 5;
 
 /** `ref` é opcional: sem ela, o nome vem de `perfumes`. */

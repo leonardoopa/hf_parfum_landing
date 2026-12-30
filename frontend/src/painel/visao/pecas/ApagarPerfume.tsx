@@ -1,10 +1,8 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Botao } from "../../../visao/Botao";
-import { api } from "../../modelo/api";
+import { useApagarPerfume } from "../../controle/pecas/apagarPerfume";
 import type { PerfumePainel } from "../../modelo/tipos";
-import { seConflito } from "../../modelo/cliente";
-import { useAcao } from "../../controle/acao";
 import "./ApagarPerfume.css";
 import { Falha } from "./Falha";
 
@@ -16,16 +14,11 @@ type Props = {
 };
 
 /** Apagar não tem volta, então pergunta antes. Com pedido ou venda, só dá para ocultar. */
-export function ApagarPerfume({ perfume: { codigo, usado }, aoApagar, aoOcultar }: Props) {
+export function ApagarPerfume({ perfume, aoApagar, aoOcultar }: Props) {
+  const { codigo } = perfume;
   const lugar = useRef<HTMLDivElement>(null);
-  const [emUso, setEmUso] = useState(usado);
   const [perguntando, setPerguntando] = useState(false);
-  const { rodando, erro, rodar } = useAcao(() =>
-    api
-      .excluirPerfume(codigo)
-      .then(aoApagar)
-      .catch(seConflito(() => setEmUso(true))),
-  );
+  const { emUso, rodando, erro, apagar } = useApagarPerfume(perfume, aoApagar);
 
   const perguntar = (sim: boolean) => {
     flushSync(() => setPerguntando(sim));
@@ -64,7 +57,7 @@ export function ApagarPerfume({ perfume: { codigo, usado }, aoApagar, aoOcultar 
       <Botao variante="contorno" disabled={rodando} onClick={() => perguntar(false)}>
         Cancelar
       </Botao>
-      <Botao variante="contorno" disabled={rodando} onClick={rodar}>
+      <Botao variante="contorno" disabled={rodando} onClick={apagar}>
         Apagar {codigo}
       </Botao>
     </div>

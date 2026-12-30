@@ -1,53 +1,20 @@
-import { useState } from "react";
-import { filtrar } from "../../../modelo/busca";
 import { Botao } from "../../../visao/Botao";
-import type { PerfumePainel } from "../../modelo/tipos";
+import { useTelaDePerfumes } from "../../controle/telas/perfumes";
+import { contar } from "../../modelo/texto";
 import { Aviso } from "../pecas/Aviso";
-import { Falha } from "../pecas/Falha";
+import { Espera } from "../pecas/Espera";
 import { LinhaDePerfume } from "../pecas/LinhaDePerfume";
 import { Topo } from "../pecas/Topo";
-import { usePerfumes } from "../../controle/perfumes";
-import { useRascunho } from "../../controle/rascunho";
-import { useAoVoltar } from "../../controle/aba";
-import { contar } from "../../modelo/texto";
 import { FormularioDePerfume } from "./FormularioDePerfume";
 import "./Perfumes.css";
 
-const NOVO = "novo";
-
 export function Perfumes() {
-  const { perfumes, erro, carregando, recarregar, colocar, tirar } = usePerfumes();
-  const [texto, setTexto] = useState("");
-  const [aviso, setAviso] = useState<string | null>(null);
-  /** O código do perfume no formulário, ou "novo". */
-  const [aberto, setAberto] = useRascunho<string | null>("perfume-aberto", () => null);
-  useAoVoltar(recarregar);
-
-  const editado = perfumes?.find(({ codigo }) => codigo === aberto) ?? null;
-  const achados = perfumes && filtrar(perfumes, { texto, genero: null });
-
-  const abrir = (qual: string) => {
-    setAviso(null);
-    setAberto(qual);
-  };
-  const terminar = (perfume: PerfumePainel) => {
-    colocar(perfume);
-    if (aberto === NOVO) {
-      setTexto("");
-      setAviso(`Perfume ${perfume.codigo} incluído.`);
-    }
-    setAberto(null);
-  };
-  const apagar = (codigo: string) => {
-    setAberto(null);
-    tirar(codigo);
-    setAviso(`Perfume ${codigo} apagado.`);
-  };
-
+  const { busca, achados, texto, digitar, aviso, colocar, ...formulario } = useTelaDePerfumes();
+  const { aberto, editado, incluir, editar, fechar, terminar, apagar } = formulario;
   return (
     <div className="perfumes">
       <Topo titulo="Perfumes">
-        <Botao onClick={() => abrir(NOVO)}>Novo perfume</Botao>
+        <Botao onClick={incluir}>Novo perfume</Botao>
       </Topo>
       <label className="campo">
         Procurar perfume
@@ -56,12 +23,11 @@ export function Perfumes() {
           autoComplete="off"
           spellCheck={false}
           value={texto}
-          onChange={(evento) => setTexto(evento.target.value)}
+          onChange={(evento) => digitar(evento.target.value)}
         />
       </label>
       {aviso && <Aviso key={aviso} frase={aviso} />}
-      {erro && <Falha texto={erro.mensagem} aoTentar={recarregar} />}
-      {!perfumes && carregando && <p className="carregando">Carregando…</p>}
+      <Espera busca={busca} />
       {achados && (
         <p className="perfumes-conta" role="status">
           {achados.length
@@ -75,15 +41,15 @@ export function Perfumes() {
             key={perfume.codigo}
             perfume={perfume}
             aoMudar={colocar}
-            aoEditar={abrir}
+            aoEditar={editar}
           />
         ))}
       </ul>
-      {(aberto === NOVO || editado) && (
+      {aberto && (
         <FormularioDePerfume
           key={aberto}
           perfume={editado}
-          aoFechar={() => setAberto(null)}
+          aoFechar={fechar}
           aoGravar={colocar}
           aoTerminar={terminar}
           aoApagar={apagar}

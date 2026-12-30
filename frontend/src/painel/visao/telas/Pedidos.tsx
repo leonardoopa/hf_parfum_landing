@@ -1,16 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Botao } from "../../../visao/Botao";
+import { filtrarPorEstado, useTelaDePedidos } from "../../controle/telas/pedidos";
 import type { EstadoDoPedido } from "../../modelo/tipos";
-import { useMarcacao } from "../../controle/marcacao";
 import { Desfazer } from "../pecas/Desfazer";
-import { Falha } from "../pecas/Falha";
+import { Espera } from "../pecas/Espera";
 import { LinhaDePedido } from "../pecas/LinhaDePedido";
 import { MostrarMais } from "../pecas/MostrarMais";
 import { Opcoes } from "../pecas/Opcoes";
-import { usePedidos } from "../../controle/pedidos";
-import { useAoVoltar } from "../../controle/aba";
-import { useAtrasado } from "../../controle/atraso";
-import { mudarParametro, useRota } from "../../controle/rotas";
 import { Conferencia } from "./Conferencia";
 import "./Pedidos.css";
 
@@ -27,11 +23,6 @@ const NO_VAZIO: Record<EstadoDoPedido, string> = {
   nao_fechou: " marcado como não fechou",
 };
 
-const lerEstado = (texto: string | null) =>
-  FILTROS.map(([valor]) => valor).find((valor) => valor && valor === texto) || null;
-
-const filtrarPor = (estado: string) => mudarParametro("estado", estado || null);
-
 function Vazio({ estado, busca }: { estado: EstadoDoPedido | null; busca: string }) {
   if (!estado && !busca) {
     return (
@@ -45,7 +36,7 @@ function Vazio({ estado, busca }: { estado: EstadoDoPedido | null; busca: string
     <div className="pedidos-vazio">
       <p>{`Nenhum pedido${estado ? NO_VAZIO[estado] : ""}${busca && ` com o código ${busca}`}.`}</p>
       {estado && busca && (
-        <Botao variante="contorno" onClick={() => filtrarPor("")}>
+        <Botao variante="contorno" onClick={() => filtrarPorEstado("")}>
           Procurar em todos
         </Botao>
       )}
@@ -72,7 +63,7 @@ type PropsDosFiltros = {
 function Filtros({ estado, texto, aoDigitar }: PropsDosFiltros) {
   return (
     <div className="pedidos-filtros">
-      <Opcoes rotulo="Mostrar" opcoes={FILTROS} valor={estado ?? ""} aoMudar={filtrarPor} />
+      <Opcoes rotulo="Mostrar" opcoes={FILTROS} valor={estado ?? ""} aoMudar={filtrarPorEstado} />
       <label className="campo">
         Procurar pelo código
         <input
@@ -89,28 +80,21 @@ function Filtros({ estado, texto, aoDigitar }: PropsDosFiltros) {
 }
 
 export function Pedidos() {
-  const estado = lerEstado(useRota().parametros.get("estado"));
-  const [texto, setTexto] = useState("");
-  const busca = useAtrasado(texto.trim().toUpperCase());
-  const lista = usePedidos(estado, busca);
-  const { itens, recarregar } = lista;
-  const { conferindo, conferir, marcado, aviso, ...marcacao } = useMarcacao(lista);
-  useAoVoltar(recarregar);
-
+  const { estado, texto, digitar, busca, lista, marcacao } = useTelaDePedidos();
+  const { conferindo, marcado, aviso } = marcacao;
   return (
     <div className="pedidos">
       <h1>Pedidos</h1>
-      <Filtros estado={estado} texto={texto} aoDigitar={setTexto} />
+      <Filtros estado={estado} texto={texto} aoDigitar={digitar} />
       {aviso && <Aviso frase={aviso} />}
-      {lista.erro && <Falha texto={lista.erro.mensagem} aoTentar={recarregar} />}
-      {!itens && lista.carregando && <p className="carregando">Carregando…</p>}
-      {itens && !itens.length && <Vazio estado={estado} busca={busca} />}
+      <Espera busca={lista} />
+      {lista.itens?.length === 0 && <Vazio estado={estado} busca={busca} />}
       <ul aria-label="Pedidos" aria-busy={lista.trocando}>
-        {itens?.map((pedido) => (
+        {lista.itens?.map((pedido) => (
           <LinhaDePedido
             key={pedido.id}
             pedido={pedido}
-            aoVender={conferir}
+            aoVender={marcacao.conferir}
             aoNaoFechar={marcacao.naoFechar}
             aoReabrir={marcacao.reabrir}
           />
@@ -120,7 +104,7 @@ export function Pedidos() {
       {conferindo && (
         <Conferencia
           pedido={conferindo}
-          aoFechar={() => conferir(null)}
+          aoFechar={() => marcacao.conferir(null)}
           aoVender={(venda) => marcacao.vender(conferindo, venda)}
           aoConflito={marcacao.avisarConflito}
         />
