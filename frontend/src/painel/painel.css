@@ -69,6 +69,12 @@ html {
   appearance: none;
 }
 
+/* a busca é redonda como a do site; o campo de formulário tem canto reto */
+.campo input[type="search"] {
+  padding-inline: 22px 12px;
+  border-radius: var(--toque);
+}
+
 /* o ícone do navegador e a data cabem em meia tela de 320 px */
 .campo input[type="date"] {
   min-width: 0;
