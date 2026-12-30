@@ -1,27 +1,16 @@
-"""Senha do dono e sessões do painel."""
+"""Entrada do dono e sessões do painel."""
 
 import hashlib
 import hmac
 import secrets
-import threading
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError
-
 from hf.modelo.dominio.erros import CredencialRecusada, ErroDeNegocio
 from hf.modelo.dominio.periodo import Relogio, agora
+from hf.modelo.servicos.senhas import confere, gerar_hash
 
 DURACAO_DA_SESSAO = timedelta(days=30)
-SENHA_MINIMA = 10
-SENHA_MAXIMA = 200
-
-_SENHAS = PasswordHasher()
-# Cada conta do argon2 ocupa 64 MiB.
-_VAGAS_DO_ARGON = threading.BoundedSemaphore(2)
-# Sem conta, a conferência gasta o mesmo trabalho de uma senha errada.
-_HASH_SEM_CONTA = _SENHAS.hash(secrets.token_urlsafe(32))
 
 
 class RepositorioContas(Protocol):
@@ -42,34 +31,6 @@ class RepositorioContas(Protocol):
     def apagar_vencidas(self, agora: datetime) -> None: ...
 
 
-def _em_bytes(senha: str) -> bytes:
-    # O JSON aceita meio par substituto, que o UTF-8 comum recusa com exceção.
-    return senha.encode("utf-8", "surrogatepass")
-
-
-def _legivel(senha: str) -> bool:
-    return not any("\ud800" <= letra <= "\udfff" for letra in senha)
-
-
-def _confere(senha_hash: str, senha: str) -> bool:
-    try:
-        with _VAGAS_DO_ARGON:
-            return _SENHAS.verify(senha_hash, _em_bytes(senha))
-    except VerificationError:
-        return False
-
-
-def _gerar_hash(senha: str) -> str:
-    if not SENHA_MINIMA <= len(senha) <= SENHA_MAXIMA:
-        raise ErroDeNegocio(
-            f"A senha precisa ter entre {SENHA_MINIMA} e {SENHA_MAXIMA} caracteres.", campo="nova"
-        )
-    if not _legivel(senha):
-        raise ErroDeNegocio("A senha tem um caractere que não dá para ler.", campo="nova")
-    with _VAGAS_DO_ARGON:
-        return _SENHAS.hash(senha)
-
-
 def _senha_errada() -> CredencialRecusada:
     return CredencialRecusada("Senha errada.", campo="senha")
 
@@ -86,7 +47,7 @@ class ServicoAcesso:
 
     def definir_senha(self, senha: str) -> None:
         """Cria a conta ou troca a senha, e encerra todas as sessões."""
-        self._contas.gravar_senha(_gerar_hash(senha))
+        self._contas.gravar_senha(gerar_hash(senha))
 
     def entrar(self, senha: str) -> str:
         """Devolve o token da sessão nova. O banco só guarda o HMAC dele."""
@@ -113,13 +74,12 @@ class ServicoAcesso:
         verificada = self._hash_que_confere(atual)
         if verificada is None:
             raise _atual_nao_confere()
-        if not self._contas.trocar_senha(verificada, _gerar_hash(nova), self._resumo(token)):
+        if not self._contas.trocar_senha(verificada, gerar_hash(nova), self._resumo(token)):
             raise _atual_nao_confere()
 
     def _hash_que_confere(self, senha: str) -> str | None:
         guardado = self._contas.senha_hash()
-        confere = _confere(guardado or _HASH_SEM_CONTA, senha)
-        return guardado if confere else None
+        return guardado if confere(guardado, senha) else None
 
     def _resumo(self, token: str) -> str:
         return hmac.new(self._chave, token.encode(), hashlib.sha256).hexdigest()

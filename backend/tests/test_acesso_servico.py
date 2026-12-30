@@ -138,7 +138,7 @@ def test_no_maximo_duas_conferencias_de_senha_juntas(
 ) -> None:
     argon = ArgonLento()
     servico.definir_senha("a" * 12)
-    monkeypatch.setattr("hf.modelo.servicos.acesso._SENHAS", argon)
+    monkeypatch.setattr("hf.modelo.servicos.senhas._SENHAS", argon)
 
     with ThreadPoolExecutor(6) as juntas:
         list(juntas.map(servico.entrar, ["a" * 12] * 6))
