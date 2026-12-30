@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useSyncExternalStore, type MouseEvent } from "react";
 
 export const TELAS = {
   resumo: { nome: "Resumo", caminho: "/painel" },
@@ -42,6 +42,16 @@ export function irPara(endereco: string) {
   if (telaDe(window.location.pathname) === anterior) return;
   window.scrollTo({ top: 0, behavior: "instant" });
   document.querySelector("main")?.focus({ preventScroll: true });
+}
+
+/** Quando a pessoa volta ou avança no histórico e a tela continua aberta. */
+export function useNoHistorico(acao: () => void) {
+  const agir = useEffectEvent(acao);
+  useEffect(() => {
+    const andou = () => agir();
+    window.addEventListener("popstate", andou);
+    return () => window.removeEventListener("popstate", andou);
+  }, []);
 }
 
 /** Muda um parâmetro da tela atual sem criar uma volta no histórico. */

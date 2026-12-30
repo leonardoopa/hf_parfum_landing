@@ -5,6 +5,7 @@ import { fechar, type Conferencia } from "./fechamento";
 import type { ErrosDe } from "./formulario";
 import { juntar, useLista, type Colecao, type Paginas } from "./lista";
 import type { Periodo } from "./periodo";
+import { descartarRascunhos } from "./rascunho";
 import { escreverValor } from "./valor";
 
 /** O que está no formulário de venda. `chave` acompanha a venda nova até ela ser gravada. */
@@ -19,6 +20,11 @@ export const novoLancamento = (hoje: string): Lancamento => ({
   canal: null,
   chave: novoId(),
 });
+
+/** A chave da venda abandonada não pode acompanhar a próxima, ou gravaria uma por cima da outra. */
+export const abandonarVendas = () => descartarRascunhos("venda-");
+// voltar no navegador tira o formulário da tela sem passar por Fechar
+window.addEventListener("popstate", abandonarVendas);
 
 export const lancamentoDe = ({ itens, tipo, valor, data, observacao, canal }: Venda) => ({
   ...novoLancamento(data),

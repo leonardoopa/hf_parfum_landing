@@ -1,13 +1,13 @@
 import { useState, type CSSProperties } from "react";
 import { reais } from "../../dominio/dinheiro";
-import { Botao } from "../../ui/Botao";
 import { api, type Resumo as Numeros } from "../api";
 import { Barras } from "../pecas/Barras";
 import { Falha } from "../pecas/Falha";
+import { NovaVenda } from "../pecas/NovaVenda";
 import { Periodo } from "../pecas/Periodo";
 import { periodoDe, porExtenso } from "../periodo";
 import { useAoVoltar, useCarregamento } from "../requisicoes";
-import { navegar, NOVA_VENDA, PEDIDOS_AGUARDANDO } from "../rotas";
+import { navegar, PEDIDOS_AGUARDANDO } from "../rotas";
 import { contar, contarUnidades, NOME_DO_CANAL, NOME_DO_TIPO } from "../texto";
 import "./Resumo.css";
 
@@ -34,9 +34,7 @@ function SemVenda({ periodo }: { periodo: string }) {
       <h2>Nenhuma venda neste período.</h2>
       <p className="total-periodo">{periodo}</p>
       <p>Vendeu fora do site? Lance a venda para ela entrar no total.</p>
-      <Botao href={NOVA_VENDA} onClick={navegar}>
-        Nova venda
-      </Botao>
+      <NovaVenda />
     </section>
   );
 }

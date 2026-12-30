@@ -167,6 +167,94 @@ test("recarregar a página mantém a venda nova, e fechar descarta", async () =>
   expect(api.banco.vendas).toHaveLength(0);
 });
 
+/** O botão Voltar do navegador, ou o gesto de voltar do celular. */
+const voltar = () =>
+  act(async () => {
+    const voltou = new Promise((pronto) =>
+      window.addEventListener("popstate", pronto, { once: true }),
+    );
+    window.history.back();
+    await voltou;
+  });
+
+const abrirNova = () => userEvent.click(screen.getByRole("link", { name: "Nova venda" }));
+
+async function preencher(perfume: string, tamanho: string) {
+  await dialogo("Nova venda");
+  await acrescentar(perfume, tamanho);
+  await userEvent.click((await dialogo("Nova venda")).getByRole("button", { name: "Feira" }));
+}
+
+test.each(["/painel", "/painel/vendas"])(
+  "voltar de %s depois de uma resposta perdida não mistura a próxima venda com a anterior",
+  async (origem) => {
+    const api = abrirPainel(origem);
+    await waitFor(abrirNova);
+    await preencher("sauvage", "HF05 100 mL");
+    api.falhar("POST /vendas", "resposta perdida");
+    await tocar("Salvar venda");
+    await screen.findByText("Não houve resposta. Confira a internet e tente de novo.");
+
+    await voltar();
+    await semFormulario();
+    expect(sessionStorage).toHaveLength(0);
+    if (origem === "/painel/vendas") await linha("R$ 120");
+    await userEvent.click(await screen.findByRole("link", { name: "Vendas" }));
+    await linha("R$ 120");
+    await abrirNova();
+    await dialogo("Nova venda");
+    expect(screen.queryByLabelText("Quantidade de HF05 100 mL")).toBeNull();
+    await preencher("sauvage", "HF05 30 mL");
+    await tocar("Salvar venda");
+
+    await linha("R$ 50");
+    expect(valores()).toEqual(["R$ 50", "R$ 120"]);
+    const [primeira, segunda] = enviadas(api);
+    expect(segunda!.chave).not.toBe(primeira!.chave);
+  },
+);
+
+test("Nova venda começa vazia, mesmo com o rascunho de uma página abandonada", async () => {
+  let api = await abrirPreenchida();
+  const abandonada = sessionStorage.getItem("hf:rascunho:venda-nova");
+  cleanup();
+  api = abrirPainel("/painel/vendas", api.banco);
+
+  await waitFor(abrirNova);
+  await dialogo("Nova venda");
+
+  expect(abandonada).toContain("HF05");
+  expect(screen.queryByLabelText("Quantidade de HF05 100 mL")).toBeNull();
+  expect(enviadas(api)).toHaveLength(0);
+});
+
+test("fechar depois de uma resposta perdida mostra a venda que foi gravada", async () => {
+  const api = await abrirPreenchida();
+  expect(valores()).toEqual([]);
+  api.falhar("POST /vendas", "resposta perdida");
+  await tocar("Salvar venda");
+  await screen.findByText("Não houve resposta. Confira a internet e tente de novo.");
+
+  await tocar("Fechar");
+
+  await linha("R$ 240");
+  expect(valores()).toEqual(["R$ 240"]);
+});
+
+test("voltar com uma edição aberta fecha e descarta a edição", async () => {
+  abrirPainel("/painel", { vendas: [novaVenda()] });
+  await userEvent.click(await screen.findByRole("link", { name: "Vendas" }));
+  await naLinha("R$ 240", "Editar");
+  await digitar("Valor da venda", "99");
+
+  await voltar();
+  await userEvent.click(await screen.findByRole("link", { name: "Vendas" }));
+
+  await linha("R$ 240");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(sessionStorage).toHaveLength(0);
+});
+
 test("recarregar a página mantém a edição aberta, mesmo fora da primeira página", async () => {
   const vendas = Array.from({ length: 31 }, (_, i) => novaVenda({ id: i + 1, valor: 1000 + i }));
   let api = abrirPainel("/painel/vendas", { vendas });

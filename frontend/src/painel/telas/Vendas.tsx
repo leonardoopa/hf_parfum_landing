@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { Botao } from "../../ui/Botao";
 import type { Canal, Venda } from "../api";
 import { useMudancas } from "../mudancas";
 import { Desfazer } from "../pecas/Desfazer";
 import { Falha } from "../pecas/Falha";
 import { LinhaDeVenda } from "../pecas/LinhaDeVenda";
 import { MostrarMais } from "../pecas/MostrarMais";
+import { NovaVenda } from "../pecas/NovaVenda";
 import { Opcoes } from "../pecas/Opcoes";
 import { Periodo } from "../pecas/Periodo";
 import { Topo } from "../pecas/Topo";
 import { periodoDe, porExtenso } from "../periodo";
 import { useRascunho } from "../rascunho";
 import { useAoVoltar } from "../requisicoes";
-import { mudarParametro, navegar, NOVA_VENDA, useRota } from "../rotas";
+import { mudarParametro, useNoHistorico, useRota } from "../rotas";
 import { NOME_DO_CANAL } from "../texto";
 import { useVendas } from "../vendas";
 import { FormularioDeVenda } from "./FormularioDeVenda";
@@ -38,13 +38,20 @@ export function Vendas() {
 
   const aberta = nova ? null : editando;
   const fechar = () => (nova ? mudarParametro("nova", null) : setEditando(null));
+  // sem resposta ao salvar, a venda pode ter sido gravada: a lista precisa mostrar
+  const desistir = () => {
+    fechar();
+    recarregar();
+  };
+  useNoHistorico(() => {
+    setEditando(null);
+    recarregar();
+  });
 
   return (
     <div className="vendas">
       <Topo titulo="Vendas">
-        <Botao href={NOVA_VENDA} onClick={navegar}>
-          Nova venda
-        </Botao>
+        <NovaVenda />
       </Topo>
       <div className="vendas-filtros">
         <Periodo valor={periodo} aoMudar={setPeriodo} />
@@ -73,7 +80,7 @@ export function Vendas() {
         <FormularioDeVenda
           key={aberta?.id ?? "nova"}
           venda={aberta}
-          aoFechar={fechar}
+          aoFechar={desistir}
           aoSalvar={(salva) => {
             fechar();
             salvar(salva, aberta);
