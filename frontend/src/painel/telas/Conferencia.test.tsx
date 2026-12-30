@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-test("vendido abre conferência; varejo vem com valor, atacado vem vazio e obrigatório", async () => {
+test("vendido abre conferência; varejo vem com valor, atacado com 30 mL vem vazio e obrigatório", async () => {
   const api = abrirPainel("/painel/pedidos", { pedidos: [varejo, atacado] });
 
   await conferir("K7P2");
@@ -84,14 +84,15 @@ test("mudar item no varejo sugere novo valor, sem apagar o que o dono digitou", 
   expect(campo("Valor da venda").value).toBe("480");
 });
 
-test("ao passar de 9 unidades vira atacado, e o valor sugerido some", async () => {
+test("ao passar de 9 unidades vira atacado, com o preço de atacado", async () => {
   abrirPainel("/painel/pedidos", { pedidos: [varejo] });
   await conferir("K7P2");
 
   await digitar("Quantidade de HF05 100 mL", "10");
 
   expect(botao("Atacado").getAttribute("aria-pressed")).toBe("true");
-  expect(campo("Valor da venda").value).toBe("");
+  expect(campo("Valor da venda").value).toBe("599");
+  expect(screen.getByText(/É o preço do site\. Se combinaram outro valor/)).toBeTruthy();
   await tocar("Varejo");
   expect(campo("Valor da venda").value).toBe("1.200");
 });

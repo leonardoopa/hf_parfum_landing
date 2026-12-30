@@ -43,7 +43,7 @@ test("nova venda sugere valor e tipo, e o dono pode mudar", async () => {
 
   await digitar("Quantidade de HF05 100 mL", "10");
   expect(botao("Atacado").getAttribute("aria-pressed")).toBe("true");
-  expect(campo("Valor da venda").value).toBe("");
+  expect(campo("Valor da venda").value).toBe("599");
   expect(screen.queryByRole("button", { name: /^Usar R\$/ })).toBeNull();
 
   await tocar("Varejo");

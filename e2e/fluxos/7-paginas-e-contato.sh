@@ -16,7 +16,7 @@ abrir_navegador
 [ "$TELA" = computador ] || navegador set viewport 360 640 >/dev/null
 abrir /
 conferir_folga "abertura"
-conferir_balao "Oi, HF! Vim pelo site e quero tirar uma dúvida."
+conferir_balao "Olá, HF Parfum! Estou vendo os perfumes no site e tenho uma dúvida:"
 contem "abertura" "$(texto_de main)" "+50 mil clientes atendidos"
 
 igual "perfumes na página 1" 12 "$(cartoes)"
@@ -42,4 +42,4 @@ nao_contem "texto do site" "$(navegador eval "document.body.innerText.toLowerCas
 clicar link "Quero revender"
 esperar_texto "Seja um revendedor."
 conferir_folga "atacado"
-conferir_balao "Oi, HF! Vim pelo site e quero ser um revendedor."
+conferir_balao "Olá, HF Parfum! Vi o atacado no site e quero ser um revendedor. Como eu começo?"

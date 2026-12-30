@@ -1,0 +1,36 @@
+/* o preço é o motivo de revender: o maior número da página */
+.preco-atacado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.preco-atacado b {
+  color: var(--br);
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.preco-atacado span {
+  max-width: 8em;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+@media (max-width: 760px) {
+  .preco-atacado {
+    gap: 12px;
+  }
+
+  /* em 360 px a legenda ainda cabe em duas linhas, dentro da moldura da chamada */
+  .preco-atacado b {
+    font-size: clamp(42px, 11.7vw, 48px);
+  }
+
+  .preco-atacado span {
+    font-size: clamp(15px, 4.1vw, 16px);
+  }
+}

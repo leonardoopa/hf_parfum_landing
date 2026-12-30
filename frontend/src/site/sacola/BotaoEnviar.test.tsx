@@ -47,7 +47,7 @@ test("enviar é um link com o pedido e registra uma vez", async () => {
   await clicar("pôr");
   expect(enviar().href).toMatch(/^https:\/\/wa\.me\/5581999030349\?text=/);
   expect(enviar().target).toBe("_blank");
-  expect(mensagem()).toContain("HF05 (ref. Sauvage Dior), 100 mL: 2\n\nTotal: R$ 260");
+  expect(mensagem()).toContain("2x HF05, ref. Sauvage Dior\n\n*Total: R$ 260*");
 
   await userEvent.click(enviar());
 
@@ -58,15 +58,14 @@ test("enviar é um link com o pedido e registra uma vez", async () => {
   expect(mensagem()).toContain(`Pedido ${registro.codigo}`);
 });
 
-test("no atacado, o link e o registro vão sem valor", async () => {
+test("no atacado com 30 mL, o registro vai sem total, porque falta combinar", async () => {
   abrir();
   await clicar("pôr");
   await clicar("pôr mais");
 
   await userEvent.click(enviar());
 
-  expect(mensagem()).toContain("Total: 10 unidades. Pode me passar o valor por unidade?");
-  expect(mensagem()).not.toContain("R$");
+  expect(mensagem()).toContain("*Total: R$ 119,80 + 30 mL* (10 unidades)");
   expect(registros()[0].total).toBeNull();
 });
 

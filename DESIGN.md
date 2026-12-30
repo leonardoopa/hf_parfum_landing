@@ -72,7 +72,10 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 
 Frases curtas, em português do dia a dia. Botão diz o que acontece: "Enviar pelo WhatsApp",
 "Confirmar venda". Erro diz o que houve e o que fazer. Preço de varejo aparece na página de
-Cliente; na de Atacado não aparece preço nenhum.
+Cliente; na de Atacado, só o de atacado. Tamanho sem preço de atacado diz "A combinar".
+
+A mensagem do WhatsApp agrupa por tamanho, com o preço no título do grupo, total em negrito, uma
+pergunta para a loja responder e o código do pedido na última linha.
 
 ## Painel
 

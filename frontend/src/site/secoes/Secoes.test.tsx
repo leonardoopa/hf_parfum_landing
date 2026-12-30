@@ -48,7 +48,9 @@ test("as telas do celular seguem as regras de verdade", () => {
     { codigo: "HF05", ml: 100 as const, qtd: 2 },
     { codigo: "HF22", ml: 30 as const, qtd: 1 },
   ];
-  expect(conversa!.textContent).toContain(mensagemDoPedido(pedido, catalogo, "K7P2"));
+  const mensagem = mensagemDoPedido(pedido, catalogo, "K7P2");
+  expect(conversa!.textContent).toContain(mensagem.replaceAll("*", ""));
+  expect(conversa!.querySelector(".tela-mensagem b")!.textContent).toBe("100 mL");
 });
 
 test("o exemplo continua de pé quando o dono oculta os perfumes dele", () => {
@@ -59,19 +61,19 @@ test("o exemplo continua de pé quando o dono oculta os perfumes dele", () => {
 
   expect(busca!.textContent).toContain("one million");
   expect(busca!.textContent).toContain("HF01");
-  expect(conversa!.textContent).toContain("HF01 (ref. One Million), 100 mL: 2");
+  expect(conversa!.textContent).toContain("2x HF01, ref. One Million");
 });
 
 const linkDe = (name: string | RegExp) => screen.getByRole<HTMLAnchorElement>("link", { name });
 
-test("a chamada convida a revender, sem preço, e leva a /atacado", async () => {
+test("a chamada convida a revender, com o preço, e leva a /atacado", async () => {
   vi.stubGlobal("scrollTo", vi.fn());
   mostrar(<ChamadaAtacado />, { ...catalogo, minimo_atacado: 12 });
   expect(screen.getByRole("heading", { name: "Seja um revendedor." })).toBeTruthy();
   const texto = screen.getByRole("region").textContent;
   expect(texto).toContain("A partir de 12 unidades, temos um preço agressivo para você.");
   expect(texto).toContain("A melhor margem de lucro do mercado.");
-  expect(texto).not.toContain("R$");
+  expect(texto).toContain("R$ 59,90 cada perfume de 100 mL");
 
   await userEvent.click(linkDe("Quero revender"));
 
@@ -138,7 +140,7 @@ test("dúvidas usam os preços e o mínimo do catálogo", () => {
   expect(precos.textContent).toContain("30 mL por R$ 55,50");
   const atacado = screen.getByText("Como eu viro revendedor?").closest("details")!;
   expect(atacado.textContent).toContain("A partir de 12 unidades");
-  expect(atacado.textContent).not.toContain("R$");
+  expect(atacado.textContent).toContain("100 mL por R$ 59,90. O valor do 30 mL a loja informa");
 });
 
 // Enter e espaço num summary viram clique no navegador; o jsdom só faz a parte do clique

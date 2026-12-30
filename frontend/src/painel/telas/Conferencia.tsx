@@ -1,8 +1,7 @@
 import { useState } from "react";
-import type { Precos } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
 import { api, type Fechamento, type Pedido, type Venda } from "../api";
-import { fechar, SEM_PRECOS, type Conferencia as Dados } from "../fechamento";
+import { fechar, tabelasDe, type Conferencia as Dados, type Tabelas } from "../fechamento";
 import { useFormulario } from "../formulario";
 import { Observacao, TipoEData, ValorDaVenda } from "../pecas/CamposDaVenda";
 import { EditorDeItens } from "../pecas/EditorDeItens";
@@ -13,10 +12,10 @@ import { seConflito, useCarregamento } from "../requisicoes";
 import { avisoDeTotal } from "../texto";
 import "./Conferencia.css";
 
-/** Vale o preço da época do pedido. O atual serve só para o tamanho que ele não tinha. */
-function precosPara(pedido: Pedido, atuais: Precos = SEM_PRECOS): Precos {
-  const daEpoca = Object.fromEntries(pedido.itens.map(({ ml, preco }) => [ml, preco]));
-  return { ...atuais, ...daEpoca };
+/** No varejo vale o preço da época do pedido. O atual serve só para o tamanho que ele não tinha. */
+function daEpoca(pedido: Pedido, atuais: Tabelas): Tabelas {
+  const precos = Object.fromEntries(pedido.itens.map(({ ml, preco }) => [ml, preco]));
+  return { ...atuais, varejo: { ...atuais.varejo, ...precos } };
 }
 
 /** A venda é do dia em que o dono a fecha, não do dia em que o pedido chegou. */
@@ -45,12 +44,12 @@ export function Conferencia({ pedido, aoFechar, aoVender, aoConflito }: Props) {
     (fechamento: Fechamento) =>
       api.marcarVendido(pedido.id, fechamento).then(aoVender).catch(seConflito(aoConflito)),
   );
-  const precos = precosPara(pedido, catalogo.dados?.precos);
+  const tabelas = daEpoca(pedido, tabelasDe(catalogo.dados));
   const aviso = avisoDeTotal(pedido);
   const campos = { dados, erros, mudar };
 
   const confirmar = () => {
-    const { fechamento, erros: novos } = fechar(dados, precos, diaDe(new Date()));
+    const { fechamento, erros: novos } = fechar(dados, tabelas, diaDe(new Date()));
     if (fechamento) enviar(fechamento);
     else recusar(novos);
   };
@@ -71,7 +70,7 @@ export function Conferencia({ pedido, aoFechar, aoVender, aoConflito }: Props) {
       }
     >
       {aviso && <p className="conferencia-aviso">{aviso}</p>}
-      <ValorDaVenda {...campos} precos={precos} />
+      <ValorDaVenda {...campos} tabelas={tabelas} />
       <EditorDeItens
         itens={dados.itens}
         // o valor sugerido muda junto, e o erro dele deixa de valer

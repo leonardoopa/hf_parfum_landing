@@ -40,9 +40,9 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 - 52 perfumes: 29 masculinos (HF01 a HF16, HF41 a HF53) e 23 femininos (HF18 a HF40). Não existe HF17 no catálogo.
 - Cada perfume tem código, referência e duas características olfativas.
 - Varejo: 100 mL por R$ 130, 30 mL por R$ 50, desde 30/12/2026. Preço visível.
-- Atacado: a partir de 10 unidades. Preço só no WhatsApp, para não expor a margem do revendedor.
+- Atacado: a partir de 10 unidades, 100 mL por R$ 59,90 cada, visível no site desde 30/12/2026. O valor do 30 mL fica a combinar no WhatsApp, até o dono informar.
 - Fora do escopo: pagamento no site, login de cliente, cálculo de frete.
-- As 10 unidades podem misturar perfumes e tamanhos. O dono informa o valor por unidade na conversa. A página pode dizer que o preço de atacado é melhor, sem mostrar valor.
+- As 10 unidades podem misturar perfumes e tamanhos. O preço de atacado fica no código, em `backend/hf/dominio/catalogo.py`; o de varejo, em Ajustes.
 - WhatsApp que recebe os pedidos: +55 81 99903-0349.
 - Em aberto: hospedagem e domínio.
 - `hfparfum.com`, link da bio, venceu em 25/10/2026 e não resolve (verificado em 27/12/2026).
@@ -77,5 +77,5 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 1. O nome que o cliente conhece leva ao código HF em um passo.
 2. Todo caminho termina em um pedido pronto no WhatsApp.
 3. O cliente recebe o frasco que viu.
-4. Preço de varejo aparece sempre. Preço de atacado, nunca.
+4. O preço certo para cada pedido: o de varejo até 9 unidades, o de atacado a partir de 10. O que falta combinar é dito com todas as letras.
 5. O painel só chama de venda o que o dono confirmou.

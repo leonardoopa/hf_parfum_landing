@@ -1,6 +1,6 @@
 import { Botao } from "../../ui/Botao";
 import { api, type Canal, type Venda, type VendaEditada } from "../api";
-import { SEM_PRECOS } from "../fechamento";
+import { tabelasDe } from "../fechamento";
 import { useFormulario } from "../formulario";
 import { Observacao, TipoEData, ValorDaVenda } from "../pecas/CamposDaVenda";
 import { EditorDeItens } from "../pecas/EditorDeItens";
@@ -57,7 +57,7 @@ export function FormularioDeVenda({ venda, aoFechar, aoSalvar }: Props) {
     venda ? lancamentoDe(venda) : novoLancamento(hoje),
   );
   const catalogo = useCarregamento("perfumes", api.perfumes);
-  const precos = catalogo.dados?.precos ?? SEM_PRECOS;
+  const tabelas = tabelasDe(catalogo.dados);
 
   const gravar = (editada: VendaEditada) =>
     venda ? api.editarVenda(venda.id, editada) : lancar(editada, dados.chave);
@@ -72,7 +72,7 @@ export function FormularioDeVenda({ venda, aoFechar, aoSalvar }: Props) {
   );
 
   const salvar = () => {
-    const { venda: pronta, erros: novos } = fecharLancamento(dados, precos, hoje);
+    const { venda: pronta, erros: novos } = fecharLancamento(dados, tabelas, hoje);
     if (pronta) enviar(pronta);
     else recusar(novos);
   };
@@ -104,7 +104,7 @@ export function FormularioDeVenda({ venda, aoFechar, aoSalvar }: Props) {
         erro={erros.itens}
       />
       {catalogo.erro && <Falha texto={catalogo.erro.mensagem} aoTentar={catalogo.recarregar} />}
-      <ValorDaVenda {...campos} precos={precos} />
+      <ValorDaVenda {...campos} tabelas={tabelas} />
       <CampoCanal
         venda={venda}
         valor={dados.canal}

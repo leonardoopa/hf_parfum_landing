@@ -1,12 +1,12 @@
 import { useId } from "react";
 import { reais } from "../../dominio/dinheiro";
-import type { Precos } from "../../dominio/tipos";
 import {
   tipoAtual,
   valorEscrito,
   valorSugerido,
   type Conferencia,
   type Erros,
+  type Tabelas,
 } from "../fechamento";
 import { diaDe, PRIMEIRO_DIA } from "../periodo";
 import { NOME_DO_TIPO } from "../texto";
@@ -27,9 +27,9 @@ type Props = {
   mudar: (mudanca: Partial<Conferencia>) => void;
 };
 
-export function ValorDaVenda({ dados, erros, mudar, precos }: Props & { precos: Precos }) {
-  const escrito = valorEscrito(dados, precos);
-  const sugerido = valorSugerido(dados, precos);
+export function ValorDaVenda({ dados, erros, mudar, tabelas }: Props & { tabelas: Tabelas }) {
+  const escrito = valorEscrito(dados, tabelas);
+  const sugerido = valorSugerido(dados, tabelas);
   return (
     <CampoValor
       rotulo="Valor da venda"
@@ -47,7 +47,11 @@ export function ValorDaVenda({ dados, erros, mudar, precos }: Props & { precos: 
         </button>
       )}
       {tipoAtual(dados) === "atacado" && !erros.valor && (
-        <p>No atacado, digite o valor que vocês combinaram.</p>
+        <p>
+          {sugerido === null
+            ? "No atacado, digite o valor que vocês combinaram."
+            : "É o preço do site. Se combinaram outro valor, mude aqui."}
+        </p>
       )}
     </CampoValor>
   );

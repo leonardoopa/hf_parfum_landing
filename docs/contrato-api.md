@@ -21,6 +21,7 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
   "minimo_atacado": 10,
   "originais": true,
   "precos": {"100": 12000, "30": 5000},
+  "precos_atacado": {"100": 5990},
   "perfumes": [
     {"codigo": "HF05", "ref": "Sauvage Dior", "notas": "Fresco, versátil", "genero": "m", "esgotado": [30], "foto": "/fotos/HF05-1a2b3c4d.webp"}
   ]
@@ -28,6 +29,7 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
 ```
 
 - Perfume oculto não aparece. `foto` é `null` sem foto, e sempre `null` com `originais: false`.
+- `precos_atacado` vale a partir de `minimo_atacado` unidades. O tamanho que falta tem o valor combinado na conversa.
 - A mesma estrutura vem dentro do HTML, em `<script id="dados" type="application/json">`. Em desenvolvimento, sem esse elemento, o site busca esta rota.
 
 ### `POST /api/pedidos`
@@ -36,12 +38,11 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
 {"id": "6f1c0e5e-6d7b-4f0c-9a3e-0f5b7c1d2e3f", "codigo": "K7P2", "total": 29000, "itens": [{"codigo": "HF05", "ml": 100, "qtd": 2}]}
 ```
 
-- `total` é o que o visitante viu, ou `null` no atacado.
+- `total` é o que o visitante viu, ou `null` no atacado com um tamanho fora de `precos_atacado`.
 - `codigo` tem 4 caracteres de `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
 - `201 {"codigo": "K7P2"}` quando cria. `200` com o mesmo corpo se o `id` já existe, sem criar outro.
 - `422` para item inexistente, `qtd` fora de 1 a 999, lista vazia ou com mais de 200 itens. Itens iguais são somados. Perfume oculto ou esgotado é aceito, porque o visitante podia estar com a página antiga.
 - `413` acima de 64 KB. `429` acima de 60 pedidos em 10 minutos por endereço.
-- Nunca devolve preço de atacado, nem informa que ele existe em campo algum.
 
 ### `GET /saude`
 
@@ -69,7 +70,7 @@ Corpo de até 256 KB em todas as rotas do painel, menos o envio de foto, que tem
 | `PUT /api/painel/vendas/{id}` | `NovaVenda` sem `chave` | `200 Venda`. Venda do site envia `canal: "site"`, que não muda |
 | `DELETE /api/painel/vendas/{id}` | | `204`. Venda de pedido devolve o pedido para `aguardando` |
 | `POST /api/painel/vendas/{id}/restaurar` | | `200 Venda`, `409` se o pedido ganhou outra venda |
-| `GET /api/painel/perfumes` | | `{"precos": {"100": 12000, "30": 5000}, "perfumes": [PerfumePainel]}` |
+| `GET /api/painel/perfumes` | | `{"precos": {"100": 12000, "30": 5000}, "precos_atacado": {"100": 5990}, "perfumes": [PerfumePainel]}` |
 | `POST /api/painel/perfumes` | `{"codigo", "ref", "notas", "genero"}` | `201 PerfumePainel`, `409` se o código existe |
 | `PUT /api/painel/perfumes/{codigo}` | `{"ref", "notas", "genero", "esgotado": [30], "oculto": false}` | `200 PerfumePainel` |
 | `DELETE /api/painel/perfumes/{codigo}` | | `204`, `409` se tem pedido ou venda |
@@ -85,7 +86,7 @@ type ItemComRef = Item & { ref: string };
 
 type Pedido = {
   id: number; codigo: string; tipo: Tipo; estado: "aguardando" | "vendido" | "nao_fechou";
-  total: number | null;        // calculado pelo servidor, null no atacado
+  total: number | null;        // calculado pelo servidor, null se falta combinar o valor de um tamanho
   total_visto: number | null;  // o que o visitante viu
   divergente: boolean;         // os dois acima são diferentes
   criado_em: string; venda_id: number | null;

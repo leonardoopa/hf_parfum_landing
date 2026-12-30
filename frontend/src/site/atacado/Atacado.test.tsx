@@ -93,23 +93,29 @@ test("convida a revender", () => {
       "A partir de 10 unidades, temos um preço agressivo para você, com a melhor margem de lucro do mercado.",
     ),
   ).toBeTruthy();
+  expect(screen.getByText("R$ 59,90").parentElement!.textContent).toBe(
+    "R$ 59,90 cada perfume de 100 mL",
+  );
   expect(
-    screen.getByText(
-      "Misture perfumes e tamanhos: a loja informa o valor por unidade no WhatsApp.",
-    ),
+    screen.getByText("Misture perfumes e tamanhos. O valor do 30 mL a loja informa no WhatsApp."),
   ).toBeTruthy();
 });
 
-test("nenhum preço na página", async () => {
-  const { container } = abrir();
-  expect(container.textContent).not.toContain("R$");
-
+test("com 10 unidades o resumo mostra o total, sem esconder o que falta combinar", async () => {
+  abrir();
   await digitar("HF05", 100, "9");
-  expect(container.textContent).not.toContain("R$");
+  expect(contagem()).not.toContain("R$");
 
   await digitar("HF22", 30, "1");
-  expect(contagem()).toContain("10 unidades");
-  expect(container.textContent).not.toContain("R$");
+  expect(contagem()).toBe("10 unidades R$ 539,10 + 30 mL");
+
+  await digitar("HF22", 30, "0");
+  await digitar("HF05", 100, "10");
+  expect(contagem()).toBe("10 unidades R$ 599");
+
+  await digitar("HF05", 100, "0");
+  await digitar("HF22", 30, "10");
+  expect(contagem()).toBe("10 unidades A combinar");
 });
 
 test("enviar só libera com 10", async () => {
@@ -123,9 +129,8 @@ test("enviar só libera com 10", async () => {
 
   await digitar("HF22", 30, "1");
 
-  expect(resumo().getByText("Pronto para enviar.")).toBeTruthy();
-  expect(mensagem(enviar())).toContain("HF22 (ref. Scandal), 30 mL: 1");
-  expect(mensagem(enviar())).toContain("Pode me passar o valor por unidade?");
+  expect(mensagem(enviar())).toContain("1x HF22, ref. Scandal");
+  expect(mensagem(enviar())).toContain("Qual é o valor do 30 mL?");
 });
 
 test("quantidade aceita digitação", async () => {
@@ -292,7 +297,7 @@ test("depois de enviar, avisa o código do pedido e deixa esvaziar", async () =>
 
   expect(rede).toHaveBeenCalledTimes(1);
   const registro = JSON.parse(String(rede.mock.calls[0]![1]?.body));
-  expect(registro).toMatchObject({ total: null, itens: [umDe("HF05", 100, 10)] });
+  expect(registro).toMatchObject({ total: 59900, itens: [umDe("HF05", 100, 10)] });
   expect(screen.getByText(`Pedido ${registro.codigo} aberto no WhatsApp`)).toBeTruthy();
 
   await userEvent.click(screen.getByRole("button", { name: "Esvaziar sacola" }));

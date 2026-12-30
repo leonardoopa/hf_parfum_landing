@@ -1,7 +1,6 @@
 import { novoId } from "../dominio/pedido";
-import type { Precos } from "../dominio/tipos";
 import { api, type Canal, type NovaVenda, type Venda, type VendaEditada } from "./api";
-import { fechar, type Conferencia } from "./fechamento";
+import { fechar, type Conferencia, type Tabelas } from "./fechamento";
 import type { ErrosDe } from "./formulario";
 import { juntar, useLista, type Colecao, type Paginas } from "./lista";
 import type { Periodo } from "./periodo";
@@ -37,10 +36,10 @@ export const lancamentoDe = ({ itens, tipo, valor, data, observacao, canal }: Ve
 
 export function fecharLancamento(
   lancamento: Lancamento,
-  precos: Precos,
+  tabelas: Tabelas,
   hoje: string,
 ): { venda: VendaEditada | null; erros: ErrosDe<Lancamento> } {
-  const { fechamento, erros } = fechar(lancamento, precos, hoje);
+  const { fechamento, erros } = fechar(lancamento, tabelas, hoje);
   const { canal } = lancamento;
   if (!canal) {
     return { venda: null, erros: { ...erros, canal: "Escolha por onde a venda foi feita." } };

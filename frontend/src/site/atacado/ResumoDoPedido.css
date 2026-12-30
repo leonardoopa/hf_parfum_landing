@@ -28,6 +28,11 @@
   color: var(--t2);
 }
 
+.pedido-total {
+  color: var(--br);
+  font-weight: 600;
+}
+
 .pedido .medidor {
   margin-block: 14px 20px;
 }

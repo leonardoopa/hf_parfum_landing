@@ -1,3 +1,4 @@
+import { tabelaDe } from "../../dominio/sacola";
 import { Botao } from "../../ui/Botao";
 import { useCatalogo } from "../contexto";
 import "./AvisoDeEnvio.css";
@@ -5,9 +6,9 @@ import { useSacola } from "./loja";
 
 /** Some quando a sacola muda, porque o próximo envio já é outro pedido. */
 export function AvisoDeEnvio({ aoEsvaziar }: { aoEsvaziar: () => void }) {
-  const { precos } = useCatalogo();
+  const catalogo = useCatalogo();
   const { itens, pedidoAtual } = useSacola();
-  const pedido = itens.length > 0 ? pedidoAtual(precos) : null;
+  const pedido = itens.length > 0 ? pedidoAtual(tabelaDe(itens, catalogo)) : null;
   const enviado = pedido !== null && pedido.enviadoEm !== null;
   return (
     // a região fica na página mesmo vazia: leitor de tela só lê o que muda dentro dela
