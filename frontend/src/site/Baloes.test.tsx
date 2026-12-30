@@ -1,5 +1,5 @@
-import { act, render, screen, within } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
 import { MENSAGEM_DE_DUVIDA, MENSAGEM_DE_REVENDA } from "../dominio/mensagem";
 import { catalogo } from "../testes/catalogo";
 import { Baloes } from "./Baloes";
@@ -11,7 +11,11 @@ const irPara = (caminho: string) =>
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
 
 const abrir = () =>
   render(
@@ -48,4 +52,31 @@ test("os dois abrem em outra aba, com desenho escondido do leitor de tela", () =
     expect(link.rel).toContain("noopener");
     expect(link.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   }
+});
+
+test("saem da frente ao descer pela lista de perfumes e voltam ao subir ou no fim dela", () => {
+  // os balões ficam de 580 a 632 px da tela, e a lista vai de 1000 a 3000 px da página
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(580);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(52);
+  const lista = document.body.appendChild(document.createElement("ul"));
+  lista.className = "catalogo-lista";
+  lista.getBoundingClientRect = () => new DOMRect(0, 1000 - window.scrollY, 390, 2000);
+  abrir();
+  const recolhidos = () =>
+    screen.getByRole("navigation", { hidden: true }).className.includes("baloes-recolhidos");
+  const rolarAte = (y: number) => {
+    vi.stubGlobal("scrollY", y);
+    fireEvent.scroll(window);
+    return recolhidos();
+  };
+
+  expect(recolhidos()).toBe(false);
+  expect(rolarAte(200)).toBe(false);
+  expect(rolarAte(900)).toBe(true);
+  // um tremor do dedo não muda o sentido
+  expect(rolarAte(897)).toBe(true);
+  expect(rolarAte(800)).toBe(false);
+  expect(rolarAte(1500)).toBe(true);
+  expect(rolarAte(2600)).toBe(false);
+  lista.remove();
 });
