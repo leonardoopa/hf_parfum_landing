@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { criarOuvintes } from "../../modelo/ouvintes";
 
-const ouvintes = new Set<() => void>();
+const ouvintes = criarOuvintes();
 
 function paginaDoEndereco(): number {
   const valor = new URLSearchParams(window.location.search).get("pagina") ?? "";
@@ -10,27 +11,25 @@ function paginaDoEndereco(): number {
 export const enderecoDaPagina = (pagina: number) => (pagina > 1 ? `/?pagina=${pagina}` : "/");
 
 function assinar(ouvir: () => void) {
-  ouvintes.add(ouvir);
+  const deixar = ouvintes.assinar(ouvir);
   window.addEventListener("popstate", ouvir);
   return () => {
-    ouvintes.delete(ouvir);
+    deixar();
     window.removeEventListener("popstate", ouvir);
   };
 }
 
-const avisar = () => ouvintes.forEach((ouvir) => ouvir());
-
 function irPara(pagina: number) {
   if (pagina === paginaDoEndereco()) return;
   window.history.pushState(null, "", enderecoDaPagina(pagina));
-  avisar();
+  ouvintes.avisar();
 }
 
 /** Lista nova, por busca ou filtro: troca a entrada atual em vez de empilhar outra. */
 function voltarAoInicio() {
   if (!new URLSearchParams(window.location.search).has("pagina")) return;
   window.history.replaceState(null, "", enderecoDaPagina(1));
-  avisar();
+  ouvintes.avisar();
 }
 
 /** Página do catálogo, guardada em `?pagina=`. */

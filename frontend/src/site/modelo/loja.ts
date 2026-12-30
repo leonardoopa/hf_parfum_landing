@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { criarOuvintes } from "../../modelo/ouvintes";
 import { aindaVale, pedidoPara, type PedidoAberto } from "../../modelo/pedido";
 import * as sacola from "../../modelo/sacola";
 import type { Catalogo, Item, Ml, Precos } from "../../modelo/tipos";
@@ -22,14 +23,14 @@ function armazemDoAparelho(): Storage | undefined {
 export function criarLoja(armazem = armazemDoAparelho()) {
   let guardado = ler(armazem);
   let estado: EstadoDaSacola = { itens: guardado.itens, enviado: guardado.enviado, posto: null };
-  const ouvintes = new Set<() => void>();
+  const ouvintes = criarOuvintes();
 
   const publicar = (posto = estado.posto) => {
     const { itens, enviado } = guardado;
     // o aviso não fala de um item que já saiu
     const ficou = posto && sacola.quantidade(itens, posto.codigo, posto.ml) > 0;
     estado = { itens, enviado, posto: ficou ? posto : null };
-    ouvintes.forEach((ouvir) => ouvir());
+    ouvintes.avisar();
   };
   const salvar = (mudanca: Partial<Guardado>) => {
     guardado = { ...guardado, ...mudanca };
@@ -51,10 +52,7 @@ export function criarLoja(armazem = armazemDoAparelho()) {
 
   return {
     estado: () => estado,
-    assinar(ouvir: () => void) {
-      ouvintes.add(ouvir);
-      return () => void ouvintes.delete(ouvir);
-    },
+    assinar: ouvintes.assinar,
     mudar: (codigo: string, ml: Ml, delta: number) =>
       alterar({ itens: sacola.mudar(guardado.itens, codigo, ml, delta) }),
     definir: (codigo: string, ml: Ml, qtd: number) =>

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useSyncExternalStore, type MouseEvent } from "react";
+import { criarOuvintes } from "../../modelo/ouvintes";
 
 export const TELAS = {
   resumo: { nome: "Resumo", caminho: "/painel" },
@@ -14,14 +15,8 @@ export type Tela = keyof typeof TELAS;
 export const PEDIDOS_AGUARDANDO = `${TELAS.pedidos.caminho}?estado=aguardando`;
 export const NOVA_VENDA = `${TELAS.vendas.caminho}?nova=1`;
 
-const ouvintes = new Set<() => void>();
-const avisar = () => ouvintes.forEach((ouvir) => ouvir());
+const { assinar, avisar } = criarOuvintes();
 window.addEventListener("popstate", avisar);
-
-function assinar(ouvir: () => void) {
-  ouvintes.add(ouvir);
-  return () => void ouvintes.delete(ouvir);
-}
 
 function telaDe(caminho: string): Tela {
   const semBarra = caminho.replace(/\/+$/, "");

@@ -4,6 +4,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { criarOuvintes } from "../../modelo/ouvintes";
 
 export type Rota = "cliente" | "atacado";
 export type Caminho = "/" | "/atacado";
@@ -12,7 +13,7 @@ const rotaDoCaminho = (caminho: string): Rota =>
   caminho.replace(/\/+$/, "") === "/atacado" ? "atacado" : "cliente";
 const rotaAtual = () => rotaDoCaminho(window.location.pathname);
 
-const ouvintes = new Set<() => void>();
+const ouvintes = criarOuvintes();
 let exibida = rotaAtual();
 
 function irAoTopo() {
@@ -24,7 +25,7 @@ function irAoTopo() {
 function trocar(): boolean {
   if (rotaAtual() === exibida) return false;
   exibida = rotaAtual();
-  ouvintes.forEach((ouvir) => ouvir());
+  ouvintes.avisar();
   irAoTopo();
   return true;
 }
@@ -48,8 +49,7 @@ function empilhar(caminho: Caminho) {
 
 function assinar(ouvir: () => void) {
   exibida = rotaAtual();
-  ouvintes.add(ouvir);
-  return () => void ouvintes.delete(ouvir);
+  return ouvintes.assinar(ouvir);
 }
 
 export function useRota(): Rota {
