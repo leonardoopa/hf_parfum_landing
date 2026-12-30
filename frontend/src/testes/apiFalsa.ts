@@ -1,6 +1,6 @@
 import { erro, type Banco } from "./bancoFalso";
 import { perfumes } from "./catalogo";
-import { PRECOS } from "./exemplos";
+import { PRECOS, PRECOS_DO_ATACADO } from "./exemplos";
 import { responder, SENHA } from "./rotasFalsas";
 
 /** "resposta perdida": o servidor grava, e a internet cai antes de ele responder. */
@@ -23,6 +23,7 @@ export function criarApiFalsa(inicial: Partial<Banco> = {}, relogio = () => new 
     pedidos: [],
     vendas: [],
     precos: PRECOS,
+    precos_atacado: PRECOS_DO_ATACADO,
     perfumes: perfumes.map((p) => ({ ...p, oculto: false, usado: false })),
     ...inicial,
   };
