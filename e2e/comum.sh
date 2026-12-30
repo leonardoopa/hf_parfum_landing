@@ -62,15 +62,21 @@ esperar_texto() {
 }
 
 # A sacola e as folhas do painel entram deslizando: um toque no meio do caminho erra o alvo.
+# Em máquina lenta a animação demora a começar, então a posição tem de se repetir em duas leituras.
 assentar() {
-  esperar "o diálogo não parou de se mexer" \
-    "[...document.querySelectorAll('dialog[open]')].every((d) => d.getAnimations().length === 0)"
+  esperar "o diálogo não parou de se mexer" "(() => {
+    const abertos = [...document.querySelectorAll('dialog[open]')];
+    const lugar = abertos.map((d) => JSON.stringify(d.getBoundingClientRect())).join();
+    const parado = window.lugarDoDialogo === lugar;
+    window.lugarDoDialogo = lugar;
+    return parado && abertos.every((d) => d.getAnimations({ subtree: true }).length === 0);
+  })()"
 }
 
 # O que a tela ainda está carregando aparece em instantes.
 insistir() { # comando...
   local _
-  for _ in $(seq 20); do
+  for _ in $(seq 60); do
     "$@" >/dev/null 2>&1 && return 0
     sleep 0.25
   done
