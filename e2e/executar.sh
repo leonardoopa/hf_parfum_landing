@@ -11,6 +11,7 @@ source "$aqui/conteiner.sh"
 
 falhas=${E2E_FALHAS:-${TMPDIR:-/tmp}/hf-e2e-falhas-$$}
 registro=$(mktemp)
+opcoes=${AGENT_BROWSER_ARGS:-}
 sessao=""
 total=0
 passaram=0
@@ -42,11 +43,21 @@ guardar_evidencias() { # nome
   docker logs "$conteiner" >"$pasta/servidor.txt" 2>&1 || true
 }
 
+# Sem mouse ligado, o Chrome do Linux diz que não há cursor, e o site segue o caminho do toque.
+# Vale para a sessão inteira: com outras opções, o navegador reabre e a evidência se perde.
+escolher_navegador() { # tela
+  export AGENT_BROWSER_ARGS=$opcoes
+  [ "$1" = computador ] || return 0
+  local mouse="primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+  AGENT_BROWSER_ARGS=$(printf '%s\n' ${opcoes:+"$opcoes"} "--blink-settings=$mouse")
+}
+
 rodar_fluxo() { # arquivo tela largura
   local nome
   nome=$(basename "$1" .sh)
   sessao="e2e-$$-${nome%%-*}-$2"
   total=$((total + 1))
+  escolher_navegador "$2"
   if AGENT_BROWSER_SESSION=$sessao BASE=$base TELA=$2 HF_E2E_SENHA=$senha \
     HF_E2E_WHATSAPP=$numero bash "$1" >"$registro" 2>&1; then
     passaram=$((passaram + 1))
