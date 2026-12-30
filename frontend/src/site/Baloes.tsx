@@ -1,12 +1,18 @@
 import { INSTAGRAM } from "../dominio/contato";
 import { IconeInstagram, IconeWhatsapp } from "../ui/Icones";
 import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "./usarContato";
+import { useRecolhidos } from "./usarRecolhidos";
 import "./Baloes.css";
 
 export function Baloes() {
   const whatsapp = useLinkDoWhatsapp();
+  const { baloes, recolhidos } = useRecolhidos();
   return (
-    <nav className="baloes" aria-label="Falar com a loja">
+    <nav
+      ref={baloes}
+      className={recolhidos ? "baloes baloes-recolhidos" : "baloes"}
+      aria-label="Falar com a loja"
+    >
       <a className="balao balao-instagram" href={INSTAGRAM.link} {...EM_OUTRA_ABA}>
         <IconeInstagram />
         <span className="vh">Instagram da HF Parfum, {INSTAGRAM.usuario} (abre em outra aba)</span>

@@ -13,7 +13,7 @@ from hf.app import criar_app
 from hf.config import Configuracao
 from hf.dados.modelos import PerfumeDB, PrecoDB
 
-INDEX_DO_FRONTEND = Path(__file__).parents[2] / "frontend" / "index.html"
+FRONTEND = Path(__file__).parents[2] / "frontend"
 URL_PUBLICA = "https://loja.exemplo"
 UM_ANO = "public, max-age=31536000, immutable"
 
@@ -22,7 +22,8 @@ UM_ANO = "public, max-age=31536000, immutable"
 def dist(tmp_path: Path) -> Path:
     pasta = tmp_path / "dist"
     (pasta / "assets").mkdir(parents=True)
-    (pasta / "index.html").write_text(INDEX_DO_FRONTEND.read_text("utf-8"), "utf-8")
+    for pagina in ("index.html", "nao-encontrada.html"):
+        (pasta / pagina).write_text((FRONTEND / pagina).read_text("utf-8"), "utf-8")
     (pasta / "painel.html").write_text("<!doctype html><title>Painel HF Parfum</title>", "utf-8")
     (pasta / "assets" / "app-abc123.js").write_text("export {}\n" * 200, "utf-8")
     (pasta / "assets" / "foto-abc123.webp").write_bytes(b"RIFF" * 500)
@@ -152,9 +153,11 @@ def test_cabecalhos(cliente_com_dist: TestClient, rota: str) -> None:
 
 
 def test_rota_desconhecida(cliente_com_dist: TestClient) -> None:
-    for rota in ("/nao-existe", "/assets/nada.js", "/index.html"):
+    for rota in ("/nao-existe", "/assets/nada.js", "/index.html", "/nao-encontrada.html"):
         resposta = cliente_com_dist.get(rota)
         assert resposta.status_code == 404
+        assert 'rel="stylesheet"' in resposta.text
+        assert '<a class="botao botao-principal" href="/">' in resposta.text
         assert resposta.headers["content-type"].startswith("text/html")
 
     api = cliente_com_dist.get("/api/nada")

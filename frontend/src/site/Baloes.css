@@ -44,18 +44,20 @@
   filter: brightness(1.15);
 }
 
+/* No computador eles cabem inteiros na margem da página, sem encostar no conteúdo. */
 @media (min-width: 761px) {
   :root {
-    --balao: 56px;
+    --balao: 48px;
   }
 
   .baloes {
+    right: calc((var(--margem) - var(--balao)) / 2);
     flex-direction: column;
   }
 }
 
 /* No atacado com a barra presa: à esquerda e acima dela (113 px, ou 165 px com o aviso de envio). */
-@media (max-width: 1000px) {
+@media (min-width: 761px) and (max-width: 1000px) {
   html:has(.atacado) {
     --baloes-base: 125px;
   }
@@ -66,7 +68,7 @@
 
   html:has(.atacado) .baloes {
     right: auto;
-    left: 16px;
+    left: calc((var(--margem) - var(--balao)) / 2);
   }
 
   html:has(.atacado) .balao {
@@ -74,21 +76,28 @@
   }
 }
 
-@media (min-width: 761px) and (max-width: 1000px) {
-  html:has(.atacado) .baloes {
-    align-items: flex-start;
-  }
-}
-
 @media (max-width: 760px) {
-  /* lado a lado, o WhatsApp fica no canto */
-  html:has(.atacado) .baloes {
-    flex-direction: row-reverse;
+  .baloes {
+    transition:
+      opacity 0.25s var(--e),
+      transform 0.25s var(--e),
+      visibility 0.25s;
   }
-}
 
-@media (max-width: 760px) and (max-height: 480px) {
+  .baloes-recolhidos:not(:has(:focus-visible)) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(12px);
+  }
+
+  /* no atacado a barra do pedido já traz a conversa, e a lista precisa da largura toda */
   html:has(.atacado) {
-    --baloes-base: 16px;
+    --baloes-base: 0px;
+    --balao: 0px;
+  }
+
+  html:has(.atacado) .baloes {
+    display: none;
   }
 }

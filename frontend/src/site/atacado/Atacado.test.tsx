@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { MENSAGEM_TABELA } from "../../dominio/mensagem";
+import { MENSAGEM_DE_REVENDA } from "../../dominio/mensagem";
 import type { Item, Ml, Perfume } from "../../dominio/tipos";
 import { catalogo } from "../../testes/catalogo";
 import "../../testes/dialogo";
@@ -163,12 +163,15 @@ test("digitar em um campo só redesenha a linha dele", async () => {
   );
 });
 
-test("tabela de preços abre mensagem simples e não registra pedido", async () => {
+test("falar com a loja abre a conversa de revenda e não registra pedido", async () => {
+  window.history.replaceState(null, "", "/atacado");
   abrir([umDe("HF05", 100, 12)]);
-  const link = resumo().getByRole<HTMLAnchorElement>("link", { name: /tabela de preços/ });
+  const link = resumo().getByRole<HTMLAnchorElement>("link", {
+    name: "Falar com a loja no WhatsApp (abre em outra aba)",
+  });
 
   expect(link.href).toMatch(/^https:\/\/wa\.me\/5581999030349\?text=/);
-  expect(mensagem(link)).toBe(MENSAGEM_TABELA);
+  expect(mensagem(link)).toBe(MENSAGEM_DE_REVENDA);
   await userEvent.click(link);
 
   expect(rede).not.toHaveBeenCalled();

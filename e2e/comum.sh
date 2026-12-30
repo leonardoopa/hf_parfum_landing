@@ -57,8 +57,12 @@ esperar() { # o_que expressão_js
   navegador wait --fn "$2" >/dev/null || falhar "$1"
 }
 
+# O espaço que não quebra a linha, como o de "R$ 130", conta como espaço.
 esperar_texto() {
-  navegador wait --text "$1" >/dev/null || falhar "não apareceu o texto '$1'"
+  local trecho
+  trecho=$(jq -n --arg trecho "$1" '$trecho')
+  esperar "não apareceu o texto '$1'" \
+    "document.body.innerText.replace(/\\s/g, ' ').includes($trecho)"
 }
 
 # A sacola e as folhas do painel entram deslizando: um toque no meio do caminho erra o alvo.
@@ -109,19 +113,28 @@ por_na_sacola() { # código referência ml reais
   esperar_texto "$1 de $3 mL na sacola."
 }
 
+# Em aspas simples: o bash do macOS se perde com chaves de JavaScript em aspas aninhadas.
+BOTOES_SOB_OS_BALOES='(() => {
+  const caixa = (e) => e.getBoundingClientRect();
+  const baloes = [...document.querySelectorAll(".baloes a")]
+    .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+    .map(caixa);
+  return [...document.querySelectorAll("main :is(a, button, input), header :is(a, button)")]
+    .filter((e) => e.checkVisibility({ opacityProperty: true }))
+    .filter((e) => baloes.some((b) => {
+      const c = caixa(e);
+      return c.width && c.left < b.right && c.right > b.left && c.top < b.bottom && c.bottom > b.top;
+    }))
+    .map((e) => e.textContent.trim() || e.ariaLabel)
+    .join("; ");
+})()'
+
 # A página não rola de lado, e os balões não param em cima de nada que se toca.
 conferir_folga() { # tela
   igual "rolagem de lado em $1" 0 \
     "$(navegador eval "document.documentElement.scrollWidth - document.documentElement.clientWidth")"
-  igual "botões sob os balões em $1" '""' "$(navegador eval --json "(() => {
-    const caixa = (e) => e.getBoundingClientRect();
-    const baloes = [...document.querySelectorAll('.baloes a')].map(caixa);
-    return [...document.querySelectorAll('main :is(a, button, input), header :is(a, button)')]
-      .filter((e) => e.checkVisibility({ opacityProperty: true }))
-      .filter((e) => baloes.some((b) => { const c = caixa(e);
-        return c.width && c.left < b.right && c.right > b.left && c.top < b.bottom && c.bottom > b.top; }))
-      .map((e) => e.textContent.trim() || e.ariaLabel).join('; ');
-  })()" | jq '.data.result')"
+  igual "botões sob os balões em $1" '""' \
+    "$(navegador eval --json "$BOTOES_SOB_OS_BALOES" | jq '.data.result')"
 }
 
 # Atributo do elemento achado por papel e nome. Vazio se o atributo não existe.

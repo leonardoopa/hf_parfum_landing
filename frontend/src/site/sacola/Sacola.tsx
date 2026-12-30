@@ -19,7 +19,7 @@ const ABRIDOR = "abrir-sacola";
 /** Botão do cabeçalho e o painel que ele abre. */
 export function Sacola() {
   const catalogo = useCatalogo();
-  const { itens, conferir } = useSacola();
+  const { itens, conferir, esquecerPosto } = useSacola();
   const [retirados, setRetirados] = useState<Item[]>([]);
   const painel = useRef<HTMLDialogElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -28,8 +28,14 @@ export function Sacola() {
   const tabela = soAtacado ? catalogo.precos_atacado : tabelaDe(itens, catalogo);
 
   const abrir = () => {
+    esquecerPosto();
     setRetirados(conferir(catalogo));
     painel.current?.showModal();
+  };
+  // no atacado a lista já está atrás da sacola
+  const escolher = () => {
+    painel.current?.close();
+    document.getElementById("perfumes")?.scrollIntoView();
   };
 
   // a linha removida leva junto o controle que tinha o foco
@@ -70,7 +76,14 @@ export function Sacola() {
         </div>
         <div className="sacola-conteudo">
           <Retirados itens={retirados} />
-          {soma === 0 && <p>Sua sacola está vazia. Escolha um perfume na lista.</p>}
+          {soma === 0 && (
+            <div className="sacola-vazia">
+              <p>Sua sacola está vazia.</p>
+              <Botao variante="contorno" onClick={escolher}>
+                Escolher perfumes
+              </Botao>
+            </div>
+          )}
           <ul>
             {itens.map((item) => (
               <ItemDaSacola key={`${item.codigo}-${item.ml}`} item={item} tabela={tabela} />

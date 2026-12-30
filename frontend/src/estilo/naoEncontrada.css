@@ -1,0 +1,27 @@
+@import "./base.css";
+@import "../ui/Botao.css";
+@import "../ui/Logo.css";
+
+.perdida {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+  min-height: 100dvh;
+  padding-block: 40px;
+}
+
+.perdida .logo svg {
+  width: 72px;
+  height: 72px;
+}
+
+.perdida p {
+  max-width: 44ch;
+  color: var(--t2);
+  font-size: 19px;
+}
+
+.perdida .botao {
+  margin-top: 8px;
+}

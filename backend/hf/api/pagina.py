@@ -1,7 +1,7 @@
 """Páginas do site em produção: o HTML do Vite já com o catálogo e os dados de compartilhamento."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -23,20 +23,6 @@ SEM_GUARDAR = {"Cache-Control": "no-cache"}
 CACHE_DE_UM_DIA = {"Cache-Control": "public, max-age=86400"}
 ESCAPES_DO_JSON = str.maketrans({"<": "\\u003c", ">": "\\u003e", "&": "\\u0026"})
 ROBOTS = "User-agent: *\nDisallow: /painel\nDisallow: /api/painel\n"
-NAO_ENCONTRADA = """<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <title>Página não encontrada, HF Parfum</title>
-  </head>
-  <body>
-    <h1>Página não encontrada</h1>
-    <p><a href="/">Ver os perfumes da HF Parfum</a></p>
-  </body>
-</html>
-"""
 
 
 @dataclass(frozen=True)
@@ -143,13 +129,16 @@ def _robots() -> PlainTextResponse:
     return PlainTextResponse(ROBOTS)
 
 
-async def _nao_encontrada(request: Request, erro: Exception) -> Response:
-    assert isinstance(erro, HTTPException)
-    caminho = request.url.path
-    da_api = caminho == "/api" or caminho.startswith("/api/")
-    if da_api or request.method not in ("GET", "HEAD"):
-        return await responder_erro_http(request, erro)
-    return HTMLResponse(NAO_ENCONTRADA, status_code=404, headers=SEM_GUARDAR)
+def _responder_404(pagina: str) -> Callable[[Request, Exception], Awaitable[Response]]:
+    async def responder(request: Request, erro: Exception) -> Response:
+        assert isinstance(erro, HTTPException)
+        caminho = request.url.path
+        da_api = caminho == "/api" or caminho.startswith("/api/")
+        if da_api or request.method not in ("GET", "HEAD"):
+            return await responder_erro_http(request, erro)
+        return HTMLResponse(pagina, status_code=404, headers=SEM_GUARDAR)
+
+    return responder
 
 
 def registrar_pagina(
@@ -167,4 +156,5 @@ def registrar_pagina(
             _rota_de_arquivo(rotas, arquivo)
     app.include_router(rotas)
     app.mount("/assets", ArquivosImutaveis(directory=frontend / "assets"), name="assets")
-    app.exception_handler(404)(_nao_encontrada)
+    nao_encontrada = (frontend / "nao-encontrada.html").read_text(encoding="utf-8")
+    app.exception_handler(404)(_responder_404(nao_encontrada))

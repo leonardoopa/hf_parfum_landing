@@ -12,7 +12,7 @@ export default defineConfig({
   build: {
     // a política de segurança de conteúdo não aceita recurso embutido como data:
     assetsInlineLimit: 0,
-    rolldownOptions: { input: ["index.html", "painel.html"] },
+    rolldownOptions: { input: ["index.html", "painel.html", "nao-encontrada.html"] },
   },
   test: {
     environment: "jsdom",
