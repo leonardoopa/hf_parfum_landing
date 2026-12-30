@@ -69,8 +69,9 @@
   align-items: center;
   height: 2.55em;
   margin-bottom: 0.8em;
-  padding-inline: 0.7em;
+  padding-inline: 1em;
   border: 0.1em solid var(--br);
+  border-radius: var(--toque);
   background: var(--s1);
   font-size: 1.35em;
   white-space: pre;
@@ -239,7 +240,8 @@
 
 .tela-escrever {
   margin-top: auto;
-  padding: 0.7em 1em;
+  padding: 0.7em 1.2em;
   border: 0.07em solid var(--ln);
+  border-radius: var(--toque);
   color: var(--t2);
 }
