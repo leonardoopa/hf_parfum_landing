@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { catalogo } from "../../../testes/catalogo";
 import { ProvedorDoCatalogo } from "../../controle/contexto";
 import { BotaoEnviar } from "./BotaoEnviar";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 
 const UM_DIA = 24 * 60 * 60 * 1000;
 const rede = vi.fn<typeof fetch>();

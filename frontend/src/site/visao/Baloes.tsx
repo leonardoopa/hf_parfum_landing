@@ -1,7 +1,7 @@
 import { INSTAGRAM } from "../../modelo/contato";
 import { IconeInstagram, IconeWhatsapp } from "../../visao/Icones";
-import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../controle/usarContato";
-import { useRecolhidos } from "../controle/usarRecolhidos";
+import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../controle/contato";
+import { useRecolhidos } from "../controle/recolhidos";
 import "./Baloes.css";
 
 export function Baloes() {

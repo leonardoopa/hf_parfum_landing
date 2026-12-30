@@ -1,5 +1,6 @@
 import { Botao } from "../../../visao/Botao";
-import { CAMPO_DE_BUSCA, type Filtro } from "./Filtros";
+import { CAMPO_DE_BUSCA } from "./Filtros";
+import type { Filtro } from "../../../modelo/busca";
 import "./SemResultado.css";
 
 const LISTAS = { m: " entre os masculinos", f: " entre os femininos" };

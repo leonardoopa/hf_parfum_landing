@@ -1,12 +1,10 @@
 import { reais } from "../../../modelo/dinheiro";
-import { unidades } from "../../../modelo/sacola";
-import type { Ml, Perfume } from "../../../modelo/tipos";
+import { TAMANHOS, unidades } from "../../../modelo/sacola";
+import type { Perfume } from "../../../modelo/tipos";
 import { useCatalogo } from "../../controle/contexto";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 import "./Cartao.css";
 import { Palco } from "./Palco";
-
-const TAMANHOS: Ml[] = [100, 30];
 
 type Props = { perfume: Perfume; aoEscolher: (botao: HTMLButtonElement) => void };
 

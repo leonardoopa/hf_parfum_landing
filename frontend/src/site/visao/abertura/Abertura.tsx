@@ -5,9 +5,11 @@ import { Botao } from "../../../visao/Botao";
 import { IconeContinuar, IconePausar, IconeSeta } from "../../../visao/Icones";
 import { useCatalogo } from "../../controle/contexto";
 import { visaoDoTexto } from "./cena/tempo";
-import { useCena } from "../../controle/usarCena";
-import { useFocoForaDaNevoa } from "../../controle/usarFocoForaDaNevoa";
+import { useCena } from "../../controle/cena";
+import { useFocoForaDaNevoa } from "../../controle/focoForaDaNevoa";
 import "./abertura.css";
+
+const carregarCena = () => import("./cena/iniciar").then(({ iniciarCena }) => iniciarCena);
 
 const semQuebra = (texto: string) => texto.replaceAll(" ", "\u00a0");
 
@@ -20,7 +22,7 @@ export function Abertura() {
     secao.current?.style.setProperty("--visao", String(visao));
     secao.current?.toggleAttribute("data-saiu", visao === 0);
   }, []);
-  const { estado, comCanvas, pausada, alternar } = useCena(canvas, aoRolar);
+  const { estado, comCanvas, pausada, alternar } = useCena(canvas, carregarCena, aoRolar);
   useFocoForaDaNevoa(secao, estado === "viva");
 
   // O texto some na névoa, mas continua no teclado: o foco traz a abertura de volta.

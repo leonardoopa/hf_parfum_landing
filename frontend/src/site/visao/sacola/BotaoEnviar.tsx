@@ -1,11 +1,7 @@
-import type { MouseEvent, ReactNode } from "react";
-import { linkWhatsapp, mensagemDoPedido } from "../../../modelo/mensagem";
-import { registrar, type PedidoAberto } from "../../../modelo/pedido";
-import { tabelaDe, total, unidades } from "../../../modelo/sacola";
+import type { ReactNode } from "react";
 import { Botao } from "../../../visao/Botao";
 import { IconeWhatsapp } from "../../../visao/Icones";
-import { useCatalogo } from "../../controle/contexto";
-import { useSacola } from "../../modelo/loja";
+import { useEnvio } from "../../controle/envio";
 
 type Props = {
   children: ReactNode;
@@ -15,33 +11,24 @@ type Props = {
   motivo?: string;
 };
 
-/** Link comum para o WhatsApp: abre sem esperar o registro do pedido, que vai em paralelo. */
 export function BotaoEnviar({ children, minimo = 1, motivo }: Props) {
-  const catalogo = useCatalogo();
-  const { itens, pedidoAtual, marcarEnviado } = useSacola();
-  if (unidades(itens) < minimo) {
+  const envio = useEnvio(minimo);
+  const conteudo = (
+    <>
+      <IconeWhatsapp />
+      {children}
+    </>
+  );
+  if (!envio) {
     return (
       <Botao href={undefined} aria-describedby={motivo}>
-        <IconeWhatsapp />
-        {children}
+        {conteudo}
       </Botao>
     );
   }
-
-  const tabela = tabelaDe(itens, catalogo);
-  const linkDe = ({ codigo }: PedidoAberto) =>
-    linkWhatsapp(catalogo.whatsapp, mensagemDoPedido(itens, catalogo, codigo));
-  const enviar = (evento: MouseEvent<HTMLAnchorElement>) => {
-    // com a página aberta há mais de 24 h, o pedido da tela venceu: o link muda antes de abrir
-    const pedido = pedidoAtual(tabela);
-    evento.currentTarget.href = linkDe(pedido);
-    marcarEnviado(pedido);
-    void registrar({ ...pedido, itens }, total(itens, tabela));
-  };
   return (
-    <Botao href={linkDe(pedidoAtual(tabela))} target="_blank" rel="noopener" onClick={enviar}>
-      <IconeWhatsapp />
-      {children}
+    <Botao href={envio.link} target="_blank" rel="noopener" onClick={envio.enviar}>
+      {conteudo}
     </Botao>
   );
 }

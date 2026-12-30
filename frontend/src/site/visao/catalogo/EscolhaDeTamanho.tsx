@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { reais } from "../../../modelo/dinheiro";
-import { LIMITE_POR_ITEM, quantidade } from "../../../modelo/sacola";
-import type { Ml, Perfume } from "../../../modelo/tipos";
+import { LIMITE_POR_ITEM, TAMANHOS } from "../../../modelo/sacola";
+import type { Perfume } from "../../../modelo/tipos";
 import { Botao } from "../../../visao/Botao";
 import { BotaoFechar } from "../../../visao/BotaoFechar";
 import { Quantidade } from "../../../visao/Quantidade";
-import { useCatalogo } from "../../controle/contexto";
+import { useEscolha } from "../../controle/escolha";
 import { Frasco } from "../Frasco";
-import { useSacola } from "../../modelo/loja";
 import "./EscolhaDeTamanho.css";
-
-const TAMANHOS: Ml[] = [100, 30];
 
 type Props = { perfume: Perfume | null; aoFechar: () => void };
 
@@ -51,23 +48,10 @@ type DaEscolha = { perfume: Perfume; dialogo: RefObject<HTMLDialogElement | null
 
 function Escolha({ perfume, dialogo }: DaEscolha) {
   const { codigo, ref, notas, esgotado } = perfume;
-  const { precos } = useCatalogo();
-  const { itens, por } = useSacola();
-  const [ml, setMl] = useState<Ml>(() => TAMANHOS.find((t) => !esgotado.includes(t)) ?? 100);
-  const [pedida, setPedida] = useState(1);
-  // a folha ainda recebe toques enquanto desce
-  const feito = useRef(false);
-
-  const semEstoque = esgotado.includes(ml);
-  const sobra = LIMITE_POR_ITEM - quantidade(itens, codigo, ml);
-  const qtd = Math.max(1, Math.min(pedida, sobra));
   const fechar = () => dialogo.current?.close();
-  const porNaSacola = () => {
-    if (feito.current) return;
-    feito.current = true;
-    por(codigo, ml, qtd);
-    fechar();
-  };
+  const escolha = useEscolha(perfume, fechar);
+  const { precos, ml, escolherTamanho, semEstoque, sobra, pedida, qtd, pedir, porNaSacola } =
+    escolha;
 
   return (
     <>
@@ -87,7 +71,7 @@ function Escolha({ perfume, dialogo }: DaEscolha) {
                 name="tamanho"
                 checked={ml === opcao && !esgotado.includes(opcao)}
                 disabled={esgotado.includes(opcao)}
-                onChange={() => setMl(opcao)}
+                onChange={() => escolherTamanho(opcao)}
               />
               <span>{opcao} mL</span>{" "}
               <b>{esgotado.includes(opcao) ? "Esgotado" : reais(precos[opcao])}</b>
@@ -103,7 +87,7 @@ function Escolha({ perfume, dialogo }: DaEscolha) {
             minimo={1}
             rotulo={`${codigo} de ${ml} mL`}
             desabilitado={sobra === 0}
-            aoMudar={(nova) => setPedida(Math.min(nova, sobra))}
+            aoMudar={pedir}
           />
         )}
         <Botao className="escolha-por" disabled={semEstoque || sobra === 0} onClick={porNaSacola}>

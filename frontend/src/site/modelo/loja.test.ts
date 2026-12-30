@@ -1,7 +1,6 @@
-import { act, renderHook } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { catalogo } from "../../testes/catalogo";
-import { criarLoja, useSacola } from "./loja";
+import { criarLoja } from "./loja";
 
 const CHAVE = "hf:sacola";
 const { precos } = catalogo;
@@ -161,12 +160,4 @@ test("conferir devolve e retira o que não vende mais; esvaziar zera", () => {
   expect(loja.estado().itens).toHaveLength(1);
   loja.esvaziar();
   expect(loja.estado().itens).toEqual([]);
-});
-
-test("useSacola é uma só para a página e atualiza quem usa", () => {
-  const { result } = renderHook(() => [useSacola(), useSacola()] as const);
-
-  act(() => result.current[0].mudar("HF05", 100, 2));
-
-  expect(result.current[1].itens).toEqual([{ codigo: "HF05", ml: 100, qtd: 2 }]);
 });

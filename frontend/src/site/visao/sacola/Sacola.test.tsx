@@ -7,7 +7,7 @@ import "../../../testes/dialogo";
 import { Cabecalho } from "../Cabecalho";
 import { ProvedorDoCatalogo } from "../../controle/contexto";
 import { CHAVE, gravar } from "../../modelo/guardado";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 import { Sacola } from "./Sacola";
 
 const DE_100 = { codigo: "HF05", ml: 100 } as const;

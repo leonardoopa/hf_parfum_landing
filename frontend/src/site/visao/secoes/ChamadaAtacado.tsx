@@ -4,7 +4,7 @@ import "../../../visao/Botao.css";
 import { IconeSeta } from "../../../visao/Icones";
 import { PrecosDoAtacado } from "../atacado/PrecosDoAtacado";
 import { useCatalogo } from "../../controle/contexto";
-import { Ligacao } from "../../controle/rota";
+import { Ligacao } from "../Ligacao";
 import "./ChamadaAtacado.css";
 
 export function ChamadaAtacado() {

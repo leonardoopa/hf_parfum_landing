@@ -1,6 +1,6 @@
 import { Logo } from "../../visao/Logo";
 import "./Cabecalho.css";
-import { Ligacao } from "../controle/rota";
+import { Ligacao } from "./Ligacao";
 import { Sacola } from "./sacola/Sacola";
 import "./segmentos.css";
 

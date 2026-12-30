@@ -5,7 +5,7 @@ import { plural, precosEscritos, situacaoDoAtacado } from "../../../modelo/texto
 import { useCatalogo } from "../../controle/contexto";
 import { AvisoDeEnvio } from "./AvisoDeEnvio";
 import { BotaoEnviar } from "./BotaoEnviar";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 import { Medidor } from "./Medidor";
 import "./ResumoDaSacola.css";
 

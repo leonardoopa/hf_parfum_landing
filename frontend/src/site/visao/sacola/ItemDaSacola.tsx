@@ -4,7 +4,7 @@ import { Quantidade } from "../../../visao/Quantidade";
 import { useCatalogo } from "../../controle/contexto";
 import { Frasco } from "../Frasco";
 import "./ItemDaSacola.css";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 
 export function ItemDaSacola({ item, tabela }: { item: Item; tabela: Precos }) {
   const { perfumes } = useCatalogo();

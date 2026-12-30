@@ -4,7 +4,8 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { catalogo } from "../../testes/catalogo";
 import { App } from "../visao/App";
 import { ProvedorDoCatalogo, useCatalogo } from "./contexto";
-import { Ligacao, useRota } from "./rota";
+import { Ligacao } from "../visao/Ligacao";
+import { useRota } from "./rota";
 
 const rolar = vi.fn();
 beforeEach(() => {

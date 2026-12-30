@@ -2,7 +2,7 @@ import { useEffect, useState, type PointerEvent } from "react";
 import type { Item } from "../../../modelo/tipos";
 import { Botao } from "../../../visao/Botao";
 import "./AvisoDaSacola.css";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 
 const DURACAO = 6000;
 

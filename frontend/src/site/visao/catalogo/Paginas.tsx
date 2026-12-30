@@ -2,7 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { IconeSeta } from "../../../visao/Icones";
 import { doNavegador } from "../../../controle/clique";
 import "./Paginas.css";
-import { enderecoDaPagina } from "../../controle/usarPagina";
+import { enderecoDaPagina } from "../../controle/pagina";
 
 type Props = { pagina: number; total: number; aoMudar: (pagina: number) => void };
 

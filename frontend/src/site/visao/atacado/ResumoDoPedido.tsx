@@ -6,9 +6,9 @@ import { IconeWhatsapp } from "../../../visao/Icones";
 import { useCatalogo } from "../../controle/contexto";
 import { AvisoDeEnvio } from "../sacola/AvisoDeEnvio";
 import { BotaoEnviar } from "../sacola/BotaoEnviar";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 import { Medidor } from "../sacola/Medidor";
-import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../../controle/usarContato";
+import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../../controle/contato";
 import "./ResumoDoPedido.css";
 
 type Props = { vendoEscolhidos: boolean; aoAlternar: () => void; aoEsvaziar: () => void };

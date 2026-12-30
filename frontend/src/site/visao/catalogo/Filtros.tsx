@@ -1,12 +1,10 @@
 import type { SyntheticEvent } from "react";
-import { filtrar } from "../../../modelo/busca";
+import { filtrar, type Filtro } from "../../../modelo/busca";
 import { plural } from "../../../modelo/texto";
 import type { Genero } from "../../../modelo/tipos";
 import { useCatalogo } from "../../controle/contexto";
 import "../segmentos.css";
 import "./Filtros.css";
-
-export type Filtro = { texto: string; genero: Genero | null };
 
 export const CAMPO_DE_BUSCA = "busca-de-perfume";
 

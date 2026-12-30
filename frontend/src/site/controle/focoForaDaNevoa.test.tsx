@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef } from "react";
 import { expect, test, vi } from "vitest";
-import { useFocoForaDaNevoa } from "./usarFocoForaDaNevoa";
+import { useFocoForaDaNevoa } from "./focoForaDaNevoa";
 
 function Pagina({ viva }: { viva: boolean }) {
   const secao = useRef<HTMLElement>(null);

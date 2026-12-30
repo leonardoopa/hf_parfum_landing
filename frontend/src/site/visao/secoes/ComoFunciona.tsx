@@ -5,7 +5,7 @@ import { useCatalogo } from "../../controle/contexto";
 import { Celular } from "./Celular";
 import { exemploDePedido, type Exemplo } from "../../modelo/exemploDePedido";
 import { TelaBusca, TelaConversa, TelaSacola } from "./TelasDoCelular";
-import { useSecaoPresa } from "../../controle/usarSecaoPresa";
+import { useSecaoPresa } from "../../controle/secaoPresa";
 import "./secao.css";
 import "./ComoFunciona.css";
 import "./SecaoPresa.css";

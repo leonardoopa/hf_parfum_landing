@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { Cena } from "../../controle/usarSecaoPresa";
+import type { Cena } from "../../controle/secaoPresa";
 
 gsap.registerPlugin(ScrollTrigger);
 

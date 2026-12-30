@@ -116,10 +116,11 @@ function porTexto<P extends Perfume>(perfumes: P[], texto: string): P[] {
   return comTodos(perfumes, termos, parecidaDeLonge, ({ ref }) => palavras(ref).split(" "));
 }
 
-export function filtrar<P extends Perfume>(
-  perfumes: P[],
-  { texto, genero }: { texto: string; genero: Genero | null },
-): P[] {
+export type Filtro = { texto: string; genero: Genero | null };
+
+export const SEM_FILTRO: Filtro = { texto: "", genero: null };
+
+export function filtrar<P extends Perfume>(perfumes: P[], { texto, genero }: Filtro): P[] {
   const doGenero = genero ? perfumes.filter((p) => p.genero === genero) : perfumes;
   return porTexto(doGenero, texto);
 }

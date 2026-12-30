@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import type { Cena } from "../visao/abertura/cena/iniciar";
+
+type Cena = { pausar(): void; continuar(): void; encerrar(): void };
+
+type Avisos = {
+  /** Rolagem em alturas de tela. A primeira chamada vem com o primeiro quadro pronto. */
+  aoRolar(p: number): void;
+  aoFalhar(): void;
+};
+
+/** Traz o que desenha no canvas, só quando for a hora: a cena pesa mais que o resto da página. */
+export type CarregarCena = () => Promise<(canvas: HTMLCanvasElement, avisos: Avisos) => Cena>;
 
 /**
  * `parada`: só a imagem. `carregando`: a imagem, com a cena a caminho. `viva`: a cena.
@@ -48,7 +58,11 @@ function encolherNoTopo(encolher: () => void) {
 }
 
 /** Carrega a cena depois da primeira pintura e a encerra quando o canvas sai da página. */
-export function useCena(canvas: RefObject<HTMLCanvasElement | null>, aoRolar: (p: number) => void) {
+export function useCena(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  carregar: CarregarCena,
+  aoRolar: Avisos["aoRolar"],
+) {
   const comMovimento = useSyncExternalStore(assinarMovimento, aceitaMovimento);
   const [alta, setAlta] = useState(() => comMovimento && temWebGL());
   const [falhou, setFalhou] = useState(false);
@@ -64,9 +78,9 @@ export function useCena(canvas: RefObject<HTMLCanvasElement | null>, aoRolar: (p
       if (!saiu) setFalhou(true);
     };
     const comecar = async () => {
-      const { iniciarCena } = await import("../visao/abertura/cena/iniciar");
+      const iniciar = await carregar();
       if (saiu || !canvas.current) return;
-      cena.current = iniciarCena(canvas.current, {
+      cena.current = iniciar(canvas.current, {
         aoRolar(p) {
           setViva(true);
           aoRolar(p);
@@ -85,7 +99,7 @@ export function useCena(canvas: RefObject<HTMLCanvasElement | null>, aoRolar: (p
       setPausada(false);
       aoRolar(0);
     };
-  }, [animar, aoRolar, canvas]);
+  }, [animar, aoRolar, canvas, carregar]);
 
   useEffect(() => {
     if (alta && !animar) return encolherNoTopo(() => setAlta(false));

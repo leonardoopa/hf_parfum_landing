@@ -1,9 +1,4 @@
-import {
-  useSyncExternalStore,
-  type AnchorHTMLAttributes,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useSyncExternalStore, type MouseEvent } from "react";
 import { doNavegador } from "../../controle/clique";
 import { criarOuvintes } from "../../modelo/ouvintes";
 
@@ -57,12 +52,8 @@ export function useRota(): Rota {
   return useSyncExternalStore(assinar, rotaAtual);
 }
 
-type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick"> & {
-  para: Caminho;
-  children: ReactNode;
-};
-
-export function Ligacao({ para, children, ...resto }: Props) {
+/** O que um link de `Ligacao` faz: troca de página sem recarregar, ou volta ao topo da atual. */
+export function useLigacao(para: Caminho) {
   const atual = useRota() === rotaDoCaminho(para);
   const irPara = (evento: MouseEvent) => {
     if (doNavegador(evento)) return;
@@ -70,9 +61,5 @@ export function Ligacao({ para, children, ...resto }: Props) {
     if (atual) irAoTopo();
     else empilhar(para);
   };
-  return (
-    <a {...resto} href={para} aria-current={atual ? "page" : undefined} onClick={irPara}>
-      {children}
-    </a>
-  );
+  return { atual, irPara };
 }

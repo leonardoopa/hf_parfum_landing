@@ -1,7 +1,7 @@
 import { INSTAGRAM, telefone } from "../../modelo/contato";
 import { IconeInstagram, IconeWhatsapp } from "../../visao/Icones";
 import { useCatalogo } from "../controle/contexto";
-import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../controle/usarContato";
+import { EM_OUTRA_ABA, useLinkDoWhatsapp } from "../controle/contato";
 import "./Contatos.css";
 
 export function Contatos() {

@@ -4,7 +4,7 @@ import { memo } from "react";
 import { quantidade } from "../../../modelo/sacola";
 import type { Ml, Perfume } from "../../../modelo/tipos";
 import { Quantidade } from "../../../visao/Quantidade";
-import { useSacola } from "../../modelo/loja";
+import { useSacola } from "../../controle/sacola";
 import "./TabelaDePedido.css";
 
 type Definir = (codigo: string, ml: Ml, qtd: number) => void;

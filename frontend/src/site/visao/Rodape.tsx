@@ -1,6 +1,7 @@
 import { Logo } from "../../visao/Logo";
 import { Contatos } from "./Contatos";
-import { Ligacao, useRota } from "../controle/rota";
+import { Ligacao } from "./Ligacao";
+import { useRota } from "../controle/rota";
 import "./Rodape.css";
 
 function SecoesDoSite() {

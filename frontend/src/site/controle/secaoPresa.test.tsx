@@ -5,7 +5,7 @@ import { catalogo } from "../../testes/catalogo";
 import { aproximar, mudarTela, ObservadorFalso, simularTela } from "../../testes/telaSimulada";
 import { ProvedorDoCatalogo } from "./contexto";
 import { ComoFunciona } from "../visao/secoes/ComoFunciona";
-import { useSecaoPresa, type Cena } from "./usarSecaoPresa";
+import { useSecaoPresa, type Cena } from "./secaoPresa";
 
 beforeEach(() => vi.stubGlobal("IntersectionObserver", ObservadorFalso));
 afterEach(() => vi.unstubAllGlobals());
