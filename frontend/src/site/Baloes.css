@@ -1,0 +1,92 @@
+/* Balões de conversa: redondos a pedido do cliente, com o canto de baixo reto do lado da borda. */
+:root {
+  --balao: 52px;
+  --baloes-base: 16px;
+}
+
+.baloes {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--baloes-base) + env(safe-area-inset-bottom));
+  z-index: 14;
+  display: flex;
+  gap: 10px;
+}
+
+.balao {
+  display: grid;
+  place-items: center;
+  width: var(--balao);
+  height: var(--balao);
+  border: 1px solid var(--br);
+  border-radius: 50% 50% 0;
+  transition: filter 0.2s var(--e);
+}
+
+.balao svg {
+  width: 28px;
+  height: 28px;
+}
+
+.balao-instagram {
+  background: var(--s1);
+  color: var(--br);
+}
+
+.balao-whatsapp {
+  background: var(--br);
+  color: var(--bg);
+}
+
+.balao:hover {
+  filter: brightness(1.15);
+}
+
+@media (min-width: 761px) {
+  :root {
+    --balao: 56px;
+  }
+
+  .baloes {
+    flex-direction: column;
+  }
+}
+
+/* No atacado com a barra presa: à esquerda e acima dela (113 px, ou 165 px com o aviso de envio). */
+@media (max-width: 1000px) {
+  html:has(.atacado) {
+    --baloes-base: 125px;
+  }
+
+  html:has(.atacado .envio) {
+    --baloes-base: 177px;
+  }
+
+  html:has(.atacado) .baloes {
+    right: auto;
+    left: 16px;
+  }
+
+  html:has(.atacado) .balao {
+    border-radius: 50% 50% 50% 0;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  html:has(.atacado) .baloes {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  /* lado a lado, o WhatsApp fica no canto */
+  html:has(.atacado) .baloes {
+    flex-direction: row-reverse;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 480px) {
+  html:has(.atacado) {
+    --baloes-base: 16px;
+  }
+}

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Item } from "../../dominio/tipos";
@@ -7,6 +7,7 @@ import "../../testes/dialogo";
 import { Cabecalho } from "../Cabecalho";
 import { ProvedorDoCatalogo } from "../contexto";
 import { CHAVE, gravar } from "./guardado";
+import { useSacola } from "./loja";
 import { Sacola } from "./Sacola";
 
 const DE_100 = { codigo: "HF05", ml: 100 } as const;
@@ -66,7 +67,7 @@ test("9 unidades mostra total e 'Falta 1'; 10 mostra 'Atacado' sem preço algum"
   await abrirCom([{ ...DE_100, qtd: 9 }]);
   const dialogo = screen.getByRole("dialog");
   expect(painel().getByText("Falta 1 para o preço de atacado.")).toBeTruthy();
-  expect(painel().getAllByText("R$ 1.080")).toHaveLength(2);
+  expect(painel().getAllByText("R$ 1.170")).toHaveLength(2);
 
   await userEvent.click(painel().getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
 
@@ -205,5 +206,71 @@ describe("na página de atacado", () => {
 
     await userEvent.click(screen.getByRole("link", { name: "Cliente" }));
     expect(cabecalho.innerHTML).toMatch(PRECO);
+  });
+});
+
+describe("aviso do que entrou na sacola", () => {
+  afterEach(() => vi.useRealTimers());
+
+  function porUma() {
+    vi.useFakeTimers();
+    render(
+      <ProvedorDoCatalogo catalogo={catalogo}>
+        <Sacola />
+      </ProvedorDoCatalogo>,
+    );
+    const { result } = renderHook(() => useSacola());
+    act(() => result.current.por("HF05", 100, 1));
+  }
+  const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  const verSacola = () => screen.queryByRole("button", { name: "Ver sacola" });
+
+  test("é um status que some em 6 segundos", () => {
+    porUma();
+    const regiao = screen.getByRole("status");
+    expect(regiao.textContent).toContain("HF05 de 100 mL na sacola.");
+
+    passar(5999);
+    expect(verSacola()).toBeTruthy();
+    passar(1);
+
+    expect(verSacola()).toBeNull();
+    expect(screen.getByRole("status")).toBe(regiao);
+  });
+
+  test("não some com o cursor ou o foco nele", () => {
+    porUma();
+    const aviso = verSacola()!.parentElement!;
+
+    fireEvent.pointerEnter(aviso, { pointerType: "mouse" });
+    passar(20000);
+    expect(verSacola()).toBeTruthy();
+    fireEvent.pointerLeave(aviso, { pointerType: "mouse" });
+    act(() => verSacola()!.focus());
+    passar(20000);
+    expect(verSacola()).toBeTruthy();
+
+    act(() => verSacola()!.blur());
+    passar(6000);
+    expect(verSacola()).toBeNull();
+  });
+
+  test("Ver sacola abre a sacola, e fechar leva o foco ao botão do cabeçalho", () => {
+    porUma();
+
+    fireEvent.click(verSacola()!);
+
+    expect(painel().getAllByRole("listitem")).toHaveLength(1);
+    expect(verSacola()).toBeNull();
+    fireEvent.click(painel().getByRole("button", { name: "Fechar" }));
+    expect(document.activeElement).toBe(botaoDaSacola());
+  });
+
+  test("some se o item sai da sacola", () => {
+    porUma();
+
+    act(() => guardar([]));
+
+    expect(verSacola()).toBeNull();
   });
 });

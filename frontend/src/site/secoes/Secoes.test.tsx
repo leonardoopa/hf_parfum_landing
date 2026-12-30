@@ -9,6 +9,7 @@ import { ObservadorFalso, simularTela } from "../../testes/telaSimulada";
 import { ProvedorDoCatalogo } from "../contexto";
 import { ALoja } from "./ALoja";
 import { ChamadaAtacado } from "./ChamadaAtacado";
+import { Rodape } from "../Rodape";
 import { ComoFunciona } from "./ComoFunciona";
 import { Duvidas } from "./Duvidas";
 
@@ -41,7 +42,7 @@ test("as telas do celular seguem as regras de verdade", () => {
 
   expect(busca!.textContent).toContain("sauvage");
   expect(busca!.textContent).toContain("HF05");
-  expect(sacola!.textContent).toContain("R$ 290");
+  expect(sacola!.textContent).toContain("R$ 310");
   expect(sacola!.textContent).toContain("Faltam 7");
   const pedido = [
     { codigo: "HF05", ml: 100 as const, qtd: 2 },
@@ -61,31 +62,68 @@ test("o exemplo continua de pé quando o dono oculta os perfumes dele", () => {
   expect(conversa!.textContent).toContain("HF01 (ref. One Million), 100 mL: 2");
 });
 
-test("chamada tem uma frase e leva a /atacado", async () => {
-  vi.stubGlobal("scrollTo", vi.fn());
-  mostrar(<ChamadaAtacado />);
-  expect(screen.getByRole("heading", { name: "Compra para revender?" })).toBeTruthy();
-  const frase = screen.getByText(/A partir de 10 unidades/).textContent;
-  expect(frase).toMatch(/^[^.]+\.$/);
-  expect(frase).not.toContain("R$");
+const linkDe = (name: string | RegExp) => screen.getByRole<HTMLAnchorElement>("link", { name });
 
-  await userEvent.click(screen.getByRole("link", { name: "Ir para o atacado" }));
+test("a chamada convida a revender, sem preço, e leva a /atacado", async () => {
+  vi.stubGlobal("scrollTo", vi.fn());
+  mostrar(<ChamadaAtacado />, { ...catalogo, minimo_atacado: 12 });
+  expect(screen.getByRole("heading", { name: "Seja um revendedor." })).toBeTruthy();
+  const texto = screen.getByRole("region").textContent;
+  expect(texto).toContain("A partir de 12 unidades, temos um preço agressivo para você.");
+  expect(texto).toContain("A melhor margem de lucro do mercado.");
+  expect(texto).not.toContain("R$");
+
+  await userEvent.click(linkDe("Quero revender"));
 
   expect(window.location.pathname).toBe("/atacado");
+  window.history.replaceState(null, "", "/");
 });
 
-test("a loja traz só fatos confirmados e o link do Instagram", () => {
+test("a loja traz os fatos em lista e os dois contatos", () => {
   mostrar(<ALoja />);
 
-  const texto = screen.getByRole("region").textContent;
-  expect(texto).toContain("+20 mil clientes atendidos");
-  expect(texto).toContain("varejo e no atacado");
-  expect(texto).toContain("todo o Brasil");
-  expect(texto).toContain("Hairnor 2026");
-  const instagram = screen.getByRole("link", { name: /Instagram.*abre em outra aba/ });
-  expect(instagram.getAttribute("href")).toBe("https://www.instagram.com/hfparfum_1/");
-  expect(instagram.getAttribute("target")).toBe("_blank");
-  expect(instagram.getAttribute("rel")).toContain("noopener");
+  const regiao = screen.getByRole("region");
+  expect(regiao.id).toBe("a-loja");
+  expect(regiao.textContent).toContain("+50 mil clientes atendidos");
+  const termos = screen.getAllByRole("term").map((dt) => dt.textContent);
+  expect(termos).toEqual(["Perfumes", "Varejo e atacado", "Entrega", "Eventos"]);
+  expect(regiao.textContent).toContain("com 100 mL ou 30 mL.");
+  expect(regiao.textContent).toContain("Envio para todo o Brasil.");
+  expect(regiao.textContent).toContain("Hairnor 2026");
+  const whatsapp = linkDe("WhatsApp (81) 99903-0349 (abre em outra aba)");
+  expect(whatsapp.href).toMatch(/^https:\/\/wa\.me\/5581999030349\?text=/);
+  const instagram = linkDe("Instagram @hfparfum_1 (abre em outra aba)");
+  expect(instagram.href).toBe("https://www.instagram.com/hfparfum_1/");
+  expect(instagram.rel).toContain("noopener");
+});
+
+const destinos = () =>
+  within(screen.getByRole("navigation", { name: "Seções do site" }))
+    .getAllByRole("link")
+    .map((link) => [link.textContent, link.getAttribute("href")]);
+
+test.each([
+  ["/", ""],
+  ["/atacado", "/"],
+])("em %s o rodapé leva às seções e traz contatos e aviso", (caminho, base) => {
+  window.history.replaceState(null, "", caminho);
+  mostrar(<Rodape />);
+
+  expect(destinos()).toEqual([
+    ["Perfumes", `${base}#perfumes`],
+    ["Como funciona", `${base}#como-funciona`],
+    ["Atacado", "/atacado"],
+    ["A loja", `${base}#a-loja`],
+    ["Dúvidas", `${base}#duvidas`],
+  ]);
+  const texto = screen.getByRole("contentinfo").textContent;
+  expect(texto).toContain("Envio para todo o Brasil.");
+  expect(texto).toContain(
+    "Perfumes inspirados. A HF Parfum não tem vínculo com as marcas citadas: nomes e fotos delas servem só como referência de cheiro.",
+  );
+  expect(linkDe(/^WhatsApp/)).toBeTruthy();
+  expect(linkDe(/^Instagram/)).toBeTruthy();
+  window.history.replaceState(null, "", "/");
 });
 
 test("dúvidas usam os preços e o mínimo do catálogo", () => {
@@ -98,7 +136,7 @@ test("dúvidas usam os preços e o mínimo do catálogo", () => {
   const precos = screen.getByText("Quais são os tamanhos e os preços?").closest("details")!;
   expect(precos.textContent).toContain("100 mL por R$ 130");
   expect(precos.textContent).toContain("30 mL por R$ 55,50");
-  const atacado = screen.getByText("Como funciona o atacado?").closest("details")!;
+  const atacado = screen.getByText("Como eu viro revendedor?").closest("details")!;
   expect(atacado.textContent).toContain("A partir de 12 unidades");
   expect(atacado.textContent).not.toContain("R$");
 });
@@ -106,7 +144,7 @@ test("dúvidas usam os preços e o mínimo do catálogo", () => {
 // Enter e espaço num summary viram clique no navegador; o jsdom só faz a parte do clique
 test("dúvidas abrem por teclado, com details e summary", async () => {
   mostrar(<Duvidas />);
-  const pergunta = screen.getByText("É o perfume original?");
+  const pergunta = screen.getByText("O que é um perfume inspirado?");
   const duvida = pergunta.closest("details")!;
   expect(duvida.firstElementChild!.tagName).toBe("SUMMARY");
   expect(duvida.open).toBe(false);

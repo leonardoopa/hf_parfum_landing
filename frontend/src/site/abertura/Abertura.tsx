@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { CLIENTES_ATENDIDOS } from "../../dominio/contato";
 import { reais } from "../../dominio/dinheiro";
 import { Botao } from "../../ui/Botao";
 import { useCatalogo } from "../contexto";
@@ -37,6 +38,7 @@ export function Abertura() {
             {semQuebra(`100 mL por ${reais(precos[100])}`)},{" "}
             {semQuebra(`30 mL por ${reais(precos[30])}`)}.
           </p>
+          <p className="abertura-clientes">{CLIENTES_ATENDIDOS}.</p>
           <Botao className="abertura-acao" href="#perfumes">
             Ver os perfumes
           </Botao>

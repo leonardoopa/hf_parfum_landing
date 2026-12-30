@@ -3,6 +3,8 @@ import { tipoDe, total, unidades } from "./sacola";
 import type { Catalogo, Item } from "./tipos";
 
 export const MENSAGEM_TABELA = "Oi, HF! Pode me enviar a tabela de preços de atacado?";
+export const MENSAGEM_DE_DUVIDA = "Oi, HF! Vim pelo site e quero tirar uma dúvida.";
+export const MENSAGEM_DE_REVENDA = "Oi, HF! Vim pelo site e quero ser um revendedor.";
 
 function linha({ codigo, ml, qtd }: Item, { perfumes }: Catalogo): string {
   const ref = perfumes.find((p) => p.codigo === codigo)?.ref;

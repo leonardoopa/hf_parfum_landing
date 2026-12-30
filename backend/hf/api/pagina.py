@@ -55,9 +55,9 @@ CLIENTE = Anuncio(
 )
 ATACADO = Anuncio(
     "/atacado",
-    f"Atacado HF Parfum, a partir de {MINIMO_ATACADO} unidades",
-    f"Pedidos a partir de {MINIMO_ATACADO} unidades, somando qualquer perfume e tamanho. "
-    "Envie pelo WhatsApp.",
+    f"Seja um revendedor HF Parfum, a partir de {MINIMO_ATACADO} unidades",
+    f"A partir de {MINIMO_ATACADO} unidades, somando qualquer perfume e tamanho, preço agressivo "
+    "para revender. Envie o pedido pelo WhatsApp.",
 )
 
 

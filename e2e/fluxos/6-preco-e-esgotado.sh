@@ -39,17 +39,18 @@ marcar_esgotado true
 ver_hf22_na_pagina
 contem "preço novo no cartão" "$(cartao)" "R\$ 135"
 contem "tamanho esgotado no cartão" "$(cartao)" "Esgotado"
-igual "botões de 30 mL do HF22" 0 \
-  "$(navegador snapshot --json | jq '[.data.refs[] | select(.name | test("^30 mL.*HF22"))] | length')"
 contem "preço novo na abertura" "$(texto_de main)" "R\$ 135"
 
-clicar button "100 mL R\$ 135 : pôr HF22 na sacola"
+abrir_escolha HF22 Scandal
+igual "30 mL do HF22 travado" true \
+  "$(navegador eval "document.querySelectorAll('dialog[open] input[type=radio]')[1].disabled")"
+clicar button "Pôr na sacola, R\$ 135"
 clicar button "Sacola 1 unidade"
 contem "total com o preço novo" "$(texto_de 'dialog[open]')" "R\$ 135"
 
-mudar_preco_de_100 120
+mudar_preco_de_100 130
 marcar_esgotado false
 
 ver_hf22_na_pagina
-contem "preço de volta" "$(cartao)" "R\$ 120"
+contem "preço de volta" "$(cartao)" "R\$ 130"
 nao_contem "nada esgotado" "$(cartao)" "Esgotado"

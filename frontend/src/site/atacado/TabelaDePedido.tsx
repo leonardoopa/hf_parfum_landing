@@ -55,7 +55,7 @@ export function TabelaDePedido({ perfumes }: { perfumes: Perfume[] }) {
             Código
           </th>
           <th scope="col" role="columnheader">
-            Referência
+            Inspirado em
           </th>
           <th scope="col" role="columnheader">
             100 mL

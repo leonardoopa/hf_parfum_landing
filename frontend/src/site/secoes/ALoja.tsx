@@ -1,25 +1,30 @@
-import { Botao } from "../../ui/Botao";
+import { CLIENTES_ATENDIDOS } from "../../dominio/contato";
+import { Contatos } from "../Contatos";
 import "./secao.css";
 import "./ALoja.css";
 
+const FATOS = [
+  ["Perfumes", "Inspirados nos importados, no frasco da HF, com 100 mL ou 30 mL."],
+  ["Varejo e atacado", "De uma unidade para você a dezenas para revender."],
+  ["Entrega", "Envio para todo o Brasil. Frete e prazo você combina no WhatsApp."],
+  ["Eventos", "A HF Parfum esteve na Hairnor 2026."],
+] as const;
+
 export function ALoja() {
   return (
-    <section className="loja secao largura" aria-labelledby="loja-titulo">
+    <section id="a-loja" className="loja secao largura" aria-labelledby="loja-titulo">
       <h2 id="loja-titulo" className="secao-filete">
-        <strong>+20 mil clientes atendidos</strong> no varejo e no atacado, com envio para todo o
-        Brasil.
+        <strong>{CLIENTES_ATENDIDOS}</strong> no varejo e no atacado.
       </h2>
-      <div className="loja-presenca">
-        <p>A HF Parfum esteve na Hairnor 2026.</p>
-        <Botao
-          variante="contorno"
-          href="https://www.instagram.com/hfparfum_1/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          @hfparfum_1 no Instagram<span className="vh"> (abre em outra aba)</span>
-        </Botao>
-      </div>
+      <dl className="loja-fatos">
+        {FATOS.map(([termo, fato]) => (
+          <div key={termo}>
+            <dt>{termo}</dt>
+            <dd>{fato}</dd>
+          </div>
+        ))}
+      </dl>
+      <Contatos />
     </section>
   );
 }

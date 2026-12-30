@@ -9,8 +9,11 @@ entrar_no_painel
 antes=$(total_do_resumo)
 
 abrir /
-clicar button "30 mL R\$ 50 : pôr HF05 na sacola"
-clicar button "30 mL (1) R\$ 50 : pôr HF05 na sacola"
+abrir_escolha HF05 "Sauvage Dior"
+clicar radio "30 mL R\$ 50"
+clicar button "Aumentar HF05 de 30 mL"
+clicar button "Pôr na sacola, R\$ 100"
+esperar_texto "2 unidades de HF05, 30 mL, na sacola."
 clicar button "Sacola 2 unidades"
 codigo=$(codigo_de "$(mensagem_de "$(atributo_de link "Enviar pelo WhatsApp" href)")")
 navegador network requests --clear >/dev/null

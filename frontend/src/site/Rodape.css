@@ -8,19 +8,62 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
   align-items: center;
   gap: 28px 64px;
-  padding-block: 56px 64px;
+  padding-top: 56px;
+  /* sobra para os balões não cobrirem o fim da página */
+  padding-bottom: calc(var(--baloes-base) + var(--balao) + 24px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--br);
 }
 
-.rodape p {
-  max-width: 52ch;
+.rodape .contatos {
+  font-size: 22px;
+}
+
+.rodape-secoes {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 32px;
+  padding-block: 8px;
+  border-block: 1px solid var(--ln);
+}
+
+.rodape-secoes a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+  text-decoration: none;
+}
+
+.rodape-secoes a:hover {
+  color: var(--br);
+}
+
+.rodape-avisos {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  max-width: 62ch;
   color: var(--t2);
   font-size: 15px;
+}
+
+/* no computador os balões ficam na lateral: o texto do rodapé não chega até eles */
+@media (min-width: 761px) {
+  .rodape-conteudo {
+    padding-bottom: 72px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  html:has(.atacado) .rodape-conteudo {
+    padding-bottom: calc(var(--baloes-base) + var(--balao) * 2 + 34px);
+  }
 }
 
 @media (max-width: 760px) {
   .rodape-conteudo {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 40px 48px;
+    padding-top: 40px;
   }
 }

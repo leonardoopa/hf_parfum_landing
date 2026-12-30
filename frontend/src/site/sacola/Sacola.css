@@ -20,6 +20,8 @@
   border: 0;
   border-left: 1px solid var(--bd);
   background: var(--bg);
+  /* fora de [open]: ao fechar, a gaveta sai inteira */
+  flex-direction: column;
   color: var(--tx);
   overscroll-behavior: contain;
   transform: translateX(100%);
@@ -40,7 +42,6 @@
 
 .sacola[open] {
   display: flex;
-  flex-direction: column;
   transform: none;
 }
 

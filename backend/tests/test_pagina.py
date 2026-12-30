@@ -85,8 +85,8 @@ def test_dados_nao_quebram_o_html(cliente_com_dist: TestClient) -> None:
     ("rota", "titulo"),
     [
         ("/", "HF Parfum, perfumes inspirados nos importados"),
-        ("/atacado", "Atacado HF Parfum, a partir de 10 unidades"),
-        ("/atacado/", "Atacado HF Parfum, a partir de 10 unidades"),
+        ("/atacado", "Seja um revendedor HF Parfum, a partir de 10 unidades"),
+        ("/atacado/", "Seja um revendedor HF Parfum, a partir de 10 unidades"),
     ],
 )
 def test_metadados_por_rota(cliente_com_dist: TestClient, rota: str, titulo: str) -> None:
@@ -102,6 +102,13 @@ def test_metadados_por_rota(cliente_com_dist: TestClient, rota: str, titulo: str
     assert '<meta name="description"' in html
     cabeca = html.split("</head>")[0]
     assert "R$" not in cabeca
+
+
+def test_atacado_convida_a_revender_sem_valor(cliente_com_dist: TestClient) -> None:
+    descricao = meta(cliente_com_dist.get("/atacado").text, "og:description")
+
+    assert "preço agressivo" in descricao
+    assert "R$" not in descricao
 
 
 def test_cache(cliente_com_dist: TestClient) -> None:

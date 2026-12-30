@@ -1,5 +1,5 @@
 import { reais } from "../../dominio/dinheiro";
-import { quantidade } from "../../dominio/sacola";
+import { unidades } from "../../dominio/sacola";
 import type { Ml, Perfume } from "../../dominio/tipos";
 import { useCatalogo } from "../contexto";
 import { useSacola } from "../sacola/loja";
@@ -8,57 +8,45 @@ import { Palco } from "./Palco";
 
 const TAMANHOS: Ml[] = [100, 30];
 
-type Props = {
-  perfume: Perfume;
-  /** Mostra o frasco original no lugar do HF. */
-  aberto: boolean;
-  aoAlternar: (abrir: boolean) => void;
-  aoPor: (ml: Ml) => void;
-};
+type Props = { perfume: Perfume; aoEscolher: (botao: HTMLButtonElement) => void };
 
-export function Cartao({ perfume, aberto, aoAlternar, aoPor }: Props) {
-  return (
-    <li className={aberto ? "cartao cartao-aberto" : "cartao"} tabIndex={-1}>
-      <Palco perfume={perfume} aberto={aberto} aoAlternar={aoAlternar} />
-      <div className="cartao-nome">
-        <h3>{perfume.codigo}</h3>
-        <p className="cartao-ref">{perfume.ref}</p>
-        <p className="cartao-notas">{perfume.notas}</p>
-      </div>
-      <div className="cartao-tamanhos">
-        {TAMANHOS.map((ml) => (
-          <Tamanho key={ml} perfume={perfume} ml={ml} aoPor={() => aoPor(ml)} />
-        ))}
-      </div>
-    </li>
-  );
-}
-
-function Tamanho({ perfume, ml, aoPor }: { perfume: Perfume; ml: Ml; aoPor: () => void }) {
+/** O cartão inteiro abre a escolha: o botão do título se estende por cima dele. */
+export function Cartao({ perfume, aoEscolher }: Props) {
+  const { codigo, ref, notas, esgotado } = perfume;
   const { precos } = useCatalogo();
   const { itens } = useSacola();
-  if (perfume.esgotado.includes(ml)) {
-    return (
-      <p className="tamanho tamanho-esgotado">
-        <span>{ml} mL</span> <span>Esgotado</span>
-      </p>
-    );
-  }
-  const naSacola = quantidade(itens, perfume.codigo, ml);
+  const naSacola = unidades(itens.filter((item) => item.codigo === codigo));
   return (
-    <button
-      type="button"
-      className={naSacola ? "tamanho tamanho-na-sacola" : "tamanho"}
-      onClick={aoPor}
-    >
-      <span>
-        {ml} mL{naSacola > 0 && ` (${naSacola})`}
-      </span>{" "}
-      <b>{reais(precos[ml])}</b>
-      <svg viewBox="0 0 14 14" aria-hidden="true">
-        <path d="M7 1v12M1 7h12" />
-      </svg>
-      <span className="vh">: pôr {perfume.codigo} na sacola</span>
-    </button>
+    <li className={naSacola ? "cartao cartao-na-sacola" : "cartao"}>
+      <Palco perfume={perfume} />
+      <div className="cartao-nome">
+        <h3>
+          <button
+            type="button"
+            aria-label={`${codigo}, inspirado em ${ref}. Escolher tamanho`}
+            aria-haspopup="dialog"
+            onClick={(evento) => aoEscolher(evento.currentTarget)}
+          >
+            {codigo}
+          </button>
+        </h3>
+        <p className="cartao-ref">
+          <span>Inspirado em</span> {ref}
+        </p>
+        <p className="cartao-notas">{notas}</p>
+      </div>
+      <div className="cartao-pe">
+        {naSacola > 0 && <p className="cartao-quantos">{naSacola} na sacola</p>}
+        <div className="cartao-precos">
+          {TAMANHOS.map((ml) => (
+            <p key={ml}>
+              <span>{ml} mL</span>{" "}
+              {esgotado.includes(ml) ? <span>Esgotado</span> : <b>{reais(precos[ml])}</b>}
+            </p>
+          ))}
+        </div>
+        <p className="cartao-acao">Escolher tamanho</p>
+      </div>
+    </li>
   );
 }

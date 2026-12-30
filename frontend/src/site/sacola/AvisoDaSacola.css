@@ -1,0 +1,38 @@
+.aviso-da-sacola {
+  position: fixed;
+  top: calc(var(--h) + 8px);
+  right: var(--margem);
+  width: min(400px, 100vw - 20px);
+  font-size: 15px;
+}
+
+.aviso-da-sacola > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--br);
+  background: var(--s1);
+  animation: aviso-entra 0.45s var(--e);
+}
+
+.aviso-da-sacola .botao {
+  flex: none;
+  min-height: var(--alvo);
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 760px) {
+  .aviso-da-sacola {
+    right: 10px;
+  }
+}

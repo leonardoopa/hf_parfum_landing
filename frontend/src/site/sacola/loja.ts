@@ -4,7 +4,12 @@ import * as sacola from "../../dominio/sacola";
 import type { Catalogo, Item, Ml, Precos } from "../../dominio/tipos";
 import { CHAVE, gravar, ler, type Guardado } from "./guardado";
 
-export type EstadoDaSacola = { itens: Item[]; enviado: PedidoAberto | null };
+export type EstadoDaSacola = {
+  itens: Item[];
+  enviado: PedidoAberto | null;
+  /** O que a última escolha pôs, para o aviso. Não é guardado no aparelho. */
+  posto: Item | null;
+};
 
 function armazemDoAparelho(): Storage | undefined {
   try {
@@ -16,11 +21,14 @@ function armazemDoAparelho(): Storage | undefined {
 
 export function criarLoja(armazem = armazemDoAparelho()) {
   let guardado = ler(armazem);
-  let estado: EstadoDaSacola = { itens: guardado.itens, enviado: guardado.enviado };
+  let estado: EstadoDaSacola = { itens: guardado.itens, enviado: guardado.enviado, posto: null };
   const ouvintes = new Set<() => void>();
 
-  const publicar = () => {
-    estado = { itens: guardado.itens, enviado: guardado.enviado };
+  const publicar = (posto = estado.posto) => {
+    const { itens, enviado } = guardado;
+    // o aviso não fala de um item que já saiu
+    const ficou = posto && sacola.quantidade(itens, posto.codigo, posto.ml) > 0;
+    estado = { itens, enviado, posto: ficou ? posto : null };
     ouvintes.forEach((ouvir) => ouvir());
   };
   const salvar = (mudanca: Partial<Guardado>) => {
@@ -33,7 +41,8 @@ export function criarLoja(armazem = armazemDoAparelho()) {
   };
 
   // Só avisa se a tela mudaria: o rascunho de outra aba não pode provocar outra escrita aqui.
-  const naTela = ({ itens, enviado }: EstadoDaSacola) => JSON.stringify([itens, enviado]);
+  const naTela = ({ itens, enviado }: Pick<EstadoDaSacola, "itens" | "enviado">) =>
+    JSON.stringify([itens, enviado]);
   window.addEventListener("storage", ({ key }) => {
     if (key !== null && key !== CHAVE) return;
     guardado = ler(armazem);
@@ -50,6 +59,13 @@ export function criarLoja(armazem = armazemDoAparelho()) {
       alterar({ itens: sacola.mudar(guardado.itens, codigo, ml, delta) }),
     definir: (codigo: string, ml: Ml, qtd: number) =>
       alterar({ itens: sacola.definir(guardado.itens, codigo, ml, qtd) }),
+    por(codigo: string, ml: Ml, qtd: number) {
+      const antes = sacola.quantidade(guardado.itens, codigo, ml);
+      salvar({ itens: sacola.mudar(guardado.itens, codigo, ml, qtd) });
+      const postas = sacola.quantidade(guardado.itens, codigo, ml) - antes;
+      publicar(postas > 0 ? { codigo, ml, qtd: postas } : null);
+    },
+    esquecerPosto: () => publicar(null),
     esvaziar: () => alterar({ itens: [] }),
     conferir(catalogo: Catalogo): Item[] {
       const { itens, retirados } = sacola.conferir(guardado.itens, catalogo);
@@ -76,6 +92,8 @@ let daPagina: ReturnType<typeof criarLoja> | undefined;
 export function useSacola() {
   const loja = (daPagina ??= criarLoja());
   const estado = useSyncExternalStore(loja.assinar, loja.estado);
-  const { mudar, definir, esvaziar, conferir, pedidoAtual, marcarEnviado } = loja;
-  return { ...estado, mudar, definir, esvaziar, conferir, pedidoAtual, marcarEnviado };
+  const { mudar, definir, por, esquecerPosto, esvaziar } = loja;
+  const { conferir, pedidoAtual, marcarEnviado } = loja;
+  const acoes = { mudar, definir, por, esquecerPosto, esvaziar };
+  return { ...estado, ...acoes, conferir, pedidoAtual, marcarEnviado };
 }

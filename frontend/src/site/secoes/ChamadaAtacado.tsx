@@ -11,12 +11,11 @@ export function ChamadaAtacado() {
     <section className="chamada largura" aria-labelledby="chamada-titulo">
       <div className="chamada-rotulo">
         <div className="chamada-texto">
-          <h2 id="chamada-titulo">Compra para revender?</h2>
-          <p>
-            A partir de {minimo} unidades, o preço é melhor, e a loja informa o valor no WhatsApp.
-          </p>
+          <h2 id="chamada-titulo">Seja um revendedor.</h2>
+          <p>A partir de {minimo} unidades, temos um preço agressivo para você.</p>
+          <p className="chamada-destaque">A melhor margem de lucro do mercado.</p>
           <Ligacao para="/atacado" className="botao botao-principal">
-            Ir para o atacado
+            Quero revender
           </Ligacao>
         </div>
         <div className="chamada-frascos">

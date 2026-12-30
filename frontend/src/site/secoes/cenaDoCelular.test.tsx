@@ -67,7 +67,7 @@ function conferirBusca() {
     "HF05",
     "Sauvage Dior",
     "Fresco, versátil",
-    "R$ 120",
+    "R$ 130",
     "R$ 50",
     "HF06",
   ]);
@@ -76,8 +76,8 @@ function conferirBusca() {
 function conferirComecoDaSacola() {
   expect(lido()).toEqual([
     "Sacola",
-    ...["HF05", "Sauvage Dior", "1 un.", "R$ 120"],
-    ...["Faltam 9 para o preço de atacado", "1 perfume", "R$ 120"],
+    ...["HF05", "Sauvage Dior", "1 un.", "R$ 130"],
+    ...["Faltam 9 para o preço de atacado", "1 perfume", "R$ 130"],
     "Enviar pelo WhatsApp",
   ]);
 }
@@ -85,9 +85,9 @@ function conferirComecoDaSacola() {
 function conferirFimDaSacola() {
   expect(lido()).toEqual([
     "Sacola",
-    ...["HF05", "Sauvage Dior", "2 un.", "R$ 240"],
+    ...["HF05", "Sauvage Dior", "2 un.", "R$ 260"],
     ...["HF22", "Scandal", "1 un.", "R$ 50"],
-    ...["Faltam 7 para o preço de atacado", "3 perfumes", "R$ 290"],
+    ...["Faltam 7 para o preço de atacado", "3 perfumes", "R$ 310"],
     "Enviar pelo WhatsApp",
   ]);
 }

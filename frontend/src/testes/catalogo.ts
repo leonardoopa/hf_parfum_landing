@@ -67,6 +67,6 @@ export const catalogo: Catalogo = {
   whatsapp: "5581999030349",
   minimo_atacado: 10,
   originais: true,
-  precos: { 100: 12000, 30: 5000 },
+  precos: { 100: 13000, 30: 5000 },
   perfumes,
 };

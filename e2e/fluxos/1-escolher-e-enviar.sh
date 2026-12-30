@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Uma visitante procura um perfume, olha o original, põe na sacola e envia pelo WhatsApp.
+# Uma visitante procura um perfume, vê em qual ele foi inspirado, escolhe o tamanho e envia pelo
+# WhatsApp.
 # shellcheck source=../comum.sh
 source "$(dirname "$0")/../comum.sh"
-
-original="Ver o original: Sauvage Dior, HF05"
-foto_a_vista="[...document.querySelectorAll('button[aria-label=\"$original\"] img')]
-  .some((foto) => foto.complete && getComputedStyle(foto).opacity === '1')"
 
 abrir_navegador
 abrir /
@@ -13,18 +10,21 @@ abrir /
 preencher "Nome, código ou cheiro" sauvage
 esperar_texto "Sauvage Elixir"
 
-if [ "$TELA" = celular ]; then
-  clicar button "$original"
-  igual "cartão aberto pelo toque" true "$(atributo_de button "$original" aria-pressed)"
-else
-  navegador find role button hover --name "$original" --exact >/dev/null
+if [ "$TELA" = computador ]; then
+  navegador hover "ul.catalogo-lista li:first-child" >/dev/null
+  esperar "a foto da inspiração não apareceu com o cursor" \
+    "getComputedStyle(document.querySelector('.palco-inspiracao')).opacity === '1'"
 fi
-esperar "a foto do original não apareceu" "$foto_a_vista"
-contem "nome do original" "$(texto_de "button[aria-label=\"$original\"]")" "Original: Sauvage Dior"
 
-clicar button "100 mL R\$ 120 : pôr HF05 na sacola"
+abrir_escolha HF05 "Sauvage Dior"
+esperar "a foto da inspiração não apareceu na escolha" \
+  "document.querySelector('dialog[open] figure img')?.naturalWidth > 0"
+contem "escolha aberta" "$(texto_de 'dialog[open]')" "Inspirado em Sauvage Dior"
+clicar button Fechar
+
+por_na_sacola HF05 "Sauvage Dior" 100 130
 preencher "Nome, código ou cheiro" scandal
-clicar button "30 mL R\$ 50 : pôr HF22 na sacola"
+por_na_sacola HF22 Scandal 30 50
 clicar button "Sacola 2 unidades"
 
 mensagem=$(mensagem_de "$(atributo_de link "Enviar pelo WhatsApp" href)")
@@ -34,7 +34,7 @@ igual "mensagem do pedido" "Oi, HF! Quero fazer este pedido:
 HF05 (ref. Sauvage Dior), 100 mL: 1
 HF22 (ref. Scandal), 30 mL: 1
 
-Total: R\$ 170
+Total: R\$ 180
 Pedido $codigo" "$mensagem"
 
 enviar "Enviar pelo WhatsApp"
