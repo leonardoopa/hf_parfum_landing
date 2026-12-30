@@ -30,7 +30,7 @@
 
 .paginas > span {
   border-color: var(--ln);
-  color: var(--bd);
+  color: var(--t2);
 }
 
 .paginas a:hover {
