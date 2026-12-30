@@ -11,11 +11,16 @@ import { ChamadaAtacado } from "./secoes/ChamadaAtacado";
 import { ComoFunciona } from "./secoes/ComoFunciona";
 import { Duvidas } from "./secoes/Duvidas";
 
-/** Quem chega por "/#a-loja" cai na seção, que ainda não existia quando o navegador a procurou. */
+/**
+ * Quem chega por "/#a-loja" cai na seção, que ainda não existia quando o navegador a procurou. O
+ * link de uma página do catálogo cai no catálogo.
+ */
 function useAncoraDoEndereco() {
   useEffect(() => {
     if (window.scrollY > 0) return;
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    const { hash, search } = window.location;
+    const secao = hash.slice(1) || (new URLSearchParams(search).has("pagina") ? "perfumes" : "");
+    document.getElementById(secao)?.scrollIntoView();
   }, []);
 }
 
