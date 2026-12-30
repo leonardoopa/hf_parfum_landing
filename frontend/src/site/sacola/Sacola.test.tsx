@@ -268,6 +268,14 @@ describe("aviso do que entrou na sacola", () => {
     expect(document.activeElement).toBe(botaoDaSacola());
   });
 
+  test("some quando a sacola abre pelo cabeçalho", () => {
+    porUma();
+
+    fireEvent.click(botaoDaSacola());
+
+    expect(verSacola()).toBeNull();
+  });
+
   test("some se o item sai da sacola", () => {
     porUma();
 

@@ -9,13 +9,9 @@ const DURACAO = 6000;
 /** Confirma, abaixo do botão Sacola, o que a escolha acabou de pôr. */
 export function AvisoDaSacola({ aoVer }: { aoVer: () => void }) {
   const { posto, esquecerPosto } = useSacola();
-  const ver = () => {
-    esquecerPosto();
-    aoVer();
-  };
   return (
     <div className="aviso-da-sacola" role="status">
-      {posto && <Recado item={posto} aoSumir={esquecerPosto} aoVer={ver} />}
+      {posto && <Recado item={posto} aoSumir={esquecerPosto} aoVer={aoVer} />}
     </div>
   );
 }
