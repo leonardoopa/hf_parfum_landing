@@ -1,6 +1,8 @@
 .quantidade {
   display: inline-flex;
+  align-items: center;
   border: 1px solid var(--ln);
+  border-radius: var(--toque);
 }
 
 .quantidade-ativa {
@@ -13,18 +15,29 @@
   height: var(--alvo);
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--toque);
   background: none;
   text-align: center;
 }
 
 .quantidade button {
-  font-size: 20px;
+  display: grid;
+  place-items: center;
   cursor: pointer;
+  transition: background 0.2s var(--e);
+}
+
+.quantidade svg {
+  width: 18px;
+  height: 18px;
 }
 
 .quantidade button:hover:enabled {
   background: var(--s2);
+}
+
+.quantidade button:active:enabled {
+  background: var(--ln);
 }
 
 .quantidade :disabled {

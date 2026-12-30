@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LIMITE_POR_ITEM } from "../dominio/sacola";
+import { IconeMais, IconeMenos } from "./Icones";
 import "./Quantidade.css";
 
 type Props = {
@@ -43,7 +44,7 @@ export function Quantidade(props: Props) {
         disabled={desabilitado || valor <= minimo}
         onClick={() => somar(-1)}
       >
-        −
+        <IconeMenos />
       </button>
       <input
         inputMode="numeric"
@@ -62,7 +63,7 @@ export function Quantidade(props: Props) {
         disabled={desabilitado || valor >= LIMITE_POR_ITEM}
         onClick={() => somar(1)}
       >
-        +
+        <IconeMais />
       </button>
     </div>
   );

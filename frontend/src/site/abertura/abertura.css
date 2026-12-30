@@ -137,14 +137,14 @@
 
 /* a largura fixa deixa o "Pausar" encostar ao lado sem sair do lugar dele no HTML */
 .abertura-acao {
-  width: 200px;
+  width: 212px;
 }
 
 /* ao lado de "Ver os perfumes", e acompanhando a subida do texto */
 .abertura-pausa {
   position: absolute;
   bottom: 64px;
-  left: calc(max(0px, (100% - var(--largura)) / 2) + var(--margem) + 212px);
+  left: calc(max(0px, (100% - var(--largura)) / 2) + var(--margem) + 224px);
   transform: translateY(calc((var(--visao) - 1) * 60px));
   padding-inline: 18px;
   background: rgb(20 22 24 / 0.72);
@@ -183,6 +183,12 @@
 
   .abertura-texto .abertura-clientes {
     margin-top: 0;
+  }
+
+  /* em 360 px, sobra um vão até o balão do Instagram */
+  .abertura-acao {
+    width: auto;
+    padding-inline: 22px;
   }
 
   .abertura-pausa {

@@ -1,4 +1,5 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { IconeSeta } from "../../ui/Icones";
 import { doNavegador } from "../rota";
 import "./Paginas.css";
 import { enderecoDaPagina } from "./usarPagina";
@@ -16,19 +17,25 @@ export function Paginas({ pagina, total, aoMudar }: Props) {
     },
   });
   // na ponta, a palavra continua no lugar, sem ser link, para os números não andarem
-  const vizinha = (classe: string, nome: string, destino: number) =>
+  const vizinha = (classe: string, conteudo: ReactNode, destino: number) =>
     destino < 1 || destino > total ? (
       <span className={classe} aria-hidden="true">
-        {nome}
+        {conteudo}
       </span>
     ) : (
       <a className={classe} {...link(destino)}>
-        {nome}
+        {conteudo}
       </a>
     );
   return (
     <nav className="paginas" aria-label="Páginas do catálogo">
-      {vizinha("paginas-anterior", "Anterior", pagina - 1)}
+      {vizinha(
+        "paginas-anterior",
+        <>
+          <IconeSeta para="esquerda" /> Anterior
+        </>,
+        pagina - 1,
+      )}
       <ul>
         {Array.from({ length: total }, (_, indice) => indice + 1).map((numero) => (
           <li key={numero}>
@@ -42,7 +49,13 @@ export function Paginas({ pagina, total, aoMudar }: Props) {
           </li>
         ))}
       </ul>
-      {vizinha("paginas-proxima", "Próxima", pagina + 1)}
+      {vizinha(
+        "paginas-proxima",
+        <>
+          Próxima <IconeSeta para="direita" />
+        </>,
+        pagina + 1,
+      )}
     </nav>
   );
 }

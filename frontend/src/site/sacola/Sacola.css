@@ -1,13 +1,24 @@
 .sacola-abrir {
   justify-self: end;
   gap: 8px;
-  min-height: 46px;
+  min-height: 50px;
   padding: 0 20px;
 }
 
 .sacola-contador {
-  min-width: 1ch;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 6px;
+  border-radius: var(--toque);
   color: var(--br);
+}
+
+.sacola-contador-cheio {
+  background: var(--br);
+  color: var(--bg);
+  font-size: 14px;
 }
 
 .sacola {
@@ -76,11 +87,6 @@
   outline: 0;
 }
 
-.sacola-topo .botao {
-  min-height: var(--alvo);
-  padding: 0 16px;
-}
-
 .sacola-conteudo {
   flex: 1 1 0;
   /* em tela baixa a lista mantém uma linha inteira, e quem rola é o painel */
@@ -112,11 +118,21 @@
   }
 
   .sacola-abrir {
-    gap: 6px;
+    gap: 2px;
     min-height: var(--alvo);
-    padding: 0 10px;
+    padding: 0 8px;
     border-color: transparent;
-    font-size: 15px;
+  }
+
+  /* no celular, o desenho e o número bastam: a palavra fica para o leitor de tela */
+  .sacola-palavra {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .sacola-abrir svg {
+    width: 24px;
+    height: 24px;
   }
 
   .sacola {

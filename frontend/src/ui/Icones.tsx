@@ -1,4 +1,12 @@
 const desenho = { viewBox: "0 0 24 24", "aria-hidden": true, focusable: false };
+const traco = {
+  ...desenho,
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
 export function IconeWhatsapp() {
   return (
@@ -25,6 +33,64 @@ export function IconeInstagram() {
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4.2" />
       <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconeSacola() {
+  return (
+    <svg {...traco}>
+      <path d="M5 8.5h14l1 12H4zM8.5 11.5V7a3.5 3.5 0 0 1 7 0v4.5" />
+    </svg>
+  );
+}
+
+const GIROS = { direita: 0, baixo: 90, esquerda: 180 };
+
+export function IconeSeta({ para }: { para: keyof typeof GIROS }) {
+  return (
+    <svg {...traco}>
+      <path d="M5 12h14M13 6l6 6-6 6" transform={`rotate(${GIROS[para]} 12 12)`} />
+    </svg>
+  );
+}
+
+export function IconeFechar() {
+  return (
+    <svg {...traco}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export function IconeMais() {
+  return (
+    <svg {...traco}>
+      <path d="M12 6v12M6 12h12" />
+    </svg>
+  );
+}
+
+export function IconeMenos() {
+  return (
+    <svg {...traco}>
+      <path d="M6 12h12" />
+    </svg>
+  );
+}
+
+export function IconePausar() {
+  return (
+    <svg {...traco}>
+      <path d="M9 6v12M15 6v12" />
+    </svg>
+  );
+}
+
+export function IconeContinuar() {
+  return (
+    <svg {...traco}>
+      <path d="M8 5.5v13L18.5 12z" />
     </svg>
   );
 }

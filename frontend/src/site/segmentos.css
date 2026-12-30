@@ -1,18 +1,21 @@
-/* Escolha única em peças coladas: as abas do cabeçalho e o filtro do catálogo. */
+/* Escolha única num trilho só: as abas do cabeçalho e o filtro do catálogo. Claro é onde se está. */
 .segmentos {
   display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--ln);
+  border-radius: var(--toque);
+  background: var(--s1);
 }
 
 .segmento {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  margin-left: -1px;
+  min-height: var(--alvo);
   padding: 0 20px;
-  border: 1px solid var(--bd);
-  border-radius: 0;
+  border: 0;
+  border-radius: var(--toque);
   background: none;
   color: var(--t2);
   font-weight: 500;
@@ -24,34 +27,14 @@
     background 0.2s var(--e);
 }
 
-.segmento:first-child {
-  margin-left: 0;
-}
-
 .segmento:hover {
   background: var(--s2);
   color: var(--tx);
 }
 
-.segmento:focus-visible {
-  z-index: 1;
-}
-
 .segmento[aria-current],
 .segmento[aria-pressed="true"] {
-  border-color: var(--tx);
   background: var(--tx);
   color: var(--bg);
   font-weight: 600;
-}
-
-.segmento[aria-current]::after,
-.segmento[aria-pressed="true"]::after {
-  position: absolute;
-  right: -1px;
-  bottom: -5px;
-  left: -1px;
-  height: 2px;
-  background: var(--br);
-  content: "";
 }

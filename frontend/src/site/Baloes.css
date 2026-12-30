@@ -34,7 +34,9 @@
 }
 
 .balao-whatsapp {
-  background: var(--br);
+  border-color: transparent;
+  background: var(--metal) 0 0 / 220% 100% border-box;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.4);
   color: var(--bg);
 }
 
