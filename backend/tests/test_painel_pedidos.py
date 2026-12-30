@@ -34,11 +34,11 @@ def test_pedido_no_formato_do_contrato(dono: TestClient, pedido: int) -> None:
         "codigo": "K7P2",
         "tipo": "varejo",
         "estado": "aguardando",
-        "total": 24000,
-        "total_visto": 24000,
+        "total": 26000,
+        "total_visto": 26000,
         "divergente": False,
         "venda_id": None,
-        "itens": [{"codigo": "HF05", "ml": 100, "qtd": 2, "ref": "Sauvage Dior", "preco": 12000}],
+        "itens": [{"codigo": "HF05", "ml": 100, "qtd": 2, "ref": "Sauvage Dior", "preco": 13000}],
     }
 
 
@@ -49,8 +49,8 @@ def test_nome_atual_e_preco_da_epoca(dono: TestClient, pedido: int, sessao: Sess
 
     [lido] = pedidos(dono)
 
-    assert lido["total"] == 24000
-    assert (lido["itens"][0]["ref"], lido["itens"][0]["preco"]) == ("Novo nome", 12000)
+    assert lido["total"] == 26000
+    assert (lido["itens"][0]["ref"], lido["itens"][0]["preco"]) == ("Novo nome", 13000)
 
 
 def test_divergente(dono: TestClient) -> None:
@@ -58,7 +58,7 @@ def test_divergente(dono: TestClient) -> None:
 
     [lido] = pedidos(dono)
 
-    assert (lido["total"], lido["total_visto"], lido["divergente"]) == (24000, 100, True)
+    assert (lido["total"], lido["total_visto"], lido["divergente"]) == (26000, 100, True)
 
 
 def test_vendido_cria_venda_e_guarda_pedido_original(dono: TestClient, pedido: int) -> None:
@@ -77,7 +77,7 @@ def test_vendido_cria_venda_e_guarda_pedido_original(dono: TestClient, pedido: i
     [lido] = pedidos(dono)
     assert (lido["estado"], lido["venda_id"]) == ("vendido", venda["id"])
     assert (lido["total"], lido["itens"][0]["codigo"], lido["itens"][0]["qtd"]) == (
-        24000,
+        26000,
         "HF05",
         2,
     )
@@ -90,7 +90,7 @@ def test_vendido_duas_vezes(dono: TestClient, pedido: int) -> None:
 
     assert segunda.status_code == 409
     assert len(vendas(dono)) == 1
-    assert resumo(dono)["total"] == 24000
+    assert resumo(dono)["total"] == 26000
 
 
 @pytest.mark.parametrize("valor", [None, 0])

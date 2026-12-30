@@ -28,7 +28,7 @@ def pedido() -> dict[str, Any]:
     return {
         "id": str(uuid.uuid4()),
         "codigo": "K7P2",
-        "total": 12000,
+        "total": 13000,
         "itens": [{"codigo": "HF05", "ml": 100, "qtd": 1}],
     }
 

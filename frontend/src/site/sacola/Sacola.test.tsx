@@ -66,7 +66,7 @@ test("9 unidades mostra total e 'Falta 1'; 10 mostra 'Atacado' sem preço algum"
   await abrirCom([{ ...DE_100, qtd: 9 }]);
   const dialogo = screen.getByRole("dialog");
   expect(painel().getByText("Falta 1 para o preço de atacado.")).toBeTruthy();
-  expect(painel().getAllByText("R$ 1.080")).toHaveLength(2);
+  expect(painel().getAllByText("R$ 1.170")).toHaveLength(2);
 
   await userEvent.click(painel().getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
 

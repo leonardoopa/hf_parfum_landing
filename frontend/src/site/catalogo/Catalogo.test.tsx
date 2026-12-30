@@ -104,7 +104,7 @@ test("esgotado aparece e não vende", () => {
 
 test("pôr na sacola anuncia e marca a quantidade no tamanho", async () => {
   abrir();
-  const botao = within(cartao("HF05")).getByRole("button", { name: /100 mL.*R\$ 120/ });
+  const botao = within(cartao("HF05")).getByRole("button", { name: /100 mL.*R\$ 130/ });
 
   await userEvent.click(botao);
   await userEvent.click(botao);

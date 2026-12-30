@@ -41,7 +41,7 @@ test("as telas do celular seguem as regras de verdade", () => {
 
   expect(busca!.textContent).toContain("sauvage");
   expect(busca!.textContent).toContain("HF05");
-  expect(sacola!.textContent).toContain("R$ 290");
+  expect(sacola!.textContent).toContain("R$ 310");
   expect(sacola!.textContent).toContain("Faltam 7");
   const pedido = [
     { codigo: "HF05", ml: 100 as const, qtd: 2 },
