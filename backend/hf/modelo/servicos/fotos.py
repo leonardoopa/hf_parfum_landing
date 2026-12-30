@@ -1,9 +1,7 @@
-"""Fotos enviadas pelo dono: conferir, regravar e guardar."""
+"""Fotos enviadas pelo dono: conferir e regravar."""
 
-import secrets
 import struct
 from io import BytesIO
-from pathlib import Path
 
 from PIL import ExifTags, Image, ImageCms
 
@@ -107,22 +105,3 @@ def preparar(dados: bytes) -> bytes:
         raise _recusa(FOTO_ENORME) from erro
     except FALHAS_DE_LEITURA as erro:
         raise _recusa(NAO_E_FOTO) from erro
-
-
-class GuardaDeFotos:
-    def __init__(self, pasta: Path) -> None:
-        self._pasta = pasta
-
-    def salvar(self, codigo: str, webp: bytes) -> str:
-        """Cada gravação tem um nome novo, então apagar a anterior nunca apaga esta."""
-        nome = f"{codigo}-{secrets.token_hex(4)}.webp"
-        destino = self._pasta / nome
-        try:
-            destino.write_bytes(webp)
-        except OSError:
-            destino.unlink(missing_ok=True)
-            raise
-        return nome
-
-    def apagar(self, nome: str) -> None:
-        (self._pasta / nome).unlink(missing_ok=True)

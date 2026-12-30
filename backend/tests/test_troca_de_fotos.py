@@ -14,8 +14,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event
 
 from hf.config import Configuracao
+from hf.modelo.dados.fotos import GuardaDeFotos
 from hf.modelo.dados.tabelas import PerfumeDB
-from hf.modelo.servicos.fotos import GuardaDeFotos
 
 
 @pytest.fixture

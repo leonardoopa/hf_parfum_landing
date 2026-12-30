@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from hf.config import Configuracao
 from hf.controle.dependencias import Servicos
 from hf.modelo.dados.base import banco_responde, criar_sessoes, migrar
+from hf.modelo.dados.fotos import GuardaDeFotos
 from hf.modelo.dados.repositorios.contas import RepositorioContasSQL
 from hf.modelo.dados.repositorios.pedidos import RepositorioPainelPedidosSQL, RepositorioPedidosSQL
 from hf.modelo.dados.repositorios.perfumes import (
@@ -19,7 +20,6 @@ from hf.modelo.dados.repositorios.vendas import RepositorioVendasSQL
 from hf.modelo.dados.semente import semear
 from hf.modelo.servicos.acesso import ServicoAcesso
 from hf.modelo.servicos.catalogo import ServicoCatalogo
-from hf.modelo.servicos.fotos import GuardaDeFotos
 from hf.modelo.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
 from hf.modelo.servicos.perfumes import ServicoPerfumes
 from hf.modelo.servicos.resumo import ServicoResumo
