@@ -55,11 +55,14 @@ export function Atacado() {
   return (
     <div className="largura atacado">
       <header className="atacado-topo">
-        <h1>Atacado a partir de {minimo} unidades.</h1>
-        <p>
-          Misture perfumes e tamanhos como quiser: o preço de atacado é melhor, e a loja informa o
-          valor por unidade no WhatsApp.
-        </p>
+        <h1>Seja um revendedor.</h1>
+        <div>
+          <p>
+            A partir de {minimo} unidades, temos um preço agressivo para você, com a melhor margem
+            de lucro do mercado.
+          </p>
+          <p>Misture perfumes e tamanhos: a loja informa o valor por unidade no WhatsApp.</p>
+        </div>
       </header>
       <div className="atacado-lista">
         <Retirados itens={retirados} />

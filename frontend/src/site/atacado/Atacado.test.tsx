@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MENSAGEM_TABELA } from "../../dominio/mensagem";
 import type { Item, Ml, Perfume } from "../../dominio/tipos";
 import { catalogo } from "../../testes/catalogo";
+import "../../testes/dialogo";
 import type { Quantidade } from "../../ui/Quantidade";
 import { Catalogo } from "../catalogo/Catalogo";
 import { ProvedorDoCatalogo } from "../contexto";
@@ -73,7 +74,7 @@ test("lista os 52 com quantidade de 100 e 30 mL", () => {
 
   expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
     "Código",
-    "Referência",
+    "Inspirado em",
     "100 mL",
     "30 mL",
   ]);
@@ -81,6 +82,22 @@ test("lista os 52 com quantidade de 100 e 30 mL", () => {
   expect(document.querySelectorAll("tbody input")).toHaveLength(104);
   expect(linha("HF05").textContent).toContain("Sauvage Dior");
   expect(campo("HF05", 100).inputMode).toBe("numeric");
+});
+
+test("convida a revender", () => {
+  abrir();
+
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Seja um revendedor.");
+  expect(
+    screen.getByText(
+      "A partir de 10 unidades, temos um preço agressivo para você, com a melhor margem de lucro do mercado.",
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByText(
+      "Misture perfumes e tamanhos: a loja informa o valor por unidade no WhatsApp.",
+    ),
+  ).toBeTruthy();
 });
 
 test("nenhum preço na página", async () => {
@@ -167,9 +184,10 @@ test("a sacola é a mesma do Cliente", async () => {
     <ProvedorDoCatalogo catalogo={catalogo}>{tela}</ProvedorDoCatalogo>
   );
   render(pagina(<Catalogo />));
-  const [de100] = screen.getAllByRole("button", { name: /100 mL.*pôr HF05 na sacola/ });
-  await userEvent.click(de100!);
-  await userEvent.click(de100!);
+  await userEvent.click(screen.getByRole("button", { name: /^HF05,.*Escolher tamanho$/ }));
+  const folha = within(screen.getByRole("dialog"));
+  await userEvent.click(folha.getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
+  await userEvent.click(folha.getByRole("button", { name: /Pôr na sacola/ }));
   cleanup();
 
   render(pagina(<Atacado />));
