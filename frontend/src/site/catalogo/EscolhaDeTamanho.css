@@ -7,6 +7,12 @@
   padding: 0;
   border: 1px solid var(--bd);
   border-radius: 0;
+  /* fora de [open]: o conteúdo continua no lugar enquanto a folha se fecha */
+  grid-template-areas:
+    "frascos info"
+    "frascos rodape";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   background: var(--bg);
   color: var(--tx);
   overscroll-behavior: contain;
@@ -30,11 +36,6 @@
 
 .escolha[open] {
   display: grid;
-  grid-template-areas:
-    "frascos info"
-    "frascos rodape";
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
   opacity: 1;
   transform: none;
 }
@@ -229,6 +230,7 @@
     width: 100%;
     height: fit-content;
     max-height: 92dvh;
+    flex-direction: column;
     margin: auto 0 0;
     overflow-y: auto;
     border-width: 1px 0 0;
@@ -238,7 +240,6 @@
 
   .escolha[open] {
     display: flex;
-    flex-direction: column;
   }
 
   @starting-style {
