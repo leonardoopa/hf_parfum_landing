@@ -2,6 +2,7 @@
 # Roda os fluxos do site contra o contêiner de produção, no celular e no computador.
 # Uso: e2e/executar.sh [imagem]
 # Sem imagem, constrói uma do último commit. E2E_FALHAS escolhe a pasta das evidências.
+# E2E_TELA=celular ou E2E_TELA=computador roda só uma tela: dá para rodar as duas ao mesmo tempo.
 set -euo pipefail
 
 aqui=$(cd "$(dirname "$0")" && pwd)
@@ -60,9 +61,12 @@ rodar_fluxo() { # arquivo tela largura
 escolher_imagem "${1:-}"
 subir_conteiner
 
+telas=${E2E_TELA:-celular computador}
 for fluxo in "$aqui"/fluxos/*.sh; do
-  rodar_fluxo "$fluxo" celular 390x844
-  rodar_fluxo "$fluxo" computador 1440x900
+  for tela in $telas; do
+    [ "$tela" = celular ] && largura=390x844 || largura=1440x900
+    rodar_fluxo "$fluxo" "$tela" "$largura"
+  done
 done
 
 echo "$passaram de $total"

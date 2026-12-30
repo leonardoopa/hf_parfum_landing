@@ -64,13 +64,13 @@ medir_velocidade() {
 criar_pedido() {
   curl --silent --show-error --fail --output /dev/null "$base/api/pedidos" \
     --header "Content-Type: application/json" --data '{"id":"'"$(uuidgen)"'",
-    "codigo":"AXE2","total":22000,"itens":[{"codigo":"HF05","ml":100,"qtd":1},
+    "codigo":"AXE2","total":23000,"itens":[{"codigo":"HF05","ml":100,"qtd":1},
     {"codigo":"HF22","ml":30,"qtd":2}]}'
 }
 
 criar_venda() {
   api POST /api/painel/vendas "{\"chave\":\"$(uuidgen)\",\"canal\":\"feira\",\"tipo\":\"varejo\",
-    \"valor\":12000,\"data\":\"$(TZ=America/Sao_Paulo date +%F)\",\"observacao\":\"\",
+    \"valor\":13000,\"data\":\"$(TZ=America/Sao_Paulo date +%F)\",\"observacao\":\"\",
     \"itens\":[{\"codigo\":\"HF05\",\"ml\":100,\"qtd\":1}]}" 201
 }
 
@@ -89,6 +89,8 @@ criar_pedido
 abrir_navegador
 abrir /
 auditar "/"
+abrir_escolha HF05 "Sauvage Dior"
+auditar "/, escolha de tamanho"
 abrir /atacado
 auditar "/atacado"
 abrir /painel

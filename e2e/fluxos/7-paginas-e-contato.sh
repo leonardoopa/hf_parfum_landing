@@ -35,6 +35,8 @@ esperar_texto "Sauvage Elixir"
 
 abrir "/?pagina=99"
 igual "perfumes em página que não existe" 4 "$(cartoes)"
+esperar "o link de uma página não caiu no catálogo" \
+  "document.querySelector('#perfumes').getBoundingClientRect().top < innerHeight / 2"
 nao_contem "texto do site" "$(navegador eval "document.body.innerText.toLowerCase()")" "original"
 
 clicar link "Quero revender"
