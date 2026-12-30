@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, quandoSessaoVencer, type ErroDaApi } from "./api";
+import { descartarRascunhos } from "./rascunho";
 
 /** "vencida" é a sessão que acabou com o painel aberto: as telas esperam a nova entrada. */
 export type Fase = "conferindo" | "sem resposta" | "fora" | "vencida" | "dentro";
@@ -39,6 +40,7 @@ export function ProvedorDaSessao({ children }: { children: ReactNode }) {
     },
     sair: async () => {
       await api.sair();
+      descartarRascunhos();
       setFase("fora");
     },
   };

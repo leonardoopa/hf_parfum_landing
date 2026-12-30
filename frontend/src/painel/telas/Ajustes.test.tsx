@@ -150,9 +150,11 @@ test("a senha digitada nunca é guardada no navegador", async () => {
   expect(localStorage).toHaveLength(0);
 });
 
-test("sair encerra a sessão", async () => {
+test("sair encerra a sessão e apaga os rascunhos", async () => {
   const api = abrirPainel("/painel/ajustes");
-  await screen.findByRole("heading", { level: 1, name: "Ajustes" });
+  await preco(100);
+  await digitar("Preço de 100 mL", "140");
+  expect(sessionStorage).toHaveLength(1);
   const conteudo = within(screen.getByRole("main"));
 
   await userEvent.click(conteudo.getByRole("button", { name: "Sair" }));
@@ -160,4 +162,5 @@ test("sair encerra a sessão", async () => {
   expect(await screen.findByLabelText("Senha")).toBeTruthy();
   expect(botao("Entrar")).toBeTruthy();
   expect(api.banco.dentro).toBe(false);
+  expect(sessionStorage).toHaveLength(0);
 });
