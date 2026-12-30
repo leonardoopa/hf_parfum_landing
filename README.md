@@ -58,7 +58,11 @@ As cópias ficam no mesmo disco do banco. Antes de publicar, leve-as também par
 docker compose cp site:/dados/copias ./copias
 ```
 
-Só o banco é copiado. As fotos enviadas pelo painel ficam em `/dados/fotos`: leve essa pasta junto.
+O comando `copia` só copia o banco. As fotos enviadas pelo painel ficam em outra pasta: leve-a junto.
+
+```sh
+docker compose cp site:/dados/fotos ./fotos
+```
 
 As cópias automáticas só funcionam com banco SQLite.
 
