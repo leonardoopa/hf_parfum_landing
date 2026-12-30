@@ -12,10 +12,10 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from hf.config import Configuracao, ler_configuracao
-from hf.controle.dependencias import montar_servico_acesso
 from hf.modelo.dados.base import arquivo_sqlite, criar_sessoes, migrar
 from hf.modelo.dominio.erros import BancoIndisponivel, ErroDeNegocio
 from hf.modelo.servicos.copia import copiar, limpar, restaurar
+from hf.montagem import montar_servico_acesso
 
 BANCO_FECHADO = "Não foi possível abrir o banco de dados. Confira HF_BANCO."
 ERROS_DE_ARQUIVO_DO_SQLITE = (
@@ -50,7 +50,7 @@ def _arquivo_do_banco(config: Configuracao) -> Path:
 
 
 def _copia(config: Configuracao, _: argparse.Namespace) -> str:
-    destino = config.dados / "copias"
+    destino = config.pasta_das_copias
     arquivo = copiar(_arquivo_do_banco(config), destino, datetime.now(UTC))
     limpar(destino)
     return f"Cópia gravada em {arquivo}"

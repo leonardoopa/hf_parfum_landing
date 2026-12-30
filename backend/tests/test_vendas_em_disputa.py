@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime
 from threading import Barrier
 from typing import Any
@@ -95,11 +96,14 @@ def test_perfume_removido_antes_de_gravar(
 def test_futuro_perto_da_meia_noite(
     app: FastAPI, dono: TestClient, instante: datetime, dia: str, status: int
 ) -> None:
-    app.state.servico_vendas = ServicoVendas(
-        RepositorioVendasSQL(app.state.sessoes),
-        RepositorioPerfumesSQL(app.state.sessoes),
-        RepositorioPainelPedidosSQL(app.state.sessoes),
-        relogio=lambda: instante,
+    app.state.servicos = replace(
+        app.state.servicos,
+        vendas=ServicoVendas(
+            RepositorioVendasSQL(app.state.sessoes),
+            RepositorioPerfumesSQL(app.state.sessoes),
+            RepositorioPainelPedidosSQL(app.state.sessoes),
+            relogio=lambda: instante,
+        ),
     )
 
     resposta = dono.post("/api/painel/vendas", json=nova_venda(data=dia))

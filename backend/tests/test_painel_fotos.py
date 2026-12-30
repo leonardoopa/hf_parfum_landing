@@ -81,7 +81,7 @@ def test_falha_ao_gravar_o_banco_mantem_a_foto(
     def falhar(*_: object) -> None:
         raise BancoIndisponivel
 
-    repo = app.state.servico_perfumes._repo
+    repo = app.state.servicos.perfumes._repo
     monkeypatch.setattr(repo, "trocar_foto", falhar)
 
     assert enviar(dono, imagem()).status_code == 503

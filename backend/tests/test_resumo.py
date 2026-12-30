@@ -1,4 +1,5 @@
 import uuid
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -110,8 +111,9 @@ def test_mes_atual_vira_a_meia_noite_de_sao_paulo(
 ) -> None:
     lancar(dono, valor=100, data="2025-12-31")
     lancar(dono, valor=200, data="2026-01-01")
-    app.state.servico_resumo = ServicoResumo(
-        RepositorioResumoSQL(app.state.sessoes), relogio=lambda: instante
+    app.state.servicos = replace(
+        app.state.servicos,
+        resumo=ServicoResumo(RepositorioResumoSQL(app.state.sessoes), relogio=lambda: instante),
     )
 
     assert resumo(dono)["total"] == total

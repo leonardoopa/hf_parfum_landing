@@ -2,23 +2,15 @@
 
 import os
 from pathlib import Path
-from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
 from starlette.types import Scope
 
-from hf.config import Configuracao
-from hf.controle.dependencias import (
-    limitar_pedidos,
-    obter_config,
-    obter_servico_catalogo,
-    obter_servico_pedidos,
-    verificar_banco,
-)
-from hf.modelo.servicos.catalogo import ServicoCatalogo
-from hf.modelo.servicos.pedidos import ServicoPedidos
+from hf.controle.cotas import limitar_pedidos
+from hf.controle.dependencias import BancoResponde, Catalogo, Config, Pedidos
+from hf.modelo.dominio.erros import BancoIndisponivel
 from hf.visao.esquemas.catalogo import CatalogoResposta
 from hf.visao.esquemas.pedidos import PedidoEntrada, PedidoResposta
 
@@ -28,10 +20,7 @@ rotas = APIRouter()
 
 
 @rotas.get("/api/catalogo")
-def catalogo(
-    servico: Annotated[ServicoCatalogo, Depends(obter_servico_catalogo)],
-    config: Annotated[Configuracao, Depends(obter_config)],
-) -> CatalogoResposta:
+def catalogo(servico: Catalogo, config: Config) -> CatalogoResposta:
     return CatalogoResposta.de(
         servico.publico(), whatsapp=config.whatsapp, originais=config.originais
     )
@@ -39,9 +28,7 @@ def catalogo(
 
 @rotas.post("/api/pedidos", status_code=201, dependencies=[Depends(limitar_pedidos)])
 def registrar_pedido(
-    entrada: PedidoEntrada,
-    resposta: Response,
-    servico: Annotated[ServicoPedidos, Depends(obter_servico_pedidos)],
+    entrada: PedidoEntrada, resposta: Response, servico: Pedidos
 ) -> PedidoResposta:
     codigo, criado = servico.registrar(entrada.para_dominio())
     if not criado:
@@ -49,8 +36,10 @@ def registrar_pedido(
     return PedidoResposta(codigo=codigo)
 
 
-@rotas.get("/saude", dependencies=[Depends(verificar_banco)])
-def saude() -> dict[str, bool]:
+@rotas.get("/saude")
+def saude(banco_responde: BancoResponde) -> dict[str, bool]:
+    if not banco_responde():
+        raise BancoIndisponivel
     return {"ok": True}
 
 

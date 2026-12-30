@@ -42,7 +42,7 @@ def no_banco(app: FastAPI, codigo: str) -> str | None:
 def test_trocas_ao_mesmo_tempo_deixam_um_arquivo_so(
     app: FastAPI, config: Configuracao, leituras_lentas: None
 ) -> None:
-    servico = app.state.servico_perfumes
+    servico = app.state.servicos.perfumes
     foto = imagem()
 
     with ThreadPoolExecutor(8) as linhas:

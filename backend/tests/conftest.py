@@ -52,7 +52,7 @@ def sessao(app: FastAPI) -> Iterator[Session]:
 def conta(app: FastAPI) -> str:
     """Cria a conta do dono e devolve a senha."""
     senha = secrets.token_urlsafe(16)
-    app.state.servico_acesso.definir_senha(senha)
+    app.state.servicos.acesso.definir_senha(senha)
     return senha
 
 

@@ -1,15 +1,12 @@
 """Entrar, sair e trocar a senha."""
 
-from collections.abc import Callable
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Response
 from pydantic import BaseModel
 
-from hf.config import Configuracao
-from hf.controle.dependencias import limitar_entradas, obter_config, obter_servico_acesso
-from hf.controle.painel.protecao import COOKIE_DA_SESSAO, exige_sessao
-from hf.modelo.servicos.acesso import DURACAO_DA_SESSAO, ServicoAcesso
+from hf.controle.cotas import ZerarTentativas
+from hf.controle.dependencias import Acesso, Config
+from hf.controle.painel.protecao import COOKIE_DA_SESSAO, Sessao
+from hf.modelo.servicos.acesso import DURACAO_DA_SESSAO
 
 # `porta` é a única parte do painel aberta a quem não tem sessão.
 porta = APIRouter()
@@ -29,9 +26,9 @@ class TrocaDeSenha(BaseModel):
 def entrar(
     entrada: Entrada,
     resposta: Response,
-    zerar_tentativas: Annotated[Callable[[], None], Depends(limitar_entradas)],
-    servico: Annotated[ServicoAcesso, Depends(obter_servico_acesso)],
-    config: Annotated[Configuracao, Depends(obter_config)],
+    zerar_tentativas: ZerarTentativas,
+    servico: Acesso,
+    config: Config,
 ) -> None:
     token = servico.entrar(entrada.senha)
     zerar_tentativas()
@@ -46,12 +43,7 @@ def entrar(
 
 
 @rotas.post("/sair", status_code=204)
-def sair(
-    resposta: Response,
-    token: Annotated[str, Depends(exige_sessao)],
-    servico: Annotated[ServicoAcesso, Depends(obter_servico_acesso)],
-    config: Annotated[Configuracao, Depends(obter_config)],
-) -> None:
+def sair(resposta: Response, token: Sessao, servico: Acesso, config: Config) -> None:
     servico.sair(token)
     resposta.delete_cookie(COOKIE_DA_SESSAO, httponly=True, samesite="lax", secure=config.producao)
 
@@ -63,10 +55,7 @@ def eu() -> dict[str, bool]:
 
 @rotas.post("/senha", status_code=204)
 def trocar_senha(
-    troca: TrocaDeSenha,
-    token: Annotated[str, Depends(exige_sessao)],
-    zerar_tentativas: Annotated[Callable[[], None], Depends(limitar_entradas)],
-    servico: Annotated[ServicoAcesso, Depends(obter_servico_acesso)],
+    troca: TrocaDeSenha, token: Sessao, zerar_tentativas: ZerarTentativas, servico: Acesso
 ) -> None:
     servico.trocar_senha(token, troca.atual, troca.nova)
     zerar_tentativas()

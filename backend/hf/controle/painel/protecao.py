@@ -7,10 +7,9 @@ from fastapi import Depends, Request
 from fastapi.security import APIKeyCookie
 
 from hf.config import Configuracao
-from hf.controle.dependencias import obter_config, obter_servico_acesso
+from hf.controle.dependencias import Acesso, Config
 from hf.controle.erros import OrigemRecusada
 from hf.modelo.dominio.erros import CredencialRecusada
-from hf.modelo.servicos.acesso import ServicoAcesso
 
 COOKIE_DA_SESSAO = "hf_sessao"
 METODOS_DE_LEITURA = {"GET", "HEAD", "OPTIONS"}
@@ -45,18 +44,18 @@ def _origem_aceita(recebida: str, config: Configuracao) -> bool:
     return not config.producao and esquema == "http" and nome in ENDERECOS_DA_PROPRIA_MAQUINA
 
 
-def exige_origem(request: Request, config: Annotated[Configuracao, Depends(obter_config)]) -> None:
+def exige_origem(request: Request, config: Config) -> None:
     if request.method in METODOS_DE_LEITURA:
         return
     if not _origem_aceita(request.headers.get("origin", ""), config):
         raise OrigemRecusada("Este endereço não pode fazer mudanças no painel.")
 
 
-def exige_sessao(
-    servico: Annotated[ServicoAcesso, Depends(obter_servico_acesso)],
-    token: Annotated[str | None, Depends(cookie_da_sessao)],
-) -> str:
+def exige_sessao(servico: Acesso, token: Annotated[str | None, Depends(cookie_da_sessao)]) -> str:
     """Devolve o token da sessão que vale."""
     if token is None or not servico.conferir(token):
         raise CredencialRecusada("Entre com a senha para continuar.")
     return token
+
+
+Sessao = Annotated[str, Depends(exige_sessao)]
