@@ -94,6 +94,24 @@ O arquivo é conferido antes. O banco que estava em uso fica em `/dados`, com o 
 | `HF_BANCO` | Endereço do banco | `sqlite:////dados/hf.db` na imagem |
 | `HF_FRONTEND` | Pasta do site compilado | `/app/frontend` na imagem |
 
+## Organização do código
+
+O backend e o site seguem o mesmo MVC, com os mesmos nomes de pasta:
+
+| Pasta | O que guarda | O que não conhece |
+| --- | --- | --- |
+| `modelo` | As regras da loja e os dados: preços, pedidos, vendas, banco, chamadas à API | HTTP no backend, React no site, e as outras duas camadas |
+| `visao` | O que aparece: no backend, o formato das respostas e o HTML das páginas; no site, os componentes e o CSS | Banco e API |
+| `controle` | O que liga as duas: no backend, as rotas; no site, o estado das telas e o que cada botão faz | No site, os componentes |
+
+- `backend/hf`: dentro de `modelo`, o `dominio` tem as regras puras, os `servicos` têm os casos de uso
+  e os `dados` falam com o banco e o disco. `montagem.py` é o único lugar que junta as peças.
+- `frontend/src`: `site` é a página pública e `painel` é a área do dono, cada um com as três pastas.
+  `modelo`, `visao` e `controle` na raiz são o que os dois usam. O site não importa nada do painel, nem o painel do site.
+
+Quem quebra essas regras é barrado: no backend por `tests/test_arquitetura.py`, no site pelo ESLint
+(`frontend/eslint.config.js`).
+
 ## Desenvolver
 
 Só precisa de Docker. O código entra por volume: salvar um arquivo recarrega o servidor ou a página.
