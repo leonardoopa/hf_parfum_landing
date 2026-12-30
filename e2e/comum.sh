@@ -187,6 +187,18 @@ esperar_registro() {
   falhar "o pedido não foi registrado depois de $tentativa consultas"
 }
 
+# Houve tentativa e nenhuma passou. O site tenta de novo sozinho, então uma pode ainda estar no ar.
+esperar_recusa() {
+  local tentativas
+  for _ in $(seq 40); do
+    tentativas=$(registros_de_pedido | jq -c 'map({status, error})')
+    jq -e 'all(.status == null)' <<<"$tentativas" >/dev/null || break
+    jq -e 'length > 0 and all(.error != null)' <<<"$tentativas" >/dev/null && return 0
+    sleep 0.25
+  done
+  falhar "o registro devia ter sido tentado e recusado: $tentativas"
+}
+
 entrar_no_painel() {
   abrir /painel
   esperar_texto "Painel da loja"
