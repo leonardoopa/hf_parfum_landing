@@ -1,4 +1,4 @@
-import type { Catalogo, Item, Ml, Tabela, Tipo } from "./tipos";
+import type { Catalogo, Item, Ml, Precos, Tipo } from "./tipos";
 
 export const LIMITE_POR_ITEM = 999;
 /** Do maior para o menor, como aparecem no site e na mensagem. */
@@ -31,28 +31,13 @@ export function tipoDe(itens: Item[], minimo: number): Tipo {
   return unidades(itens) >= minimo ? "atacado" : "varejo";
 }
 
-export function tabelaDe(itens: Item[], catalogo: Catalogo): Tabela {
+export function tabelaDe(itens: Item[], catalogo: Catalogo): Precos {
   const atacado = tipoDe(itens, catalogo.minimo_atacado) === "atacado";
   return atacado ? catalogo.precos_atacado : catalogo.precos;
 }
 
-/** Soma o que tem preço. O resto está em `aCombinar`. */
-export function total(itens: Item[], tabela: Tabela): number {
-  return itens.reduce((soma, { ml, qtd }) => soma + qtd * (tabela[ml] ?? 0), 0);
-}
-
-export function semPreco(tabela: Tabela): Ml[] {
-  return TAMANHOS.filter((ml) => tabela[ml] === undefined);
-}
-
-/** Tamanhos do pedido que não têm preço na tabela. */
-export function aCombinar(itens: Item[], tabela: Tabela): Ml[] {
-  return semPreco(tabela).filter((ml) => itens.some((item) => item.ml === ml));
-}
-
-/** Nulo enquanto falta combinar o valor de algum tamanho. */
-export function totalFechado(itens: Item[], tabela: Tabela): number | null {
-  return aCombinar(itens, tabela).length > 0 ? null : total(itens, tabela);
+export function total(itens: Item[], tabela: Precos): number {
+  return itens.reduce((soma, { ml, qtd }) => soma + qtd * tabela[ml], 0);
 }
 
 export function faltam(itens: Item[], minimo: number): number {

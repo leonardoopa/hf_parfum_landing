@@ -40,8 +40,8 @@
   font-size: 20px;
 }
 
-.chamada-texto .preco-atacado {
-  color: var(--tx);
+.chamada-texto .precos-atacado {
+  margin-top: 24px;
 }
 
 .chamada-texto .chamada-destaque {

@@ -4,6 +4,10 @@
   background: var(--s1);
 }
 
+.resumo [role="status"] > p:first-child {
+  text-wrap: balance;
+}
+
 .resumo .medidor {
   margin-block: 14px 18px;
 }
@@ -24,11 +28,6 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
-}
-
-/* com um tamanho a combinar o total é mais comprido, e ainda cabe ao lado das unidades */
-.resumo-total .resumo-parcial {
-  font-size: 24px;
 }
 
 .resumo > .botao {

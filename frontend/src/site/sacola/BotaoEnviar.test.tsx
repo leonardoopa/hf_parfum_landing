@@ -58,15 +58,15 @@ test("enviar é um link com o pedido e registra uma vez", async () => {
   expect(mensagem()).toContain(`Pedido ${registro.codigo}`);
 });
 
-test("no atacado com 30 mL, o registro vai sem total, porque falta combinar", async () => {
+test("no atacado, o link e o registro vão com o preço de atacado", async () => {
   abrir();
   await clicar("pôr");
   await clicar("pôr mais");
 
   await userEvent.click(enviar());
 
-  expect(mensagem()).toContain("*Total: R$ 119,80 + 30 mL* (10 unidades)");
-  expect(registros()[0].total).toBeNull();
+  expect(mensagem()).toContain("*Total: R$ 399* (10 unidades)");
+  expect(registros()[0].total).toBe(39900);
 });
 
 test("tocar de novo repete o mesmo pedido", async () => {

@@ -11,8 +11,7 @@ Precos = dict[int, int]
 TAMANHOS = (100, 30)
 PRECOS_INICIAIS: Precos = {100: 13000, 30: 5000}
 MINIMO_ATACADO = 10
-# O tamanho que não está aqui tem o valor combinado na conversa.
-PRECOS_DO_ATACADO: Precos = {100: 5990}
+PRECOS_DO_ATACADO: Precos = {100: 5990, 30: 3490}
 
 
 @dataclass(frozen=True)

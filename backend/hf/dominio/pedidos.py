@@ -99,10 +99,7 @@ def tipo_de(itens: Sequence[Item]) -> Tipo:
     return "atacado" if sum(item.qtd for item in itens) >= MINIMO_ATACADO else "varejo"
 
 
-def total_de(itens: Sequence[Item], tabela: Precos) -> int | None:
-    """Nulo quando algum tamanho está fora da tabela: o valor dele é combinado na conversa."""
-    if any(item.ml not in tabela for item in itens):
-        return None
+def total_de(itens: Sequence[Item], tabela: Precos) -> int:
     return sum(tabela[item.ml] * item.qtd for item in itens)
 
 
