@@ -3,7 +3,8 @@
 from fastapi import APIRouter
 
 from hf.controle.dependencias import Resumo
-from hf.visao.esquemas.vendas import Dia, ResumoResposta
+from hf.visao.esquemas.resumo import ResumoResposta
+from hf.visao.esquemas.vendas import Dia
 
 rotas = APIRouter()
 
