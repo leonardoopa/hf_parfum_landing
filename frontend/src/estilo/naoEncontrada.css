@@ -1,6 +1,6 @@
 @import "./base.css";
-@import "../ui/Botao.css";
-@import "../ui/Logo.css";
+@import "../visao/Botao.css";
+@import "../visao/Logo.css";
 
 .perdida {
   display: grid;

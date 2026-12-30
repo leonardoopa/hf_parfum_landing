@@ -90,7 +90,7 @@ def test_sem_conta_responde_como_senha_errada(cliente: TestClient) -> None:
 
 def test_cookie_secure_em_producao(cliente_producao: TestClient) -> None:
     senha = secrets.token_urlsafe(16)
-    cliente_producao.app.state.servico_acesso.definir_senha(senha)  # type: ignore[attr-defined]
+    cliente_producao.app.state.servicos.acesso.definir_senha(senha)  # type: ignore[attr-defined]
 
     resposta = cliente_producao.post(
         "/api/painel/entrar", json={"senha": senha}, headers={"origin": "https://loja.test"}

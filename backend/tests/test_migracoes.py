@@ -7,14 +7,14 @@ from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import create_engine, inspect, text
 
-from hf.dados.base import (
+from hf.modelo.dados.base import (
     PASTA_MIGRACOES,
     Base,
     configuracao_alembic,
     criar_sessoes,
     migrar,
 )
-from hf.dados.modelos import ItemPedidoDB, PedidoDB, PerfumeDB
+from hf.modelo.dados.tabelas import ItemPedidoDB, PedidoDB, PerfumeDB
 
 TABELAS = {
     "perfumes",

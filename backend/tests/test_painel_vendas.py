@@ -17,7 +17,7 @@ from apoio_painel import (
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from hf.dados.modelos import PerfumeDB
+from hf.modelo.dados.tabelas import PerfumeDB
 
 
 @pytest.fixture

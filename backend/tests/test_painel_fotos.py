@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dominio.erros import BancoIndisponivel
-from hf.servicos.fotos import BYTES_MAXIMOS
+from hf.modelo.dominio.erros import BancoIndisponivel
+from hf.modelo.servicos.fotos import BYTES_MAXIMOS
 
 DESLIGADAS = "As fotos dos originais estão desligadas neste site."
 
@@ -81,7 +81,7 @@ def test_falha_ao_gravar_o_banco_mantem_a_foto(
     def falhar(*_: object) -> None:
         raise BancoIndisponivel
 
-    repo = app.state.servico_perfumes._repo
+    repo = app.state.servicos.perfumes._repo
     monkeypatch.setattr(repo, "trocar_foto", falhar)
 
     assert enviar(dono, imagem()).status_code == 503

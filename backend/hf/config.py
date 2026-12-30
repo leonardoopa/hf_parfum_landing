@@ -49,6 +49,14 @@ class Configuracao(BaseSettings):
     frontend: Path | None = None
 
     @property
+    def pasta_das_fotos(self) -> Path:
+        return self.dados / "fotos"
+
+    @property
+    def pasta_das_copias(self) -> Path:
+        return self.dados / "copias"
+
+    @property
     def redes_confiaveis(self) -> tuple[IPv4Network | IPv6Network, ...]:
         return _ler_redes(self.proxies_confiaveis)
 

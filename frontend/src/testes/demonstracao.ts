@@ -1,7 +1,7 @@
-import { mudar, total, unidades } from "../dominio/sacola";
-import type { Item } from "../dominio/tipos";
-import type { Canal, Pedido, Venda } from "../painel/api";
-import { diaDe } from "../painel/periodo";
+import { mudar, total, unidades } from "../modelo/sacola";
+import type { Item } from "../modelo/tipos";
+import type { Canal, Pedido, Venda } from "../painel/modelo/tipos";
+import { diaDe } from "../painel/modelo/periodo";
 import { criarApiFalsa, type ApiFalsa } from "./apiFalsa";
 import { perfumes } from "./catalogo";
 import { comRef, itensDePedido, novaVenda, novoPedido, PRECOS } from "./exemplos";

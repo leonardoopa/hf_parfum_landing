@@ -9,8 +9,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from hf.dados.modelos import ItemPedidoDB, PedidoDB, PerfumeDB
-from hf.dados.repositorios.pedidos import RepositorioPedidosSQL
+from hf.modelo.dados.repositorios.pedidos import RepositorioPedidosSQL
+from hf.modelo.dados.tabelas import ItemPedidoDB, PedidoDB, PerfumeDB
 
 SAUVAGE = {"codigo": "HF05", "ml": 100, "qtd": 2}
 
