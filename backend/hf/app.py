@@ -6,13 +6,14 @@ from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 
 from hf.config import Configuracao, ler_configuracao
+from hf.controle.arquivos import ArquivosImutaveis
 from hf.controle.cotas import Cotas
 from hf.controle.erros import registrar_erros
 from hf.controle.intermediarios.cabecalhos import CabecalhosDeSeguranca
-from hf.controle.limites import LIMITES_DE_CORPO, LimiteDeCorpo
+from hf.controle.intermediarios.corpo import LIMITES_DE_CORPO, LimiteDeCorpo
 from hf.controle.paginas import registrar_pagina
 from hf.controle.painel import painel, portaria
-from hf.controle.publico import catalogo, fotos_estaticas, rotas
+from hf.controle.publico import catalogo, rotas
 from hf.modelo.dados.base import arquivo_sqlite
 from hf.modelo.servicos.copia import copias_diarias
 from hf.montagem import montar_servicos, preparar_banco
@@ -53,7 +54,9 @@ def _publicar(app: FastAPI, config: Configuracao) -> None:
     for grupo in (rotas, portaria, painel):
         app.include_router(grupo)
     if config.originais:
-        app.mount(ENDERECO_DAS_FOTOS, fotos_estaticas(config.pasta_das_fotos), name="fotos")
+        app.mount(
+            ENDERECO_DAS_FOTOS, ArquivosImutaveis(directory=config.pasta_das_fotos), name="fotos"
+        )
     if config.frontend:
         ler_catalogo = partial(catalogo, app.state.servicos.catalogo, config)
         registrar_pagina(app, config.frontend, config.url_publica, ler_catalogo)

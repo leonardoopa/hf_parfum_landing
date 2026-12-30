@@ -11,7 +11,8 @@ from starlette.types import Message, Receive, Scope, Send
 
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.controle.limites import LimiteDeCorpo, LimitePorJanela, RegraDeCorpo
+from hf.controle.intermediarios.corpo import LimiteDeCorpo, RegraDeCorpo
+from hf.controle.janela import LimitePorJanela
 from hf.modelo.dados.base import Base
 
 PROXY = "10.0.0.1"

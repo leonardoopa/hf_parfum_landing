@@ -9,7 +9,8 @@ from fastapi import Depends, Request
 
 from hf.controle.dependencias import Config
 from hf.controle.erros import TentativasDemais
-from hf.controle.limites import LimitePorJanela, endereco_do_visitante
+from hf.controle.janela import LimitePorJanela
+from hf.controle.visitante import endereco_do_visitante
 
 PEDIDOS_POR_JANELA = 60
 JANELA_DE_PEDIDOS = 10 * 60
