@@ -7,7 +7,6 @@ import type { Catalogo, Item, Ml, Precos } from "./tipos";
 
 const SAUDACAO = "Olá, HF Parfum!";
 
-export const MENSAGEM_TABELA = `${SAUDACAO} Quero revender os perfumes. Pode me enviar a tabela completa do atacado?`;
 export const MENSAGEM_DE_DUVIDA = `${SAUDACAO} Estou vendo os perfumes no site e tenho uma dúvida:`;
 export const MENSAGEM_DE_REVENDA = `${SAUDACAO} Vi o atacado no site e quero ser um revendedor. Como eu começo?`;
 
