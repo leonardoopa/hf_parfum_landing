@@ -96,6 +96,34 @@ preencher() { # rótulo valor
 
 texto_de() { navegador get text "$1"; }
 
+abrir_escolha() { # código referência
+  clicar button "$1, inspirado em $2. Escolher tamanho"
+  assentar
+}
+
+# Escolhe o tamanho e põe uma unidade na sacola, conferindo o preço escrito no botão.
+por_na_sacola() { # código referência ml reais
+  abrir_escolha "$1" "$2"
+  clicar radio "$3 mL R\$ $4"
+  clicar button "Pôr na sacola, R\$ $4"
+  esperar_texto "$1 de $3 mL na sacola."
+}
+
+# A página não rola de lado, e os balões não param em cima de nada que se toca.
+conferir_folga() { # tela
+  igual "rolagem de lado em $1" 0 \
+    "$(navegador eval "document.documentElement.scrollWidth - document.documentElement.clientWidth")"
+  igual "botões sob os balões em $1" '""' "$(navegador eval --json "(() => {
+    const caixa = (e) => e.getBoundingClientRect();
+    const baloes = [...document.querySelectorAll('.baloes a')].map(caixa);
+    return [...document.querySelectorAll('main :is(a, button, input), header :is(a, button)')]
+      .filter((e) => e.checkVisibility({ opacityProperty: true }))
+      .filter((e) => baloes.some((b) => { const c = caixa(e);
+        return c.width && c.left < b.right && c.right > b.left && c.top < b.bottom && c.bottom > b.top; }))
+      .map((e) => e.textContent.trim() || e.ariaLabel).join('; ');
+  })()" | jq '.data.result')"
+}
+
 # Atributo do elemento achado por papel e nome. Vazio se o atributo não existe.
 atributo_de() { # papel nome_exato atributo
   local ref

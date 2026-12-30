@@ -7,7 +7,7 @@ abrir_navegador
 navegador network route '*/api/pedidos' --abort >/dev/null
 abrir /
 
-clicar button "100 mL R\$ 120 : pôr HF05 na sacola"
+por_na_sacola HF05 "Sauvage Dior" 100 130
 clicar button "Sacola 1 unidade"
 
 link=$(atributo_de link "Enviar pelo WhatsApp" href)
