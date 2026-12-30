@@ -1,17 +1,17 @@
 import { reais } from "../../dominio/dinheiro";
-import type { Item } from "../../dominio/tipos";
+import type { Item, Tabela } from "../../dominio/tipos";
 import { Quantidade } from "../../ui/Quantidade";
 import { useCatalogo } from "../contexto";
 import { Frasco } from "../Frasco";
 import "./ItemDaSacola.css";
 import { useSacola } from "./loja";
 
-/** No atacado a linha fica sem preço: o valor por unidade é combinado no WhatsApp. */
-export function ItemDaSacola({ item, semPreco }: { item: Item; semPreco: boolean }) {
-  const { perfumes, precos } = useCatalogo();
+export function ItemDaSacola({ item, tabela }: { item: Item; tabela: Tabela }) {
+  const { perfumes } = useCatalogo();
   const { definir } = useSacola();
   const { codigo, ml, qtd } = item;
   const perfume = perfumes.find((p) => p.codigo === codigo);
+  const preco = tabela[ml];
   const rotulo = `${codigo} de ${ml} mL`;
   return (
     <li className="item">
@@ -22,7 +22,9 @@ export function ItemDaSacola({ item, semPreco }: { item: Item; semPreco: boolean
         </p>
         <p>{perfume?.ref}</p>
       </div>
-      {!semPreco && <p className="item-preco">{reais(qtd * precos[ml])}</p>}
+      <p className={preco === undefined ? "item-preco item-a-combinar" : "item-preco"}>
+        {preco === undefined ? "A combinar" : reais(qtd * preco)}
+      </p>
       <div className="item-acoes">
         <Quantidade valor={qtd} rotulo={rotulo} aoMudar={(nova) => definir(codigo, ml, nova)} />
         <button

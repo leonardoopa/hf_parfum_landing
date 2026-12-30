@@ -1,4 +1,4 @@
-import type { Item, Precos } from "./tipos";
+import type { Item, Tabela } from "./tipos";
 
 export type PedidoAberto = {
   id: string;
@@ -16,19 +16,19 @@ export function novoCodigo(aleatorio: () => number = Math.random): string {
   return Array.from({ length: 4 }, () => LETRAS[Math.floor(aleatorio() * LETRAS.length)]).join("");
 }
 
-function assinaturaDe(itens: Item[], precos: Precos): string {
+function assinaturaDe(itens: Item[], tabela: Tabela): string {
   const linhas = itens.map(({ codigo, ml, qtd }) => `${codigo}:${ml}:${qtd}`).sort();
-  return `${linhas.join("|")}@${precos[100]},${precos[30]}`;
+  return `${linhas.join("|")}@${tabela[100]},${tabela[30]}`;
 }
 
 export function aindaVale(
   pedido: PedidoAberto,
   itens: Item[],
-  precos: Precos,
+  tabela: Tabela,
   agora: number,
 ): boolean {
   const noPrazo = pedido.enviadoEm === null || agora - pedido.enviadoEm < VALIDADE;
-  return noPrazo && pedido.assinatura === assinaturaDe(itens, precos);
+  return noPrazo && pedido.assinatura === assinaturaDe(itens, tabela);
 }
 
 // randomUUID só existe em contexto seguro: num celular testando por HTTP, não.
@@ -43,15 +43,15 @@ export function novoId(): string {
 
 export function pedidoPara(
   itens: Item[],
-  precos: Precos,
+  tabela: Tabela,
   anterior: PedidoAberto | null,
   agora: number,
 ): PedidoAberto {
-  if (anterior && aindaVale(anterior, itens, precos, agora)) return anterior;
+  if (anterior && aindaVale(anterior, itens, tabela, agora)) return anterior;
   return {
     id: novoId(),
     codigo: novoCodigo(),
-    assinatura: assinaturaDe(itens, precos),
+    assinatura: assinaturaDe(itens, tabela),
     enviadoEm: null,
   };
 }

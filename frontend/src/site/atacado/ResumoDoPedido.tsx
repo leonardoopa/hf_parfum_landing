@@ -1,7 +1,7 @@
 import { useId, useRef } from "react";
 import { linkWhatsapp, MENSAGEM_TABELA } from "../../dominio/mensagem";
 import { unidades } from "../../dominio/sacola";
-import { plural, situacaoDoAtacado } from "../../dominio/texto";
+import { plural, situacaoDoAtacado, totalEscrito } from "../../dominio/texto";
 import { useCatalogo } from "../contexto";
 import { AvisoDeEnvio } from "../sacola/AvisoDeEnvio";
 import { BotaoEnviar } from "../sacola/BotaoEnviar";
@@ -12,11 +12,12 @@ import "./ResumoDoPedido.css";
 type Props = { vendoEscolhidos: boolean; aoAlternar: () => void; aoEsvaziar: () => void };
 
 export function ResumoDoPedido({ vendoEscolhidos, aoAlternar, aoEsvaziar }: Props) {
-  const { whatsapp, minimo_atacado: minimo } = useCatalogo();
+  const { whatsapp, precos_atacado, minimo_atacado: minimo } = useCatalogo();
   const { itens } = useSacola();
   const quadro = useRef<HTMLElement>(null);
   const situacao = useId();
   const soma = unidades(itens);
+  const pronto = soma >= minimo;
 
   // o botão tocado some quando não sobra item: o foco fica no quadro que acabou de mudar
   const focarNoQuadro = () => quadro.current?.focus({ preventScroll: true });
@@ -33,8 +34,8 @@ export function ResumoDoPedido({ vendoEscolhidos, aoAlternar, aoEsvaziar }: Prop
     <section ref={quadro} className="pedido" aria-label="Resumo do pedido" tabIndex={-1}>
       <p className="pedido-soma" role="status">
         <b>{soma}</b> <span>{plural(soma, "unidade", "unidades")}</span>{" "}
-        <span id={situacao} className="pedido-situacao">
-          {situacaoDoAtacado(soma, minimo)}
+        <span id={situacao} className={pronto ? "pedido-situacao pedido-total" : "pedido-situacao"}>
+          {pronto ? totalEscrito(itens, precos_atacado) : situacaoDoAtacado(soma, minimo)}
         </span>
       </p>
       <Medidor soma={soma} minimo={minimo} />

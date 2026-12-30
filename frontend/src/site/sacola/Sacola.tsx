@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { tipoDe, unidades } from "../../dominio/sacola";
+import { tabelaDe, unidades } from "../../dominio/sacola";
 import { plural } from "../../dominio/texto";
 import type { Item } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
@@ -25,7 +25,7 @@ export function Sacola() {
   const titulo = useRef<HTMLHeadingElement>(null);
   const soma = unidades(itens);
   const soAtacado = useRota() === "atacado";
-  const semPreco = soAtacado || tipoDe(itens, catalogo.minimo_atacado) === "atacado";
+  const tabela = soAtacado ? catalogo.precos_atacado : tabelaDe(itens, catalogo);
 
   const abrir = () => {
     setRetirados(conferir(catalogo));
@@ -73,7 +73,7 @@ export function Sacola() {
           {soma === 0 && <p>Sua sacola está vazia. Escolha um perfume na lista.</p>}
           <ul>
             {itens.map((item) => (
-              <ItemDaSacola key={`${item.codigo}-${item.ml}`} item={item} semPreco={semPreco} />
+              <ItemDaSacola key={`${item.codigo}-${item.ml}`} item={item} tabela={tabela} />
             ))}
           </ul>
         </div>

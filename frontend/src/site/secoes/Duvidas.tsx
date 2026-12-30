@@ -1,10 +1,11 @@
-import { reais } from "../../dominio/dinheiro";
+import { semPreco } from "../../dominio/sacola";
+import { avisoDeValorACombinar, precosEscritos } from "../../dominio/texto";
 import type { Catalogo } from "../../dominio/tipos";
 import { useCatalogo } from "../contexto";
 import "./secao.css";
 import "./Duvidas.css";
 
-const duvidasDe = ({ precos, minimo_atacado: minimo }: Catalogo) => [
+const duvidasDe = ({ precos, precos_atacado: atacado, minimo_atacado: minimo }: Catalogo) => [
   {
     pergunta: "O que é um perfume inspirado?",
     resposta:
@@ -12,7 +13,7 @@ const duvidasDe = ({ precos, minimo_atacado: minimo }: Catalogo) => [
   },
   {
     pergunta: "Quais são os tamanhos e os preços?",
-    resposta: `100 mL por ${reais(precos[100])} e 30 mL por ${reais(precos[30])}. O preço é o mesmo para todos os perfumes.`,
+    resposta: `${precosEscritos(precos)}. O preço é o mesmo para todos os perfumes.`,
   },
   {
     pergunta: "Como eu compro?",
@@ -21,7 +22,7 @@ const duvidasDe = ({ precos, minimo_atacado: minimo }: Catalogo) => [
   },
   {
     pergunta: "Como eu viro revendedor?",
-    resposta: `A partir de ${minimo} unidades, somando qualquer perfume e tamanho, temos um preço agressivo para você. A loja informa o valor por unidade no WhatsApp.`,
+    resposta: `A partir de ${minimo} unidades, somando qualquer perfume e tamanho, temos um preço agressivo para você: ${precosEscritos(atacado)}. ${avisoDeValorACombinar(semPreco(atacado))}`,
   },
   {
     pergunta: "Como são o pagamento e a entrega?",

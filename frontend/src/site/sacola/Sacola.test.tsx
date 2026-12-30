@@ -63,7 +63,7 @@ test("cada linha mostra frasco do gênero, código, referência, tamanho e preç
   expect(frasco.getAttribute("srcset")).toContain("frasco-branco");
 });
 
-test("9 unidades mostra total e 'Falta 1'; 10 mostra 'Atacado' sem preço algum", async () => {
+test("9 unidades mostra total e 'Falta 1'; com 10 vale o preço de atacado", async () => {
   await abrirCom([{ ...DE_100, qtd: 9 }]);
   const dialogo = screen.getByRole("dialog");
   expect(painel().getByText("Falta 1 para o preço de atacado.")).toBeTruthy();
@@ -71,9 +71,20 @@ test("9 unidades mostra total e 'Falta 1'; 10 mostra 'Atacado' sem preço algum"
 
   await userEvent.click(painel().getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
 
-  expect(painel().getByText("Atacado")).toBeTruthy();
-  expect(painel().getByText(/preço de atacado é melhor/).textContent).toContain("WhatsApp");
-  expect(dialogo.textContent).not.toContain("R$");
+  expect(painel().getByText(/^Preço de atacado: 100 mL por R\$ 59,90\.$/)).toBeTruthy();
+  expect(painel().getAllByText("R$ 599")).toHaveLength(2);
+  expect(dialogo.textContent).not.toContain("130");
+});
+
+test("no atacado, o 30 mL aparece a combinar na linha, no recado e no total", async () => {
+  await abrirCom([
+    { ...DE_100, qtd: 9 },
+    { ...DE_30, qtd: 1 },
+  ]);
+
+  expect(painel().getByText("A combinar")).toBeTruthy();
+  expect(painel().getByText(/O valor do 30 mL a loja informa no WhatsApp\./)).toBeTruthy();
+  expect(painel().getByText("R$ 539,10 + 30 mL")).toBeTruthy();
 });
 
 test("depois do envio a sacola continua, com 'Pedido K7P2 aberto no WhatsApp' e 'Esvaziar sacola'", async () => {
@@ -169,17 +180,16 @@ describe("na página de atacado", () => {
       </ProvedorDoCatalogo>,
     ).container;
   }
-  // o link do WhatsApp leva o texto codificado: "R$" vira "R%24"
-  const PRECO = /R\$|R%24/;
+  // 9 unidades de 100 mL: uma linha a R$ 130 cada, ou a R$ 59,90
+  const DE_VAREJO = /R\$ 1\.170/;
+  const DE_ATACADO = /R\$ 539,10/;
   const enviar = () => painel().getByRole("link", { name: "Enviar pelo WhatsApp" });
 
-  test.each([0, 9, 10])("com %i unidades, nenhum preço, nem com a sacola fechada", async (qtd) => {
-    const cabecalho = abrirCabecalho("/atacado", qtd);
-    expect(cabecalho.innerHTML).not.toMatch(PRECO);
-
+  test("abaixo do mínimo, a linha já tem o preço de atacado e o total espera", async () => {
+    abrirCabecalho("/atacado", 9);
     await userEvent.click(botaoDaSacola());
 
-    expect(cabecalho.innerHTML).not.toMatch(PRECO);
+    expect(painel().getAllByText(DE_ATACADO)).toHaveLength(1);
   });
 
   test("enviar só libera com 10, e diz quantas faltam", async () => {
@@ -197,15 +207,16 @@ describe("na página de atacado", () => {
     expect(enviar().hasAttribute("aria-describedby")).toBe(false);
   });
 
-  test("o preço de varejo some e volta com a troca de página", async () => {
+  test("o preço da linha acompanha a troca de página", async () => {
     const cabecalho = abrirCabecalho("/", 9);
-    expect(cabecalho.innerHTML).toMatch(PRECO);
+    expect(cabecalho.textContent).toMatch(DE_VAREJO);
 
     await userEvent.click(screen.getByRole("link", { name: "Atacado" }));
-    expect(cabecalho.innerHTML).not.toMatch(PRECO);
+    expect(cabecalho.textContent).toMatch(DE_ATACADO);
+    expect(cabecalho.textContent).not.toMatch(DE_VAREJO);
 
     await userEvent.click(screen.getByRole("link", { name: "Cliente" }));
-    expect(cabecalho.innerHTML).toMatch(PRECO);
+    expect(cabecalho.textContent).toMatch(DE_VAREJO);
   });
 });
 
