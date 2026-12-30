@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dominio.erros import BancoIndisponivel
-from hf.servicos.fotos import BYTES_MAXIMOS
+from hf.modelo.dominio.erros import BancoIndisponivel
+from hf.modelo.servicos.fotos import BYTES_MAXIMOS
 
 DESLIGADAS = "As fotos dos originais estão desligadas neste site."
 

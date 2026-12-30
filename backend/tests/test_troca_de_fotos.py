@@ -14,8 +14,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event
 
 from hf.config import Configuracao
-from hf.dados.modelos import PerfumeDB
-from hf.servicos.fotos import GuardaDeFotos
+from hf.modelo.dados.tabelas import PerfumeDB
+from hf.modelo.servicos.fotos import GuardaDeFotos
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test_arquivo_antigo_que_nao_sai_nao_recusa_a_troca(
 
     monkeypatch.setattr(GuardaDeFotos, "apagar", falhar)
 
-    with caplog.at_level(logging.WARNING, logger="hf.servicos.perfumes"):
+    with caplog.at_level(logging.WARNING, logger="hf.modelo.servicos.perfumes"):
         trocada = enviar(dono, imagem())
         tirada = dono.delete(f"{ROTA}/HF05/foto")
 

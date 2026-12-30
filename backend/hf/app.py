@@ -4,26 +4,26 @@ from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy.orm import Session, sessionmaker
 
-from hf.api.cabecalhos import CabecalhosDeSeguranca
-from hf.api.erros import registrar_erros
-from hf.api.esquemas.catalogo import ENDERECO_DAS_FOTOS
-from hf.api.limites import LIMITES_DE_CORPO, LimiteDeCorpo, LimitePorJanela
-from hf.api.pagina import registrar_pagina
-from hf.api.painel import painel, portaria
-from hf.api.publico import catalogo, fotos_estaticas, rotas
 from hf.config import Configuracao, ler_configuracao
-from hf.dados.base import arquivo_sqlite, criar_sessoes, migrar
-from hf.dados.repositorios.pedidos import RepositorioPainelPedidosSQL, RepositorioPedidosSQL
-from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
-from hf.dados.repositorios.resumo import RepositorioResumoSQL
-from hf.dados.repositorios.vendas import RepositorioVendasSQL
-from hf.dados.semente import semear
-from hf.dependencias import montar_servico_acesso, montar_servico_perfumes
-from hf.servicos.catalogo import ServicoCatalogo
-from hf.servicos.copia import copias_diarias
-from hf.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
-from hf.servicos.resumo import ServicoResumo
-from hf.servicos.vendas import ServicoVendas
+from hf.controle.dependencias import montar_servico_acesso, montar_servico_perfumes
+from hf.controle.erros import registrar_erros
+from hf.controle.intermediarios.cabecalhos import CabecalhosDeSeguranca
+from hf.controle.limites import LIMITES_DE_CORPO, LimiteDeCorpo, LimitePorJanela
+from hf.controle.paginas import registrar_pagina
+from hf.controle.painel import painel, portaria
+from hf.controle.publico import catalogo, fotos_estaticas, rotas
+from hf.modelo.dados.base import arquivo_sqlite, criar_sessoes, migrar
+from hf.modelo.dados.repositorios.pedidos import RepositorioPainelPedidosSQL, RepositorioPedidosSQL
+from hf.modelo.dados.repositorios.perfumes import RepositorioPerfumesSQL
+from hf.modelo.dados.repositorios.resumo import RepositorioResumoSQL
+from hf.modelo.dados.repositorios.vendas import RepositorioVendasSQL
+from hf.modelo.dados.semente import semear
+from hf.modelo.servicos.catalogo import ServicoCatalogo
+from hf.modelo.servicos.copia import copias_diarias
+from hf.modelo.servicos.pedidos import ServicoPainelPedidos, ServicoPedidos
+from hf.modelo.servicos.resumo import ServicoResumo
+from hf.modelo.servicos.vendas import ServicoVendas
+from hf.visao.esquemas.catalogo import ENDERECO_DAS_FOTOS
 
 PEDIDOS_POR_JANELA = 60
 JANELA_DE_PEDIDOS = 10 * 60

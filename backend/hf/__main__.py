@@ -12,10 +12,10 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from hf.config import Configuracao, ler_configuracao
-from hf.dados.base import arquivo_sqlite, criar_sessoes, migrar
-from hf.dependencias import montar_servico_acesso
-from hf.dominio.erros import BancoIndisponivel, ErroDeNegocio
-from hf.servicos.copia import copiar, limpar, restaurar
+from hf.controle.dependencias import montar_servico_acesso
+from hf.modelo.dados.base import arquivo_sqlite, criar_sessoes, migrar
+from hf.modelo.dominio.erros import BancoIndisponivel, ErroDeNegocio
+from hf.modelo.servicos.copia import copiar, limpar, restaurar
 
 BANCO_FECHADO = "Não foi possível abrir o banco de dados. Confira HF_BANCO."
 ERROS_DE_ARQUIVO_DO_SQLITE = (

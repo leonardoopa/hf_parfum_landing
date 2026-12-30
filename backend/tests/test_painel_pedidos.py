@@ -12,7 +12,7 @@ from apoio_painel import (
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from hf.dados.modelos import PedidoDB, PerfumeDB, PrecoDB
+from hf.modelo.dados.tabelas import PedidoDB, PerfumeDB, PrecoDB
 
 
 @pytest.fixture

@@ -9,10 +9,10 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from starlette.types import Message, Receive, Scope, Send
 
-from hf.api.limites import LimiteDeCorpo, LimitePorJanela, RegraDeCorpo
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dados.base import Base
+from hf.controle.limites import LimiteDeCorpo, LimitePorJanela, RegraDeCorpo
+from hf.modelo.dados.base import Base
 
 PROXY = "10.0.0.1"
 

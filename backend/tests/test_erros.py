@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
-from hf.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import ErroDeNegocio
 
 
 class Entrada(BaseModel):

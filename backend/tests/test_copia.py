@@ -13,9 +13,9 @@ from fastapi.testclient import TestClient
 from hf import __main__ as comandos
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dados.base import arquivo_sqlite
-from hf.dominio.erros import ErroDeNegocio
-from hf.servicos import copia
+from hf.modelo.dados.base import arquivo_sqlite
+from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.servicos import copia
 
 AGORA = datetime(2026, 12, 29, 15, 30, 5, tzinfo=UTC)
 

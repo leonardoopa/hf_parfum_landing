@@ -8,10 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from hf.api.casca import reais
 from hf.app import criar_app
 from hf.config import Configuracao
-from hf.dados.modelos import PerfumeDB, PrecoDB
+from hf.modelo.dados.tabelas import PerfumeDB, PrecoDB
+from hf.visao.pagina.casca import reais
 
 FRONTEND = Path(__file__).parents[2] / "frontend"
 URL_PUBLICA = "https://loja.exemplo"

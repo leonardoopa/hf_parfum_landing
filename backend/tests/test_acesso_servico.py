@@ -11,10 +11,10 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from hf.dados.modelos import ContaDB, SessaoDB
-from hf.dados.repositorios.contas import RepositorioContasSQL
-from hf.dominio.erros import ErroDeNegocio
-from hf.servicos.acesso import ServicoAcesso
+from hf.modelo.dados.repositorios.contas import RepositorioContasSQL
+from hf.modelo.dados.tabelas import ContaDB, SessaoDB
+from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.servicos.acesso import ServicoAcesso
 
 CHAVE = "k" * 32
 
@@ -139,7 +139,7 @@ def test_no_maximo_duas_conferencias_de_senha_juntas(
 ) -> None:
     argon = ArgonLento()
     servico.definir_senha("a" * 12)
-    monkeypatch.setattr("hf.servicos.acesso._SENHAS", argon)
+    monkeypatch.setattr("hf.modelo.servicos.acesso._SENHAS", argon)
 
     with ThreadPoolExecutor(6) as juntas:
         list(juntas.map(servico.entrar, ["a" * 12] * 6))

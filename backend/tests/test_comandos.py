@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 
 from hf.__main__ import main
-from hf.dados.base import criar_sessoes, migrar
-from hf.dados.repositorios.contas import RepositorioContasSQL
-from hf.dominio.erros import ErroDeNegocio
-from hf.servicos.acesso import ServicoAcesso
+from hf.modelo.dados.base import criar_sessoes, migrar
+from hf.modelo.dados.repositorios.contas import RepositorioContasSQL
+from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.servicos.acesso import ServicoAcesso
 
 BACKEND = Path(__file__).parent.parent
 

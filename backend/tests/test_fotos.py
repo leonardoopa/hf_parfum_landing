@@ -15,8 +15,8 @@ from apoio_fotos import (
 )
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
-from hf.dominio.erros import ErroDeNegocio
-from hf.servicos.fotos import BYTES_MAXIMOS, GuardaDeFotos, preparar
+from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.servicos.fotos import BYTES_MAXIMOS, GuardaDeFotos, preparar
 
 
 def recusa(dados: bytes) -> ErroDeNegocio:

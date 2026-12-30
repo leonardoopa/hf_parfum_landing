@@ -2,8 +2,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from hf.dominio.erros import ErroDeNegocio
-from hf.dominio.periodo import Periodo, hoje, mes_de
+from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.periodo import Periodo, hoje, mes_de
 
 
 def test_hoje_usa_sao_paulo() -> None:

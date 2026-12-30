@@ -1,7 +1,7 @@
 import pytest
 
-from hf.dominio.erros import ErroDeNegocio
-from hf.dominio.pedidos import (
+from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.pedidos import (
     EntradaPedido,
     Item,
     montar_pedido,

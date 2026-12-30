@@ -42,7 +42,7 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 - Varejo: 100 mL por R$ 130, 30 mL por R$ 50, desde 30/12/2026. Preço visível.
 - Atacado: a partir de 10 unidades, 100 mL por R$ 59,90 e 30 mL por R$ 34,90 cada, desde 30/12/2026. Preço visível.
 - Fora do escopo: pagamento no site, login de cliente, cálculo de frete.
-- As 10 unidades podem misturar perfumes e tamanhos. O preço de atacado fica no código, em `backend/hf/dominio/catalogo.py`; o de varejo, em Ajustes.
+- As 10 unidades podem misturar perfumes e tamanhos. O preço de atacado fica no código, em `backend/hf/modelo/dominio/catalogo.py`; o de varejo, em Ajustes.
 - WhatsApp que recebe os pedidos: +55 81 99903-0349.
 - Em aberto: hospedagem e domínio.
 - `hfparfum.com`, link da bio, venceu em 25/10/2026 e não resolve (verificado em 27/12/2026).

@@ -7,12 +7,12 @@ from apoio_painel import dia_de_hoje, lancar, registrar, resumo
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from hf.dados.repositorios import resumo as repositorio_de_resumo
-from hf.dados.repositorios.resumo import RepositorioResumoSQL
-from hf.dados.repositorios.vendas import RepositorioVendasSQL
-from hf.dominio.pedidos import Item
-from hf.dominio.vendas import DadosDaVenda
-from hf.servicos.resumo import ServicoResumo
+from hf.modelo.dados.repositorios import resumo as repositorio_de_resumo
+from hf.modelo.dados.repositorios.resumo import RepositorioResumoSQL
+from hf.modelo.dados.repositorios.vendas import RepositorioVendasSQL
+from hf.modelo.dominio.pedidos import Item
+from hf.modelo.dominio.vendas import DadosDaVenda
+from hf.modelo.servicos.resumo import ServicoResumo
 
 PRIMEIRO, ULTIMO = date(2025, 12, 1), date(2025, 12, 31)
 
