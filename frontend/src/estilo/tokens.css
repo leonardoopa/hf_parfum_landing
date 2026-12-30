@@ -7,9 +7,21 @@
   --tx: #eceded;
   --t2: #a9aeb3;
   --br: #c2a56c;
+  /* a tampa do frasco: ouro com dois brilhos, um à vista e outro que passa com o cursor */
+  --metal: linear-gradient(
+    100deg,
+    #bb9d63 0,
+    #dcc793 20%,
+    #c5a970 48%,
+    #bb9d63 62%,
+    #e6d4a8 82%,
+    #c5a970 100%
+  );
   --e: cubic-bezier(0.16, 1, 0.3, 1);
   --letra: "Hanken Grotesk", system-ui, sans-serif;
   --alvo: 44px;
+  /* o que se toca é redondo; o que se lê tem canto reto */
+  --toque: 999px;
   --h: 76px;
   --margem: 64px;
   --largura: 1520px;
