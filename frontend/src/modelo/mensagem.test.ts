@@ -11,14 +11,14 @@ test("varejo: agrupa por tamanho, com preço, total e o próximo passo", () => {
   expect(mensagem(de30("HF22", 1), de100("HF05", 2), de100("HF01", 1))).toBe(
     `Olá, HF Parfum! Quero fazer este pedido:
 
-*100 mL* (R$ 130 cada)
+*100 mL* (R$ 129,90 cada)
 2x HF05, ref. Sauvage Dior
 1x HF01, ref. One Million
 
-*30 mL* (R$ 50 cada)
+*30 mL* (R$ 49,90 cada)
 1x HF22, ref. Scandal
 
-*Total: R$ 440* (4 unidades)
+*Total: R$ 439,60* (4 unidades)
 
 Como combinamos o pagamento e a entrega?
 
@@ -27,7 +27,7 @@ Pedido K7P2`,
 });
 
 test("um perfume só não deixa título de tamanho vazio", () => {
-  expect(mensagem(de30("HF22", 1))).toContain("pedido:\n\n*30 mL* (R$ 50 cada)\n1x HF22");
+  expect(mensagem(de30("HF22", 1))).toContain("pedido:\n\n*30 mL* (R$ 49,90 cada)\n1x HF22");
   expect(mensagem(de30("HF22", 1))).toContain("(1 unidade)");
   expect(mensagem(de30("HF22", 1))).not.toContain("100 mL");
 });

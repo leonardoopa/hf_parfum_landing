@@ -47,14 +47,14 @@ test("enviar é um link com o pedido e registra uma vez", async () => {
   await clicar("pôr");
   expect(enviar().href).toMatch(/^https:\/\/wa\.me\/5581999030349\?text=/);
   expect(enviar().target).toBe("_blank");
-  expect(mensagem()).toContain("2x HF05, ref. Sauvage Dior\n\n*Total: R$ 260*");
+  expect(mensagem()).toContain("2x HF05, ref. Sauvage Dior\n\n*Total: R$ 259,80*");
 
   await userEvent.click(enviar());
 
   expect(rede).toHaveBeenCalledTimes(1);
   expect(rede.mock.calls[0]![0]).toBe("/api/pedidos");
   const [registro] = registros();
-  expect(registro).toMatchObject({ total: 26000, itens: [{ codigo: "HF05", ml: 100, qtd: 2 }] });
+  expect(registro).toMatchObject({ total: 25980, itens: [{ codigo: "HF05", ml: 100, qtd: 2 }] });
   expect(mensagem()).toContain(`Pedido ${registro.codigo}`);
 });
 

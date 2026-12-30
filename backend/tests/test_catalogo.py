@@ -30,7 +30,7 @@ def _derrubar_banco(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_catalogo_inicial(cliente: TestClient) -> None:
     c = _catalogo(cliente)
 
-    assert len(c["perfumes"]) == 52 and c["precos"] == {"100": 13000, "30": 5000}
+    assert len(c["perfumes"]) == 52 and c["precos"] == {"100": 12990, "30": 4990}
     assert c["precos_atacado"] == {"100": 5990, "30": 3490}
     assert (c["whatsapp"], c["minimo_atacado"], c["originais"]) == ("5581999030349", 10, True)
     assert [p["genero"] for p in c["perfumes"]].count("m") == 29
@@ -122,11 +122,11 @@ def test_saude(cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_semente_nao_repete(sessao: Session, config: Configuracao) -> None:
-    sessao.get_one(PrecoDB, 100).centavos = 13000
+    sessao.get_one(PrecoDB, 100).centavos = 12990
     sessao.commit()
 
     semear(sessao, config.dados / "fotos")
     semear(sessao, config.dados / "fotos")
 
     assert sessao.scalar(select(func.count()).select_from(PerfumeDB)) == 52
-    assert sessao.get_one(PrecoDB, 100).centavos == 13000
+    assert sessao.get_one(PrecoDB, 100).centavos == 12990

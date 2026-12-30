@@ -10,9 +10,9 @@ antes=$(total_do_resumo)
 
 abrir /
 abrir_escolha HF05 "Sauvage Dior"
-clicar radio "30 mL R\$ 50"
+clicar radio "30 mL R\$ 49,90"
 clicar button "Aumentar HF05 de 30 mL"
-clicar button "Pôr na sacola, R\$ 100"
+clicar button "Pôr na sacola, R\$ 99,80"
 esperar_texto "2 unidades de HF05, 30 mL, na sacola."
 clicar button "Sacola 2 unidades"
 codigo=$(codigo_de "$(mensagem_de "$(atributo_de link "Enviar pelo WhatsApp" href)")")
@@ -26,7 +26,7 @@ preencher "Procurar pelo código" "$codigo"
 esperar "a busca não isolou o pedido $codigo" \
   "[...document.querySelectorAll('main h2')].map((h) => h.textContent).join() === '$codigo'"
 pedido=$(texto_de 'ul[aria-label="Pedidos"]')
-contem "pedido achado" "$pedido" "R\$ 100"
+contem "pedido achado" "$pedido" "R\$ 99,80"
 contem "pedido achado" "$pedido" "Aguardando"
 
 clicar button Vendido
@@ -37,4 +37,4 @@ contem "estado do pedido" "$(texto_de 'ul[aria-label="Pedidos"]')" "Vendido"
 
 clicar link Resumo
 esperar_texto "Total vendido"
-igual "total do resumo, em centavos" $((antes + 10000)) "$(total_do_resumo)"
+igual "total do resumo, em centavos" $((antes + 9980)) "$(total_do_resumo)"

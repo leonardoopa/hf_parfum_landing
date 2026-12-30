@@ -20,7 +20,7 @@ Vale para `backend/` e `frontend/`. Mudou aqui, muda nos dois lados.
   "whatsapp": "5581999030349",
   "minimo_atacado": 10,
   "originais": true,
-  "precos": {"100": 12000, "30": 5000},
+  "precos": {"100": 12990, "30": 4990},
   "precos_atacado": {"100": 5990, "30": 3490},
   "perfumes": [
     {"codigo": "HF05", "ref": "Sauvage Dior", "notas": "Fresco, versátil", "genero": "m", "esgotado": [30], "foto": "/fotos/HF05-1a2b3c4d.webp"}
@@ -70,13 +70,13 @@ Corpo de até 256 KB em todas as rotas do painel, menos o envio de foto, que tem
 | `PUT /api/painel/vendas/{id}` | `NovaVenda` sem `chave` | `200 Venda`. Venda do site envia `canal: "site"`, que não muda |
 | `DELETE /api/painel/vendas/{id}` | | `204`. Venda de pedido devolve o pedido para `aguardando` |
 | `POST /api/painel/vendas/{id}/restaurar` | | `200 Venda`, `409` se o pedido ganhou outra venda |
-| `GET /api/painel/perfumes` | | `{"precos": {"100": 12000, "30": 5000}, "precos_atacado": {"100": 5990, "30": 3490}, "perfumes": [PerfumePainel]}` |
+| `GET /api/painel/perfumes` | | `{"precos": {"100": 12990, "30": 4990}, "precos_atacado": {"100": 5990, "30": 3490}, "perfumes": [PerfumePainel]}` |
 | `POST /api/painel/perfumes` | `{"codigo", "ref", "notas", "genero"}` | `201 PerfumePainel`, `409` se o código existe |
 | `PUT /api/painel/perfumes/{codigo}` | `{"ref", "notas", "genero", "esgotado": [30], "oculto": false}` | `200 PerfumePainel` |
 | `DELETE /api/painel/perfumes/{codigo}` | | `204`, `409` se tem pedido ou venda |
 | `PUT /api/painel/perfumes/{codigo}/foto` | `multipart`, campo `arquivo` | `200 PerfumePainel`, `413` acima de 8 MB, `422` se não é JPEG, PNG ou WebP, `409` com os originais desligados |
 | `DELETE /api/painel/perfumes/{codigo}/foto` | | `200 PerfumePainel` |
-| `PUT /api/painel/precos` | `{"100": 12000, "30": 5000}` | `200` com o mesmo corpo |
+| `PUT /api/painel/precos` | `{"100": 12990, "30": 4990}` | `200` com o mesmo corpo |
 
 ### Estruturas
 

@@ -22,22 +22,22 @@ esperar "a foto da inspiração não apareceu na escolha" \
 contem "escolha aberta" "$(texto_de 'dialog[open]')" "Inspirado em Sauvage Dior"
 clicar button Fechar
 
-por_na_sacola HF05 "Sauvage Dior" 100 130
+por_na_sacola HF05 "Sauvage Dior" 100 129,90
 preencher "Nome, código ou cheiro" scandal
-por_na_sacola HF22 Scandal 30 50
+por_na_sacola HF22 Scandal 30 49,90
 clicar button "Sacola 2 unidades"
 
 mensagem=$(mensagem_de "$(atributo_de link "Enviar pelo WhatsApp" href)")
 codigo=$(codigo_de "$mensagem")
 igual "mensagem do pedido" "Olá, HF Parfum! Quero fazer este pedido:
 
-*100 mL* (R\$ 130 cada)
+*100 mL* (R\$ 129,90 cada)
 1x HF05, ref. Sauvage Dior
 
-*30 mL* (R\$ 50 cada)
+*30 mL* (R\$ 49,90 cada)
 1x HF22, ref. Scandal
 
-*Total: R\$ 180* (2 unidades)
+*Total: R\$ 179,80* (2 unidades)
 
 Como combinamos o pagamento e a entrega?
 

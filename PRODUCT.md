@@ -39,7 +39,7 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 
 - 52 perfumes: 29 masculinos (HF01 a HF16, HF41 a HF53) e 23 femininos (HF18 a HF40). Não existe HF17 no catálogo.
 - Cada perfume tem código, referência e duas características olfativas.
-- Varejo: 100 mL por R$ 130, 30 mL por R$ 50, desde 30/12/2026. Preço visível.
+- Varejo: 100 mL por R$ 129,90, 30 mL por R$ 49,90, desde 30/12/2026. Preço visível.
 - Atacado: a partir de 10 unidades, 100 mL por R$ 59,90 e 30 mL por R$ 34,90 cada, desde 30/12/2026. Preço visível.
 - Fora do escopo: pagamento no site, login de cliente, cálculo de frete.
 - As 10 unidades podem misturar perfumes e tamanhos. O preço de atacado fica no código, em `backend/hf/modelo/dominio/catalogo.py`; o de varejo, em Ajustes.
