@@ -26,6 +26,7 @@ def test_lista_no_formato_do_contrato(dono: TestClient) -> None:
     corpo = dono.get(ROTA).json()
 
     assert corpo["precos"] == {"100": 13000, "30": 5000}
+    assert corpo["precos_atacado"] == {"100": 5990}
     perfume = no_painel(dono, "HF05")
     assert perfume.pop("foto").startswith("/fotos/HF05-")
     assert perfume == {

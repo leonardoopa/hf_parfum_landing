@@ -73,13 +73,22 @@ def test_servidor_nao_confia_no_total(cliente: TestClient, sessao: Session) -> N
     assert sorted(item.preco for item in pedido.itens) == [5000, 13000]
 
 
-def test_atacado_nao_guarda_total(cliente: TestClient, sessao: Session) -> None:
-    resposta = cliente.post("/api/pedidos", json=corpo(SAUVAGE | {"qtd": 10}, total=None))
+def test_atacado_usa_o_preco_de_atacado(cliente: TestClient, sessao: Session) -> None:
+    resposta = cliente.post("/api/pedidos", json=corpo(SAUVAGE | {"qtd": 10}, total=59900))
 
     [pedido] = pedidos(sessao)
     assert resposta.json() == {"codigo": "K7P2"}
-    assert (pedido.tipo, pedido.total, pedido.total_visto) == ("atacado", None, None)
+    assert (pedido.tipo, pedido.total, pedido.total_visto) == ("atacado", 59900, 59900)
     assert [item.preco for item in pedido.itens] == [13000]
+
+
+def test_atacado_com_30_ml_fica_sem_total(cliente: TestClient, sessao: Session) -> None:
+    itens = [SAUVAGE | {"qtd": 9}, {"codigo": "HF22", "ml": 30, "qtd": 1}]
+
+    cliente.post("/api/pedidos", json=corpo(*itens, total=None))
+
+    [pedido] = pedidos(sessao)
+    assert (pedido.tipo, pedido.total, pedido.total_visto) == ("atacado", None, None)
 
 
 def test_itens_iguais_somados(cliente: TestClient, sessao: Session) -> None:
