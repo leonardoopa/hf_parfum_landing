@@ -11,10 +11,10 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from hf.dados.modelos import ContaDB, SessaoDB
-from hf.dados.repositorios.contas import RepositorioContasSQL
-from hf.dominio.erros import ErroDeNegocio
-from hf.servicos.acesso import ServicoAcesso
+from hf.modelo.dados.repositorios.contas import RepositorioContasSQL
+from hf.modelo.dados.tabelas import ContaDB, SessaoDB
+from hf.modelo.dominio.erros import CredencialRecusada, ErroDeNegocio
+from hf.modelo.servicos.acesso import ServicoAcesso
 
 CHAVE = "k" * 32
 
@@ -113,10 +113,9 @@ def test_senha_trocada_durante_a_entrada_nao_cria_sessao(app: FastAPI, sessao: S
     senha = secrets.token_urlsafe(16)
     servico.definir_senha(senha)
 
-    with pytest.raises(ErroDeNegocio) as recusa:
+    with pytest.raises(CredencialRecusada):
         servico.entrar(senha)
 
-    assert recusa.value.status == 401
     assert sessao.scalars(select(SessaoDB)).all() == []
 
 
@@ -129,7 +128,7 @@ def test_senha_redefinida_durante_a_troca_nao_e_sobrescrita(app: FastAPI, sessao
     with pytest.raises(ErroDeNegocio) as recusa:
         servico.trocar_senha(token, senha, secrets.token_urlsafe(16))
 
-    assert (recusa.value.status, recusa.value.campo) == (422, "atual")
+    assert (type(recusa.value), recusa.value.campo) == (ErroDeNegocio, "atual")
     assert sessao.scalars(select(ContaDB.senha_hash)).one() == "hash-do-comando"
     assert sessao.scalars(select(SessaoDB.token_hash)).all() == ["sessao-nova"]
 
@@ -139,7 +138,7 @@ def test_no_maximo_duas_conferencias_de_senha_juntas(
 ) -> None:
     argon = ArgonLento()
     servico.definir_senha("a" * 12)
-    monkeypatch.setattr("hf.servicos.acesso._SENHAS", argon)
+    monkeypatch.setattr("hf.modelo.servicos.senhas._SENHAS", argon)
 
     with ThreadPoolExecutor(6) as juntas:
         list(juntas.map(servico.entrar, ["a" * 12] * 6))

@@ -7,12 +7,12 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from hf.config import Configuracao
-from hf.dados.base import criar_sessoes
-from hf.dados.modelos import PerfumeDB, PrecoDB
-from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
-from hf.dados.semente import semear
-from hf.dominio.erros import BancoIndisponivel
-from hf.servicos.catalogo import ServicoCatalogo
+from hf.modelo.dados.base import criar_sessoes
+from hf.modelo.dados.repositorios.perfumes import RepositorioPerfumesSQL
+from hf.modelo.dados.semente import semear
+from hf.modelo.dados.tabelas import PerfumeDB, PrecoDB
+from hf.modelo.dominio.erros import BancoIndisponivel
+from hf.modelo.servicos.catalogo import ServicoCatalogo
 
 
 def _catalogo(cliente: TestClient) -> Any:

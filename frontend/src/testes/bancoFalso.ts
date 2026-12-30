@@ -1,5 +1,5 @@
-import type { Precos } from "../dominio/tipos";
-import type { Pedido, PerfumePainel, Venda } from "../painel/api";
+import type { Precos } from "../modelo/tipos";
+import type { Pedido, PerfumePainel, Venda } from "../painel/modelo/tipos";
 
 export type VendaGuardada = Venda & { excluida?: boolean; chave?: string };
 

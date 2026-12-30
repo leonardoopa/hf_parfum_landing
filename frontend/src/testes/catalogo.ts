@@ -1,4 +1,4 @@
-import type { Catalogo, Genero, Perfume } from "../dominio/tipos";
+import type { Catalogo, Genero, Perfume } from "../modelo/tipos";
 
 // Anexo A do spec: código, gênero, referência e características.
 const linhas = [

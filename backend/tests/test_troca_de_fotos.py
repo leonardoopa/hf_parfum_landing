@@ -14,8 +14,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event
 
 from hf.config import Configuracao
-from hf.dados.modelos import PerfumeDB
-from hf.servicos.fotos import GuardaDeFotos
+from hf.modelo.dados.fotos import GuardaDeFotos
+from hf.modelo.dados.tabelas import PerfumeDB
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ def no_banco(app: FastAPI, codigo: str) -> str | None:
 def test_trocas_ao_mesmo_tempo_deixam_um_arquivo_so(
     app: FastAPI, config: Configuracao, leituras_lentas: None
 ) -> None:
-    servico = app.state.servico_perfumes
+    servico = app.state.servicos.perfumes
     foto = imagem()
 
     with ThreadPoolExecutor(8) as linhas:
@@ -62,7 +62,7 @@ def test_arquivo_antigo_que_nao_sai_nao_recusa_a_troca(
 
     monkeypatch.setattr(GuardaDeFotos, "apagar", falhar)
 
-    with caplog.at_level(logging.WARNING, logger="hf.servicos.perfumes"):
+    with caplog.at_level(logging.WARNING, logger="hf.modelo.servicos.perfumes"):
         trocada = enviar(dono, imagem())
         tirada = dono.delete(f"{ROTA}/HF05/foto")
 

@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime
 from threading import Barrier
 from typing import Any
@@ -8,10 +9,10 @@ from apoio_painel import edicao, fechamento, lancar, nova_venda, pedidos, regist
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from hf.dados.repositorios.pedidos import RepositorioPainelPedidosSQL
-from hf.dados.repositorios.perfumes import RepositorioPerfumesSQL
-from hf.dados.repositorios.vendas import RepositorioVendasSQL
-from hf.servicos.vendas import ServicoVendas
+from hf.modelo.dados.repositorios.pedidos import RepositorioPainelPedidosSQL
+from hf.modelo.dados.repositorios.perfumes import RepositorioPerfumesSQL
+from hf.modelo.dados.repositorios.vendas import RepositorioVendasSQL
+from hf.modelo.servicos.vendas import ServicoVendas
 
 
 @pytest.fixture
@@ -67,7 +68,7 @@ def test_perfume_removido_antes_de_gravar(
 ) -> None:
     pedido = registrar(dono)
     # A conferência passa e o banco é que descobre que o perfume não existe.
-    monkeypatch.setattr("hf.servicos.vendas.exigir_conhecidos", lambda *_: None)
+    monkeypatch.setattr("hf.modelo.servicos.vendas.exigir_conhecidos", lambda *_: None)
     sumido = [{"codigo": "HF99", "ml": 100, "qtd": 1}]
     enviar = {
         "vendido": lambda: dono.post(
@@ -95,11 +96,14 @@ def test_perfume_removido_antes_de_gravar(
 def test_futuro_perto_da_meia_noite(
     app: FastAPI, dono: TestClient, instante: datetime, dia: str, status: int
 ) -> None:
-    app.state.servico_vendas = ServicoVendas(
-        RepositorioVendasSQL(app.state.sessoes),
-        RepositorioPerfumesSQL(app.state.sessoes),
-        RepositorioPainelPedidosSQL(app.state.sessoes),
-        relogio=lambda: instante,
+    app.state.servicos = replace(
+        app.state.servicos,
+        vendas=ServicoVendas(
+            RepositorioVendasSQL(app.state.sessoes),
+            RepositorioPerfumesSQL(app.state.sessoes),
+            RepositorioPainelPedidosSQL(app.state.sessoes),
+            relogio=lambda: instante,
+        ),
     )
 
     resposta = dono.post("/api/painel/vendas", json=nova_venda(data=dia))

@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from hf.dominio.periodo import hoje
+from hf.modelo.dominio.periodo import hoje
 
 SAUVAGE = {"codigo": "HF05", "ml": 100, "qtd": 2}
 OUTRO = {"codigo": "HF22", "ml": 30, "qtd": 1}

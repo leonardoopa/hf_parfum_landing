@@ -3,7 +3,15 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
-from hf.dominio.erros import ErroDeNegocio
+from hf.controle.erros import OrigemRecusada, TentativasDemais
+from hf.modelo.dominio.catalogo import PerfumeInexistente
+from hf.modelo.dominio.erros import (
+    Conflito,
+    CredencialRecusada,
+    ErroDeNegocio,
+    GrandeDemais,
+    NaoEncontrado,
+)
 
 
 class Entrada(BaseModel):
@@ -14,7 +22,7 @@ class Entrada(BaseModel):
 def cliente_de_erros(app: FastAPI) -> TestClient:
     @app.post("/teste/validar")
     def validar(entrada: Entrada) -> None:
-        raise ErroDeNegocio("Esse código já existe.", campo="codigo", status=409)
+        raise Conflito("Esse código já existe.", campo="codigo")
 
     return TestClient(app)
 
@@ -24,6 +32,28 @@ def test_erro_de_negocio(cliente_de_erros: TestClient) -> None:
 
     assert resposta.status_code == 409
     assert resposta.json() == {"erro": "Esse código já existe.", "campo": "codigo"}
+
+
+@pytest.mark.parametrize(
+    ("erro", "status"),
+    [
+        (CredencialRecusada("Não."), 401),
+        (OrigemRecusada("Não."), 403),
+        (NaoEncontrado("Não."), 404),
+        (PerfumeInexistente(), 404),
+        (Conflito("Não."), 409),
+        (GrandeDemais("Não."), 413),
+        (ErroDeNegocio("Não."), 422),
+        (TentativasDemais("Não."), 429),
+    ],
+    ids=lambda valor: type(valor).__name__ if isinstance(valor, Exception) else str(valor),
+)
+def test_cada_recusa_tem_o_seu_codigo(app: FastAPI, erro: ErroDeNegocio, status: int) -> None:
+    @app.get("/teste/recusar")
+    def recusar() -> None:
+        raise erro
+
+    assert TestClient(app).get("/teste/recusar").status_code == status
 
 
 @pytest.mark.parametrize(
