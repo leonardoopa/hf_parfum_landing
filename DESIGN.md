@@ -29,7 +29,8 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 
 ## Forma
 
-- Cantos retos e linhas de 1 px. Sem sombra decorativa e sem cartão flutuante.
+- Cantos retos e linhas de 1 px. Sem sombra decorativa e sem cartão flutuante. A exceção são os
+  balões de WhatsApp e Instagram, redondos e fixos, a pedido do cliente.
 - Largura máxima de 1520 px, com margem de 64 px no computador e 20 px no celular.
 - Alvo de toque de 44 px no mínimo (`--alvo`).
 - A moldura dourada fina sobre fundo quase preto repete o rótulo. Só a chamada do atacado usa.
@@ -39,7 +40,15 @@ espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito s
 - Rótulo preto é masculino e rótulo branco é feminino.
 - Os cartões usam as fotos reais recortadas. A abertura usa um modelo 3D feito com as medidas da
   foto, sem a tampa, para borrifar.
-- O perfume original aparece ao passar o cursor, ou ao tocar, sempre com o nome escrito.
+- O perfume famoso aparece ao passar o cursor no cartão e na escolha de tamanho, sempre com
+  "Inspirado em" e o nome escrito. O site nunca diz "original".
+
+## Celular primeiro
+
+- Desenhe em 390x844 e confira em 360x640 antes do computador.
+- A escolha de tamanho é uma folha que sobe de baixo no celular e um diálogo central no computador.
+- Nada fixo cobre um botão. No atacado do celular os balões ficam à esquerda, porque os controles de
+  quantidade ficam à direita.
 
 ## Movimento
 

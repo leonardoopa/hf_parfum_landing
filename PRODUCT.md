@@ -16,6 +16,8 @@ FastAPI (Python) no backend e React no frontend. Escolha do cliente. Hospedagem 
 - **Revendedor:** compra a partir de 10 unidades para revender. Quer saber o que gira e receber a tabela de atacado.
 - **Dono da HF Parfum:** acompanha pedidos e vendas em um painel com senha, principalmente pelo celular.
 
+A maioria usa o celular. Toda tela é desenhada e testada primeiro nele.
+
 ## Product Purpose
 
 Vender mais pelo WhatsApp, no varejo e no atacado. O visitante chega à conversa com o pedido pronto, em vez de perguntar o que a loja tem.
@@ -37,7 +39,7 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 
 - 52 perfumes: 29 masculinos (HF01 a HF16, HF41 a HF53) e 23 femininos (HF18 a HF40). Não existe HF17 no catálogo.
 - Cada perfume tem código, referência e duas características olfativas.
-- Varejo: 100 mL por R$ 120, 30 mL por R$ 50. Preço visível.
+- Varejo: 100 mL por R$ 130, 30 mL por R$ 50, desde 30/12/2026. Preço visível.
 - Atacado: a partir de 10 unidades. Preço só no WhatsApp, para não expor a margem do revendedor.
 - Fora do escopo: pagamento no site, login de cliente, cálculo de frete.
 - As 10 unidades podem misturar perfumes e tamanhos. O dono informa o valor por unidade na conversa. A página pode dizer que o preço de atacado é melhor, sem mostrar valor.
@@ -51,7 +53,9 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 - Logo: monograma HF manuscrito em círculo dourado, com "Parfum" embaixo, igual ao rótulo do frasco.
 - Frasco real: retangular, vidro grosso, tampa cilíndrica dourada. Rótulo preto é masculino, rótulo branco é feminino. É o protagonista das imagens.
 - Cores aprovadas em 29/12/2026: as do estudo escuro, com dourado em mais alguns lugares.
-- O frasco original aparece só ao passar o cursor, ou ao tocar, no cartão do catálogo. Pedido do cliente em 27/12/2026. As fotos vêm da internet, não do catálogo em PDF, e não têm licença de uso.
+- O site não fala em "perfume original": são perfumes inspirados, e o nome famoso aparece como "Inspirado em Sauvage Dior". Pedido do cliente em 30/12/2026.
+- A foto do perfume famoso aparece ao passar o cursor no cartão e na escolha de tamanho. As fotos vêm da internet, não do catálogo em PDF, e não têm licença de uso.
+- Tocar no perfume abre a escolha de tamanho. O catálogo tem páginas de 12 perfumes. WhatsApp e Instagram ficam fixos na tela, em balões. Pedidos do cliente em 30/12/2026.
 - O site público tem duas abas: Cliente, mais elaborada, e Atacado, direta.
 - A abertura é o frasco HF borrifando em ciclo contínuo, e depois vem o catálogo.
 - Referência de estrutura e de animação por scroll: https://landing-page-money-flow.vercel.app/
@@ -60,11 +64,12 @@ O cliente diz o perfume famoso que já conhece e a HF responde com o código del
 ## Evidence on Hand
 
 - Catálogo: `HF CATALOGO HF 2026.pdf`, 9 páginas, cada página é uma imagem única.
-- Bio do Instagram: "+20 mil clientes atendidos", varejo e atacado, envio para o Brasil, revenda a partir de 10 unidades. Número informado pela loja, sem verificação.
+- "+50 mil clientes atendidos" e "a melhor margem de lucro do mercado": pedidos pelo cliente em 30/12/2026, sem comprovação. A bio do Instagram dizia "+20 mil" em 27/12/2026.
+- Bio do Instagram: varejo e atacado, envio para o Brasil, revenda a partir de 10 unidades.
 - Posts: participação na Hairnor 2026, entrega de 200 perfumes para um revendedor, vídeos de criadores mostrando os frascos de 30 e 100 mL.
 - Promoção vista no Instagram: 20% de desconto ou 30 mL grátis na compra de 100 mL, até 31/12/2026.
 - Fotos dos frascos de 100 mL, preto e branco, enviadas pelo cliente em 29/12/2026.
-- Falta receber: foto do frasco de 30 mL e autorização para usar imagem de clientes e criadores.
+- Falta receber: CNPJ, endereço, horário, foto do frasco de 30 mL e autorização para usar imagem de clientes e criadores.
 - Não há depoimento escrito, nota de avaliação nem dado de fixação. Não inventar.
 
 ## Product Principles
