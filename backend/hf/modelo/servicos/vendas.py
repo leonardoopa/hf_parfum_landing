@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from hf.modelo.dominio.erros import ErroDeNegocio, ReferenciaRecusada
+from hf.modelo.dominio.erros import Conflito, ErroDeNegocio, NaoEncontrado, ReferenciaRecusada
 from hf.modelo.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, cursor_invalido, paginar
 from hf.modelo.dominio.periodo import Periodo, Relogio, agora, hoje
 from hf.modelo.dominio.vendas import (
@@ -44,8 +44,8 @@ class RepositorioVendas(Protocol):
     def restaurar(self, venda_id: int) -> bool: ...
 
 
-def _venda_inexistente() -> ErroDeNegocio:
-    return ErroDeNegocio("Venda não encontrada.", status=404)
+def _venda_inexistente() -> NaoEncontrado:
+    return NaoEncontrado("Venda não encontrada.")
 
 
 def _item_inexistente() -> ErroDeNegocio:
@@ -95,7 +95,7 @@ class ServicoVendas:
             raise _item_inexistente() from recusa
         if venda_id is None:
             exigir_pedido(self._pedidos, pedido_id)
-            raise ErroDeNegocio("Este pedido já está vendido.", status=409)
+            raise Conflito("Este pedido já está vendido.")
         return self._existente(venda_id)
 
     def editar(self, venda_id: int, dados: DadosDaVenda, canal: Canal) -> Venda:
@@ -116,7 +116,7 @@ class ServicoVendas:
     def restaurar(self, venda_id: int) -> Venda:
         self._existente(venda_id)
         if not self._vendas.restaurar(venda_id):
-            raise ErroDeNegocio("O pedido desta venda já tem outra venda.", status=409)
+            raise Conflito("O pedido desta venda já tem outra venda.")
         return self._existente(venda_id)
 
     def _existente(self, venda_id: int) -> Venda:

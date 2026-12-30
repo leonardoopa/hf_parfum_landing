@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Protocol
 
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import Conflito, ErroDeNegocio, NaoEncontrado
 from hf.modelo.dominio.paginas import TAMANHO_DA_PAGINA, Pagina, cursor_invalido, paginar
 from hf.modelo.dominio.pedidos import (
     EntradaPedido,
@@ -41,7 +41,7 @@ class RepositorioPainelPedidos(LeitorDePedidos, Protocol):
 def exigir_pedido(pedidos: LeitorDePedidos, pedido_id: int) -> PedidoRegistrado:
     pedido = pedidos.obter(pedido_id)
     if pedido is None:
-        raise ErroDeNegocio("Pedido não encontrado.", status=404)
+        raise NaoEncontrado("Pedido não encontrado.")
     return pedido
 
 
@@ -93,7 +93,7 @@ class ServicoPainelPedidos:
         mudou = self._pedidos.marcar_nao_fechou(pedido_id)
         pedido = exigir_pedido(self._pedidos, pedido_id)
         if not mudou:
-            raise ErroDeNegocio("Este pedido já está vendido. Reabra antes.", status=409)
+            raise Conflito("Este pedido já está vendido. Reabra antes.")
         return pedido
 
     def reabrir(self, pedido_id: int) -> PedidoRegistrado:

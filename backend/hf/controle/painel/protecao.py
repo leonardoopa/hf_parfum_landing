@@ -8,7 +8,8 @@ from fastapi.security import APIKeyCookie
 
 from hf.config import Configuracao
 from hf.controle.dependencias import obter_config, obter_servico_acesso
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.controle.erros import OrigemRecusada
+from hf.modelo.dominio.erros import CredencialRecusada
 from hf.modelo.servicos.acesso import ServicoAcesso
 
 COOKIE_DA_SESSAO = "hf_sessao"
@@ -48,7 +49,7 @@ def exige_origem(request: Request, config: Annotated[Configuracao, Depends(obter
     if request.method in METODOS_DE_LEITURA:
         return
     if not _origem_aceita(request.headers.get("origin", ""), config):
-        raise ErroDeNegocio("Este endereço não pode fazer mudanças no painel.", status=403)
+        raise OrigemRecusada("Este endereço não pode fazer mudanças no painel.")
 
 
 def exige_sessao(
@@ -57,5 +58,5 @@ def exige_sessao(
 ) -> str:
     """Devolve o token da sessão que vale."""
     if token is None or not servico.conferir(token):
-        raise ErroDeNegocio("Entre com a senha para continuar.", status=401)
+        raise CredencialRecusada("Entre com a senha para continuar.")
     return token

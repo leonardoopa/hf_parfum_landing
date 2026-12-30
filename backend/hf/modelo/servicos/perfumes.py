@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Protocol
 
 from hf.modelo.dominio.catalogo import DadosDoPerfume, PerfumeNoPainel, Precos
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import Conflito
 from hf.modelo.servicos.fotos import preparar
 
 registro = logging.getLogger(__name__)
@@ -64,7 +64,7 @@ class ServicoPerfumes:
 
     def trocar_foto(self, codigo: str, enviada: bytes) -> PerfumeNoPainel:
         if not self._originais:
-            raise ErroDeNegocio(FOTOS_DESLIGADAS, status=409)
+            raise Conflito(FOTOS_DESLIGADAS)
         self._repo.um(codigo)  # perfume que não existe não gasta o trabalho com a foto
         self._apontar_para(codigo, self._fotos.salvar(codigo, preparar(enviada)))
         return self._um(codigo)

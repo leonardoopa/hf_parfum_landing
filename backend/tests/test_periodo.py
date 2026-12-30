@@ -30,4 +30,4 @@ def test_periodo_invertido_nao_existe() -> None:
     with pytest.raises(ErroDeNegocio) as erro:
         Periodo(date(2027, 1, 2), date(2027, 1, 1))
 
-    assert (erro.value.status, erro.value.campo) == (422, "de")
+    assert (type(erro.value), erro.value.campo) == (ErroDeNegocio, "de")

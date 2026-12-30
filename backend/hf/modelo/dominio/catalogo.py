@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from typing import Literal
 
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import Conflito, NaoEncontrado
 
 Genero = Literal["m", "f"]
 Precos = dict[int, int]
@@ -42,21 +42,20 @@ class PerfumeNoPainel:
     usado: bool  # tem pedido ou venda, então não pode ser apagado
 
 
-class PerfumeInexistente(ErroDeNegocio):
+class PerfumeInexistente(NaoEncontrado):
     def __init__(self) -> None:
-        super().__init__("Este perfume não existe mais.", status=404)
+        super().__init__("Este perfume não existe mais.")
 
 
-class CodigoRepetido(ErroDeNegocio):
+class CodigoRepetido(Conflito):
     def __init__(self) -> None:
-        super().__init__("Já existe um perfume com este código.", campo="codigo", status=409)
+        super().__init__("Já existe um perfume com este código.", campo="codigo")
 
 
-class PerfumeEmUso(ErroDeNegocio):
+class PerfumeEmUso(Conflito):
     def __init__(self) -> None:
         super().__init__(
-            "Este perfume tem pedido ou venda e não pode ser apagado. Você pode ocultá-lo.",
-            status=409,
+            "Este perfume tem pedido ou venda e não pode ser apagado. Você pode ocultá-lo."
         )
 
 

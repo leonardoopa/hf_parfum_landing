@@ -9,9 +9,34 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from hf.controle.intermediarios.cabecalhos import TODOS_OS_CABECALHOS
-from hf.modelo.dominio.erros import BancoIndisponivel, ErroDeNegocio
+from hf.modelo.dominio.erros import (
+    BancoIndisponivel,
+    Conflito,
+    CredencialRecusada,
+    ErroDeNegocio,
+    GrandeDemais,
+    NaoEncontrado,
+)
 from hf.visao.esquemas.texto import PARA_A_PESSOA
 
+
+class OrigemRecusada(ErroDeNegocio):
+    """Quem pediu não é uma página deste site."""
+
+
+class TentativasDemais(ErroDeNegocio):
+    """O visitante passou da cota."""
+
+
+# Uma recusa nova entra aqui, e nada mais muda. A que não está na lista sai com 422.
+STATUS: dict[type[ErroDeNegocio], int] = {
+    CredencialRecusada: 401,
+    OrigemRecusada: 403,
+    NaoEncontrado: 404,
+    Conflito: 409,
+    GrandeDemais: 413,
+    TentativasDemais: 429,
+}
 MENSAGENS_HTTP = {
     404: "Não encontramos o que você procura.",
     405: "Ação não permitida neste endereço.",
@@ -42,8 +67,12 @@ def _mensagem_de_validacao(tipo: str) -> str:
     return "Valor inválido."
 
 
+def _status_de(erro: ErroDeNegocio) -> int:
+    return next((status for tipo, status in STATUS.items() if isinstance(erro, tipo)), 422)
+
+
 async def _de_negocio(_: Request, erro: ErroDeNegocio) -> JSONResponse:
-    return _resposta(erro.status, erro.mensagem, erro.campo)
+    return _resposta(_status_de(erro), erro.mensagem, erro.campo)
 
 
 async def _de_validacao(_: Request, erro: RequestValidationError) -> JSONResponse:

@@ -1,12 +1,29 @@
-"""Falhas que o resto do sistema sabe explicar."""
+"""Falhas que o resto do sistema sabe explicar. Quem responde decide o código HTTP de cada uma."""
 
 
 class ErroDeNegocio(Exception):
-    def __init__(self, mensagem: str, campo: str | None = None, status: int = 422) -> None:
+    """O que foi pedido não vale. `mensagem` vai para a tela como está."""
+
+    def __init__(self, mensagem: str, campo: str | None = None) -> None:
         super().__init__(mensagem)
         self.mensagem = mensagem
         self.campo = campo
-        self.status = status
+
+
+class NaoEncontrado(ErroDeNegocio):
+    """O que foi pedido não existe."""
+
+
+class Conflito(ErroDeNegocio):
+    """O pedido está certo, mas não combina com o estado atual."""
+
+
+class CredencialRecusada(ErroDeNegocio):
+    """Falta entrar, ou a senha está errada."""
+
+
+class GrandeDemais(ErroDeNegocio):
+    """O que foi enviado passa do tamanho aceito."""
 
 
 class BancoIndisponivel(Exception):

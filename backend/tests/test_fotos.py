@@ -15,7 +15,7 @@ from apoio_fotos import (
 )
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import ErroDeNegocio, GrandeDemais
 from hf.modelo.servicos.fotos import BYTES_MAXIMOS, GuardaDeFotos, preparar
 
 
@@ -110,17 +110,17 @@ def test_cinza_de_16_bits_nao_estoura_para_branco() -> None:
     ids=["vazio", "texto", "svg", "gif", "bmp", "png", "jpeg", "webp", "apng", "webp-animado"],
 )
 def test_arquivo_recusado(dados: bytes) -> None:
-    assert recusa(dados).status == 422
+    assert type(recusa(dados)) is ErroDeNegocio
 
 
 def test_arquivo_acima_de_8_mb() -> None:
-    assert recusa(bytes(BYTES_MAXIMOS + 1)).status == 413
+    assert isinstance(recusa(bytes(BYTES_MAXIMOS + 1)), GrandeDemais)
 
 
 def test_imagem_de_60_megapixels_e_recusada_sem_decodificar() -> None:
     erro = recusa(imagem(modo="1", tamanho=(10_000, 6_000), cor=0))
 
-    assert erro.status == 422
+    assert type(erro) is ErroDeNegocio
     assert "megapixels" in erro.mensagem
 
 
@@ -142,7 +142,7 @@ def test_guarda_salva_com_nome_novo_e_apaga(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("dados", [png_com_exif_curto(), png_com_texto("transparency")])
 def test_png_que_quebra_o_pillow_e_recusado(dados: bytes) -> None:
-    assert recusa(dados).status == 422
+    assert type(recusa(dados)) is ErroDeNegocio
 
 
 @pytest.mark.parametrize("chave", ["exif", "icc_profile", "xmp", "Raw profile type exif", "dpi"])
@@ -150,7 +150,7 @@ def test_texto_de_png_com_nome_reservado_nao_derruba(chave: str) -> None:
     try:
         preparar(png_com_texto(chave))
     except ErroDeNegocio as erro:
-        assert erro.status == 422
+        assert type(erro) is ErroDeNegocio
 
 
 def com_perfil(perfil: bytes, modo: str = "RGB", cor: Any = (200, 100, 50)) -> bytes:

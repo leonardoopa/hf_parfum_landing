@@ -9,11 +9,12 @@ from fastapi import Depends, Request
 from sqlalchemy.orm import Session, sessionmaker
 
 from hf.config import Configuracao
+from hf.controle.erros import TentativasDemais
 from hf.controle.limites import LimitePorJanela, endereco_do_visitante
 from hf.modelo.dados.base import banco_responde
 from hf.modelo.dados.repositorios.contas import RepositorioContasSQL
 from hf.modelo.dados.repositorios.perfumes import RepositorioPainelPerfumesSQL
-from hf.modelo.dominio.erros import BancoIndisponivel, ErroDeNegocio
+from hf.modelo.dominio.erros import BancoIndisponivel
 from hf.modelo.servicos.acesso import ServicoAcesso
 from hf.modelo.servicos.catalogo import ServicoCatalogo
 from hf.modelo.servicos.fotos import GuardaDeFotos
@@ -74,8 +75,8 @@ def limitar_pedidos(
     limite: Annotated[LimitePorJanela, Depends(obter_limite_de_pedidos)],
 ) -> None:
     if not limite.registrar(endereco_do_visitante(request, config)):
-        raise ErroDeNegocio(
-            "Muitos pedidos em pouco tempo. Espere alguns minutos e tente de novo.", status=429
+        raise TentativasDemais(
+            "Muitos pedidos em pouco tempo. Espere alguns minutos e tente de novo."
         )
 
 
@@ -95,7 +96,7 @@ def limitar_entradas(
     """Conta a tentativa antes de conferir a senha. Devolve como zerar, para quando acertar."""
     visitante = endereco_do_visitante(request, config)
     if not limite.registrar(visitante):
-        raise ErroDeNegocio("Muitas tentativas. Espere 15 minutos e tente de novo.", status=429)
+        raise TentativasDemais("Muitas tentativas. Espere 15 minutos e tente de novo.")
     return partial(limite.limpar, visitante)
 
 

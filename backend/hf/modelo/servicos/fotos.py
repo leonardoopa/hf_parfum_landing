@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import ExifTags, Image, ImageCms
 
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import ErroDeNegocio, GrandeDemais
 
 BYTES_MAXIMOS = 8 * 1024 * 1024
 MEGAPIXELS_MAXIMOS = 40
@@ -36,8 +36,8 @@ TRANSPOSICOES: dict[object, Image.Transpose] = {
 FALHAS_DE_LEITURA = (OSError, ValueError, SyntaxError, EOFError, TypeError, struct.error)
 
 
-def _recusa(mensagem: str, status: int = 422) -> ErroDeNegocio:
-    return ErroDeNegocio(mensagem, campo=CAMPO, status=status)
+def _recusa(mensagem: str) -> ErroDeNegocio:
+    return ErroDeNegocio(mensagem, campo=CAMPO)
 
 
 def _abrir(dados: bytes) -> Image.Image:
@@ -99,7 +99,7 @@ def _regravar(imagem: Image.Image) -> bytes:
 def preparar(dados: bytes) -> bytes:
     """A foto em WebP, com até 720 px de lado e sem metadados."""
     if len(dados) > BYTES_MAXIMOS:
-        raise _recusa(FOTO_PESADA, status=413)
+        raise GrandeDemais(FOTO_PESADA, campo=CAMPO)
     try:
         with _abrir(dados) as imagem:
             return _regravar(imagem)

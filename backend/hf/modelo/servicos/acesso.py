@@ -10,7 +10,7 @@ from typing import Protocol
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 
-from hf.modelo.dominio.erros import ErroDeNegocio
+from hf.modelo.dominio.erros import CredencialRecusada, ErroDeNegocio
 from hf.modelo.dominio.periodo import Relogio, agora
 
 DURACAO_DA_SESSAO = timedelta(days=30)
@@ -70,8 +70,8 @@ def _gerar_hash(senha: str) -> str:
         return _SENHAS.hash(senha)
 
 
-def _senha_errada() -> ErroDeNegocio:
-    return ErroDeNegocio("Senha errada.", campo="senha", status=401)
+def _senha_errada() -> CredencialRecusada:
+    return CredencialRecusada("Senha errada.", campo="senha")
 
 
 def _atual_nao_confere() -> ErroDeNegocio:
