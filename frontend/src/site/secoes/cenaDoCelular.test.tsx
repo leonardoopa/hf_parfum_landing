@@ -93,9 +93,8 @@ function conferirFimDaSacola() {
 }
 
 function conferirConversa() {
-  expect(lido()).toHaveLength(2);
-  expect(lido()[0]).toContain("Pedido K7P2");
-  expect(lido()[1]).toBe("Mensagem");
+  // o parágrafo tem trechos em negrito: na lista de folhas entram só eles
+  expect(lido()).toEqual(["100 mL", "30 mL", "Total: R$ 310", "Mensagem"]);
 }
 
 const PARADAS = [
