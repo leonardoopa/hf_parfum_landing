@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { linkWhatsapp, mensagemDoPedido } from "../../modelo/mensagem";
-import { registrar, type PedidoAberto } from "../../modelo/pedido";
+import { registrar } from "../modelo/registro";
+import type { PedidoAberto } from "../../modelo/pedido";
 import { tabelaDe, total, unidades } from "../../modelo/sacola";
 import { useCatalogo } from "./contexto";
 import { useSacola } from "./sacola";
