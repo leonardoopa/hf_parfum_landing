@@ -1,4 +1,4 @@
-import type { Genero, Item, Perfume, Precos, Tabela, Tipo } from "../dominio/tipos";
+import type { Genero, Item, Perfume, Precos, Tipo } from "../dominio/tipos";
 import type { Periodo } from "./periodo";
 
 export type Canal = "site" | "whatsapp" | "instagram" | "feira";
@@ -52,7 +52,7 @@ export type Resumo = {
 export type PerfumePainel = Perfume & { oculto: boolean; usado: boolean };
 export type CatalogoDoPainel = {
   precos: Precos;
-  precos_atacado: Tabela;
+  precos_atacado: Precos;
   perfumes: PerfumePainel[];
 };
 export type NovoPerfume = { codigo: string; ref: string; notas: string; genero: Genero };

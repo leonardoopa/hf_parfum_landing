@@ -1,5 +1,4 @@
-import { semPreco } from "../../dominio/sacola";
-import { avisoDeValorACombinar, precosEscritos } from "../../dominio/texto";
+import { precosEscritos } from "../../dominio/texto";
 import type { Catalogo } from "../../dominio/tipos";
 import { useCatalogo } from "../contexto";
 import "./secao.css";
@@ -22,7 +21,7 @@ const duvidasDe = ({ precos, precos_atacado: atacado, minimo_atacado: minimo }: 
   },
   {
     pergunta: "Como eu viro revendedor?",
-    resposta: `A partir de ${minimo} unidades, somando qualquer perfume e tamanho, temos um preço agressivo para você: ${precosEscritos(atacado)}. ${avisoDeValorACombinar(semPreco(atacado))}`,
+    resposta: `A partir de ${minimo} unidades, somando qualquer perfume e tamanho, temos um preço agressivo para você: ${precosEscritos(atacado)}.`,
   },
   {
     pergunta: "Como são o pagamento e a entrega?",

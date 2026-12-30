@@ -1,4 +1,4 @@
-import type { Precos, Tabela } from "../dominio/tipos";
+import type { Precos } from "../dominio/tipos";
 import type { Pedido, PerfumePainel, Venda } from "../painel/api";
 
 export type VendaGuardada = Venda & { excluida?: boolean; chave?: string };
@@ -11,7 +11,7 @@ export type Banco = {
   pedidos: Pedido[];
   vendas: VendaGuardada[];
   precos: Precos;
-  precos_atacado: Tabela;
+  precos_atacado: Precos;
   perfumes: PerfumePainel[];
 };
 

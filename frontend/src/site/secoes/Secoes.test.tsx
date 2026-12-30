@@ -73,7 +73,8 @@ test("a chamada convida a revender, com o preço, e leva a /atacado", async () =
   const texto = screen.getByRole("region").textContent;
   expect(texto).toContain("A partir de 12 unidades, temos um preço agressivo para você.");
   expect(texto).toContain("A melhor margem de lucro do mercado.");
-  expect(texto).toContain("R$ 59,90 cada perfume de 100 mL");
+  expect(texto).toContain("R$ 59,90 frasco de 100 mL");
+  expect(texto).toContain("R$ 34,90 frasco de 30 mL");
 
   await userEvent.click(linkDe("Quero revender"));
 
@@ -140,7 +141,7 @@ test("dúvidas usam os preços e o mínimo do catálogo", () => {
   expect(precos.textContent).toContain("30 mL por R$ 55,50");
   const atacado = screen.getByText("Como eu viro revendedor?").closest("details")!;
   expect(atacado.textContent).toContain("A partir de 12 unidades");
-  expect(atacado.textContent).toContain("100 mL por R$ 59,90. O valor do 30 mL a loja informa");
+  expect(atacado.textContent).toContain("100 mL por R$ 59,90 e 30 mL por R$ 34,90.");
 });
 
 // Enter e espaço num summary viram clique no navegador; o jsdom só faz a parte do clique

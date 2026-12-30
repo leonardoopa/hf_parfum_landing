@@ -71,20 +71,11 @@ test("9 unidades mostra total e 'Falta 1'; com 10 vale o preço de atacado", asy
 
   await userEvent.click(painel().getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
 
-  expect(painel().getByText(/^Preço de atacado: 100 mL por R\$ 59,90\.$/)).toBeTruthy();
+  expect(
+    painel().getByText("Preço de atacado: 100 mL por R$ 59,90 e 30 mL por R$ 34,90."),
+  ).toBeTruthy();
   expect(painel().getAllByText("R$ 599")).toHaveLength(2);
   expect(dialogo.textContent).not.toContain("130");
-});
-
-test("no atacado, o 30 mL aparece a combinar na linha, no recado e no total", async () => {
-  await abrirCom([
-    { ...DE_100, qtd: 9 },
-    { ...DE_30, qtd: 1 },
-  ]);
-
-  expect(painel().getByText("A combinar")).toBeTruthy();
-  expect(painel().getByText(/O valor do 30 mL a loja informa no WhatsApp\./)).toBeTruthy();
-  expect(painel().getByText("R$ 539,10 + 30 mL")).toBeTruthy();
 });
 
 test("depois do envio a sacola continua, com 'Pedido K7P2 aberto no WhatsApp' e 'Esvaziar sacola'", async () => {

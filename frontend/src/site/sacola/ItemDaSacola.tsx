@@ -1,17 +1,16 @@
 import { reais } from "../../dominio/dinheiro";
-import type { Item, Tabela } from "../../dominio/tipos";
+import type { Item, Precos } from "../../dominio/tipos";
 import { Quantidade } from "../../ui/Quantidade";
 import { useCatalogo } from "../contexto";
 import { Frasco } from "../Frasco";
 import "./ItemDaSacola.css";
 import { useSacola } from "./loja";
 
-export function ItemDaSacola({ item, tabela }: { item: Item; tabela: Tabela }) {
+export function ItemDaSacola({ item, tabela }: { item: Item; tabela: Precos }) {
   const { perfumes } = useCatalogo();
   const { definir } = useSacola();
   const { codigo, ml, qtd } = item;
   const perfume = perfumes.find((p) => p.codigo === codigo);
-  const preco = tabela[ml];
   const rotulo = `${codigo} de ${ml} mL`;
   return (
     <li className="item">
@@ -22,9 +21,7 @@ export function ItemDaSacola({ item, tabela }: { item: Item; tabela: Tabela }) {
         </p>
         <p>{perfume?.ref}</p>
       </div>
-      <p className={preco === undefined ? "item-preco item-a-combinar" : "item-preco"}>
-        {preco === undefined ? "A combinar" : reais(qtd * preco)}
-      </p>
+      <p className="item-preco">{reais(qtd * tabela[ml])}</p>
       <div className="item-acoes">
         <Quantidade valor={qtd} rotulo={rotulo} aoMudar={(nova) => definir(codigo, ml, nova)} />
         <button

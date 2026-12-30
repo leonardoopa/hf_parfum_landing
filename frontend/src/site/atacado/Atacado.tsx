@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { filtrar } from "../../dominio/busca";
-import { semPreco } from "../../dominio/sacola";
-import { avisoDeValorACombinar } from "../../dominio/texto";
 import type { Item } from "../../dominio/tipos";
 import { Filtros, type Filtro } from "../catalogo/Filtros";
 import { SemResultado } from "../catalogo/SemResultado";
@@ -10,13 +8,13 @@ import { useCatalogo } from "../contexto";
 import { useSacola } from "../sacola/loja";
 import { Retirados } from "../sacola/Retirados";
 import "./Atacado.css";
-import { PrecoDoAtacado } from "./PrecoDoAtacado";
+import { PrecosDoAtacado } from "./PrecosDoAtacado";
 import { ResumoDoPedido } from "./ResumoDoPedido";
 import { TabelaDePedido } from "./TabelaDePedido";
 
 export function Atacado() {
   const catalogo = useCatalogo();
-  const { perfumes, precos_atacado, minimo_atacado: minimo } = catalogo;
+  const { perfumes, minimo_atacado: minimo } = catalogo;
   const { itens, conferir, esvaziar } = useSacola();
   const [retirados, setRetirados] = useState<Item[]>([]);
   const [filtro, setFiltro] = useState<Filtro>({ texto: "", genero: null });
@@ -64,8 +62,8 @@ export function Atacado() {
             A partir de {minimo} unidades, temos um preço agressivo para você, com a melhor margem
             de lucro do mercado.
           </p>
-          <PrecoDoAtacado />
-          <p>Misture perfumes e tamanhos. {avisoDeValorACombinar(semPreco(precos_atacado))}</p>
+          <PrecosDoAtacado />
+          <p>Misture perfumes e tamanhos como quiser.</p>
         </div>
       </header>
       <div className="atacado-lista">

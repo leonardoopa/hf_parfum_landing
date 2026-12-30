@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { aindaVale, pedidoPara, type PedidoAberto } from "../../dominio/pedido";
 import * as sacola from "../../dominio/sacola";
-import type { Catalogo, Item, Ml, Tabela } from "../../dominio/tipos";
+import type { Catalogo, Item, Ml, Precos } from "../../dominio/tipos";
 import { CHAVE, gravar, ler, type Guardado } from "./guardado";
 
 export type EstadoDaSacola = {
@@ -73,7 +73,7 @@ export function criarLoja(armazem = armazemDoAparelho()) {
       return retirados;
     },
     /** Pode ser chamado durante a renderização: repete o resultado e não avisa ninguém. */
-    pedidoAtual(tabela: Tabela, agora = Date.now()): PedidoAberto {
+    pedidoAtual(tabela: Precos, agora = Date.now()): PedidoAberto {
       const { itens, enviado, rascunho } = guardado;
       if (enviado && aindaVale(enviado, itens, tabela, agora)) return enviado;
       const pedido = pedidoPara(itens, tabela, rascunho, agora);
