@@ -58,7 +58,11 @@ As cópias ficam no mesmo disco do banco. Antes de publicar, leve-as também par
 docker compose cp site:/dados/copias ./copias
 ```
 
-Só o banco é copiado. As fotos enviadas pelo painel ficam em `/dados/fotos`: leve essa pasta junto.
+O comando `copia` só copia o banco. As fotos enviadas pelo painel ficam em outra pasta: leve-a junto.
+
+```sh
+docker compose cp site:/dados/fotos ./fotos
+```
 
 As cópias automáticas só funcionam com banco SQLite.
 
@@ -92,12 +96,25 @@ O arquivo é conferido antes. O banco que estava em uso fica em `/dados`, com o 
 
 ## Desenvolver
 
+Só precisa de Docker. O código entra por volume: salvar um arquivo recarrega o servidor ou a página.
+
 ```sh
-cd backend && uv run uvicorn --factory hf.app:criar_app_do_ambiente --reload
-cd frontend && npm ci && npm run dev
+docker compose -f compose.dev.yaml up
 ```
 
-Testes: `uv run pytest` em `backend/` e `npm test` em `frontend/`.
+O site abre em http://localhost:5173 e o painel em http://localhost:5173/painel. O banco fica em um
+volume próprio, separado do de produção. Para criar a conta do painel, com o ambiente no ar:
+
+```sh
+docker compose -f compose.dev.yaml exec api uv run python -m hf conta
+```
+
+Testes:
+
+```sh
+docker compose -f compose.dev.yaml run --rm --no-deps api uv run pytest
+docker compose -f compose.dev.yaml run --rm --no-deps site npm test
+```
 
 ## Fluxos completos e medição
 
@@ -129,8 +146,9 @@ máquina compartilhada os números variam.
 ## Ganchos
 
 Os ganchos conferem os arquivos antes de cada commit e a mensagem no padrão
-[Conventional Commits](https://www.conventionalcommits.org/pt-br/). Precisam do
-[uv](https://docs.astral.sh/uv/) e, no frontend, de `npm ci` já feito. Instale uma vez; vale para
+[Conventional Commits](https://www.conventionalcommits.org/pt-br/). Ruff, mypy, ESLint, Prettier e
+`tsc` rodam no Docker, que precisa estar aberto. O pre-commit é chamado pelo Git, fora do Docker,
+então só ele precisa do [uv](https://docs.astral.sh/uv/) na máquina. Instale uma vez; vale para
 todas as cópias de trabalho do repositório:
 
 ```sh

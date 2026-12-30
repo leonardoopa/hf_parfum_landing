@@ -8,3 +8,9 @@
   color: var(--t2);
   font-size: 15px;
 }
+
+@media (min-width: 900px) {
+  .perfumes > .campo {
+    max-width: 560px;
+  }
+}

@@ -45,42 +45,42 @@ repos:
       - id: conventional-pre-commit
         stages: [commit-msg]
 
-  # Usam as ferramentas do projeto, para a versão ser sempre a dos arquivos de trava.
+  # Rodam no Docker, com as versões dos arquivos de trava: a máquina não precisa de Python nem Node.
   - repo: local
     hooks:
       - id: ruff-check
         name: ruff check
-        entry: uv run --project backend --frozen ruff check --fix --force-exclude
+        entry: docker compose -f compose.dev.yaml run --rm --no-deps -T api uv run --frozen ruff check
         language: system
-        types_or: [python, pyi]
+        pass_filenames: false
         files: ^backend/
       - id: ruff-format
         name: ruff format
-        entry: uv run --project backend --frozen ruff format --force-exclude
+        entry: docker compose -f compose.dev.yaml run --rm --no-deps -T api uv run --frozen ruff format --check
         language: system
-        types_or: [python, pyi]
+        pass_filenames: false
         files: ^backend/
       - id: mypy
         name: mypy
-        entry: uv run --directory backend --frozen mypy hf
+        entry: docker compose -f compose.dev.yaml run --rm --no-deps -T api uv run --frozen mypy hf
         language: system
         pass_filenames: false
         files: ^backend/(hf/|pyproject\.toml$|uv\.lock$)
       - id: eslint
         name: eslint
-        entry: npm --prefix frontend run lint
+        entry: docker compose -f compose.dev.yaml run --rm --no-deps -T site npm run lint
         language: system
         pass_filenames: false
         files: ^frontend/
       - id: prettier
         name: prettier
-        entry: npm --prefix frontend run format:check
+        entry: docker compose -f compose.dev.yaml run --rm --no-deps -T site npm run format:check
         language: system
         pass_filenames: false
         files: ^frontend/
       - id: tsc
         name: tsc
-        entry: npm --prefix frontend run typecheck
+        entry: docker compose -f compose.dev.yaml run --rm --no-deps -T site npm run typecheck
         language: system
         pass_filenames: false
         files: ^frontend/

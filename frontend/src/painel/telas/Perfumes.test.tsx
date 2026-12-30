@@ -1,51 +1,22 @@
-import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { ApiFalsa } from "../../testes/apiFalsa";
-import { perfumes } from "../../testes/catalogo";
+import { afterEach, expect, test } from "vitest";
 import { abrirPainel, fecharPainel } from "../../testes/painel";
 import { SENHA } from "../../testes/rotasFalsas";
-import { botao, campo, dialogo, digitar, tocar } from "../../testes/tela";
-import type { PerfumePainel } from "../api";
+import { botao, campo, dialogo, digitar, semFormulario, tocar } from "../../testes/tela";
+import {
+  abrir,
+  comEstado,
+  doBanco,
+  editar,
+  linha,
+  preencherNovo,
+} from "../../testes/telaDePerfumes";
 
-beforeEach(() => {
-  // o jsdom não cria endereços de prévia
-  URL.createObjectURL = vi.fn((arquivo: File) => `blob:${arquivo.name}`) as never;
-  URL.revokeObjectURL = vi.fn();
-});
 afterEach(fecharPainel);
 
-const comEstado = (mudancas: Record<string, Partial<PerfumePainel>>) =>
-  perfumes.map((p) => ({ ...p, oculto: false, usado: false, ...mudancas[p.codigo] }));
-
-const abrir = (mudancas: Record<string, Partial<PerfumePainel>> = {}) =>
-  abrirPainel("/painel/perfumes", { perfumes: comEstado(mudancas) });
-const linha = async (codigo: string) =>
-  (await screen.findByRole("heading", { name: new RegExp(`^${codigo} `) })).closest("li")!;
 const chave = (name: string) => screen.getByRole("switch", { name });
 const ligada = (name: string) => chave(name).getAttribute("aria-checked");
-const editar = async (codigo: string) => {
-  await linha(codigo);
-  await tocar(`Editar ${codigo}`);
-  return dialogo("Editar perfume");
-};
-const semFormulario = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-const doBanco = (api: ApiFalsa, codigo: string) =>
-  api.banco.perfumes.find((p) => p.codigo === codigo);
-const foto = (nome = "frasco.png", type = "image/png", bytes = 3) =>
-  new File([new Uint8Array(bytes)], nome, { type });
-const escolherFoto = (arquivo: File) =>
-  userEvent.upload(campo(/^Foto do perfume original/), arquivo, { applyAccept: false });
-
-async function preencherNovo(codigo: string) {
-  await screen.findByRole("heading", { level: 1, name: "Perfumes" });
-  await tocar("Novo perfume");
-  await dialogo("Novo perfume");
-  await digitar("Código", codigo);
-  await digitar("Perfume original", "Ombré Leather");
-  await digitar("Características", "Couro, floral");
-  await tocar("Masculino");
-}
 
 test("lista os perfumes, e a busca é a mesma do site", async () => {
   abrir({ HF22: { oculto: true } });
@@ -207,88 +178,6 @@ test("se o perfume ganhou um pedido agora há pouco, a recusa vira a oferta de o
 
   expect(await screen.findByRole("button", { name: "Ocultar em vez de apagar" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: /Apagar/ })).toBeNull();
-});
-
-test("troca de foto mostra prévia e erro de formato", async () => {
-  const api = abrir({ HF05: { foto: "/fotos/HF05-1a2b.webp" } });
-  const formulario = await editar("HF05");
-  expect(formulario.getByAltText("Foto atual").getAttribute("src")).toBe("/fotos/HF05-1a2b.webp");
-
-  await escolherFoto(foto("tabela.pdf", "application/pdf"));
-  expect(formulario.getByText("Envie uma foto em JPEG, PNG ou WebP.")).toBeTruthy();
-  await escolherFoto(foto("grande.png", "image/png", 8 * 1024 * 1024 + 1));
-  expect(formulario.getByText("Esta foto é grande demais. O máximo é 8 MB.")).toBeTruthy();
-  expect(formulario.getByAltText("Foto atual")).toBeTruthy();
-
-  await escolherFoto(foto());
-  const previa = formulario.getByAltText("Prévia da foto escolhida");
-  expect(previa.getAttribute("src")).toBe("blob:frasco.png");
-  expect(formulario.queryByText(/grande demais/)).toBeNull();
-  expect(api.enviados("PUT /perfumes/HF05/foto")).toEqual([]);
-  await tocar("Salvar perfume");
-
-  await semFormulario();
-  expect(doBanco(api, "HF05")?.foto).toBe("/fotos/HF05-3.webp");
-  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:frasco.png");
-});
-
-test("arquivo que o navegador não consegue mostrar é recusado antes de enviar", async () => {
-  const api = abrir();
-  const formulario = await editar("HF05");
-  await escolherFoto(foto("texto.jpg", "image/jpeg"));
-
-  fireEvent.error(formulario.getByAltText("Prévia da foto escolhida"));
-
-  expect(formulario.getByText("Envie uma foto em JPEG, PNG ou WebP.")).toBeTruthy();
-  expect(formulario.getByText("Sem foto")).toBeTruthy();
-  await tocar("Salvar perfume");
-  await semFormulario();
-  expect(api.enviados("PUT /perfumes/HF05/foto")).toEqual([]);
-});
-
-test.each([413, 422, 409])("foto recusada com %i explica no campo da foto", async (status) => {
-  const api = abrir();
-  const formulario = await editar("HF05");
-  api.falhar("PUT /perfumes/HF05/foto", status);
-  await escolherFoto(foto());
-
-  await tocar("Salvar perfume");
-
-  const frase = "Não foi possível concluir. Tente de novo. O resto já foi salvo.";
-  expect(await formulario.findByText(frase)).toBeTruthy();
-  expect(document.activeElement).toBe(campo(/^Foto do perfume original/));
-  await tocar("Salvar perfume");
-  await semFormulario();
-  expect(doBanco(api, "HF05")?.foto).toBe("/fotos/HF05-3.webp");
-});
-
-test("perfume novo cuja foto falhou não é incluído de novo", async () => {
-  const api = abrir();
-  await preencherNovo("HF54");
-  await escolherFoto(foto());
-  api.falhar("PUT /perfumes/HF54/foto", 422);
-  await tocar("Salvar perfume");
-  await screen.findByText(/O resto já foi salvo/);
-
-  await tocar("Salvar perfume");
-
-  await semFormulario();
-  expect(api.enviados("POST /perfumes")).toHaveLength(1);
-  expect(api.enviados("PUT /perfumes/HF54")).toHaveLength(1);
-  expect(doBanco(api, "HF54")?.foto).toBe("/fotos/HF54-3.webp");
-});
-
-test("tira a foto", async () => {
-  const api = abrir({ HF05: { foto: "/fotos/HF05-1a2b.webp" } });
-  const formulario = await editar("HF05");
-
-  await tocar("Tirar foto");
-  expect(formulario.getByText("Sem foto")).toBeTruthy();
-  expect(document.activeElement).toBe(campo(/^Foto do perfume original/));
-  await tocar("Salvar perfume");
-
-  await semFormulario();
-  expect(doBanco(api, "HF05")?.foto).toBeNull();
 });
 
 test("sessão vencida e recarregar a página não perdem o que foi digitado", async () => {

@@ -57,10 +57,9 @@ export function FormularioDePerfume(props: Props) {
     async () => {
       const salvo = await gravarPerfume(gravado, dados);
       setGravado(salvo);
-      aoGravar(salvo);
-      const pronto = await gravarFoto(salvo, foto);
       descartar();
-      aoTerminar(pronto);
+      aoGravar(salvo);
+      aoTerminar(await gravarFoto(salvo, foto));
     },
   );
   const { idDoBotao, gravando, erros, falha, mudar, recusar, enviar } = formulario;

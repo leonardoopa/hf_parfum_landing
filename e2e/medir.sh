@@ -40,7 +40,8 @@ auditar() { # nome_da_tela
       values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })
     .then((r) => r.violations.map((v) => ({ regra: v.id, gravidade: v.impact,
       elementos: v.nodes.length, exemplo: v.nodes[0].target.join(' ') })))" |
-    jq -c '.data.result')
+    jq -ce '.data.result | if type == "array" then . else error("sem resultado") end') ||
+    falhar "o axe não devolveu resultado em $1"
   if [ "$(jq length <<<"$achados")" -eq 0 ]; then
     echo "passou  axe em $1: nenhuma violação"
   else

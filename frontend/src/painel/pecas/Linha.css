@@ -77,9 +77,4 @@
     grid-template-columns: auto auto;
     justify-content: end;
   }
-
-  .linha-acoes .botao {
-    min-height: 46px;
-    padding-inline: 20px;
-  }
 }

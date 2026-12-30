@@ -1,0 +1,51 @@
+# Desenvolvimento e testes sem instalar Python nem Node na máquina.
+# O código entra por volume: salvar um arquivo recarrega o servidor ou a página.
+name: hf-dev
+
+services:
+  api:
+    image: ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie-slim
+    working_dir: /repo/backend
+    command: uv run --frozen uvicorn --factory hf.app:criar_app_do_ambiente --reload --host 0.0.0.0
+    environment:
+      # Fora da pasta do código, para não misturar com o ambiente da máquina.
+      UV_PROJECT_ENVIRONMENT: /venv
+      UV_LINK_MODE: copy
+      PYTHONDONTWRITEBYTECODE: "1"
+      HF_BANCO: sqlite:////dados/hf.db
+      HF_DADOS: /dados
+      HF_URL_PUBLICA: http://localhost:5173
+      HF_WHATSAPP: ${HF_WHATSAPP:-}
+    volumes:
+      - .:/repo
+      - venv:/venv
+      - cache-uv:/root/.cache/uv
+      - dados:/dados
+
+  site:
+    image: node:24-slim
+    working_dir: /repo/frontend
+    # Instala na primeira vez e quando o package-lock.json muda; depois roda o comando pedido.
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        cmp -s package-lock.json node_modules/.trava ||
+        { npm ci --no-audit --no-fund && cp package-lock.json node_modules/.trava; };
+        exec "$$@"
+      - sh
+    command: npm run dev -- --host 0.0.0.0 --strictPort
+    environment:
+      HF_API: http://api:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/repo
+      - node_modules:/repo/frontend/node_modules
+    depends_on: [api]
+
+volumes:
+  venv:
+  cache-uv:
+  node_modules:
+  dados:

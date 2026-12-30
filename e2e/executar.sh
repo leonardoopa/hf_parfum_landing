@@ -20,6 +20,9 @@ fechar_navegador() {
 }
 
 encerrar() {
+  local codigo=$?
+  # Se o contêiner nem subiu, o registro dele é a única pista.
+  [ "$codigo" -eq 0 ] || [ "$total" -gt 0 ] || docker logs "$conteiner" >&2 || true
   fechar_navegador
   derrubar_conteiner
   rm -f "$registro"

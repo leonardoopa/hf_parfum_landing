@@ -80,6 +80,18 @@ test("sovage acha os dois Sauvage", () => {
   expect(buscar("sovage")).toEqual(["HF05", "HF06"]);
 });
 
+test.each([
+  ["goodgirl", "HF21"],
+  ["onemillion", "HF01"],
+  ["lavieestbelle", "HF20"],
+  ["bleudechanel", "HF04"],
+  ["godgirl", "HF21"],
+])("nome digitado junto: %s acha %s", (texto, codigo) => {
+  const achados = buscar(texto);
+  expect(achados).toContain(codigo);
+  expect(achados.length).toBeLessThanOrEqual(3);
+});
+
 test.each(["canela", "vanila"])("%s é cheiro, não um nome digitado errado", (texto) => {
   expect(buscar(texto)).toEqual([]);
 });

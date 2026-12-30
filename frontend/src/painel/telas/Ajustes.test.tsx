@@ -70,6 +70,33 @@ test("preço digitado sobrevive a recarregar, e dá para voltar ao atual", async
   expect(sessionStorage).toHaveLength(0);
 });
 
+test("o rascunho guarda só o preço digitado, e o outro acompanha o servidor", async () => {
+  const api = abrirPainel("/painel/ajustes");
+  await preco(100);
+  await digitar("Preço de 100 mL", "140");
+
+  cleanup();
+  api.banco.precos = { ...api.banco.precos, 30: 6000 };
+  abrirPainel("/painel/ajustes", api.banco);
+
+  expect((await preco(100)).value).toBe("140");
+  expect((await preco(30)).value).toBe("60");
+});
+
+test("voltar aos preços atuais tira o erro e não perde o foco", async () => {
+  abrirPainel("/painel/ajustes");
+  await preco(30);
+  await digitar("Preço de 30 mL", "0,50");
+  await tocar("Salvar preços");
+
+  await tocar("Voltar aos preços atuais");
+
+  expect((await preco(30)).value).toBe("50");
+  expect((await preco(30)).getAttribute("aria-invalid")).toBe("false");
+  expect(document.activeElement).toBe(botao("Salvar preços"));
+  expect(sessionStorage).toHaveLength(0);
+});
+
 test("sem resposta ao abrir, os preços podem ser buscados de novo", async () => {
   abrirPainel("/painel/ajustes", {}, (api) => api.falhar("GET /perfumes", "sem rede"));
 
@@ -123,9 +150,11 @@ test("a senha digitada nunca é guardada no navegador", async () => {
   expect(localStorage).toHaveLength(0);
 });
 
-test("sair encerra a sessão", async () => {
+test("sair encerra a sessão e apaga os rascunhos", async () => {
   const api = abrirPainel("/painel/ajustes");
-  await screen.findByRole("heading", { level: 1, name: "Ajustes" });
+  await preco(100);
+  await digitar("Preço de 100 mL", "140");
+  expect(sessionStorage).toHaveLength(1);
   const conteudo = within(screen.getByRole("main"));
 
   await userEvent.click(conteudo.getByRole("button", { name: "Sair" }));
@@ -133,4 +162,5 @@ test("sair encerra a sessão", async () => {
   expect(await screen.findByLabelText("Senha")).toBeTruthy();
   expect(botao("Entrar")).toBeTruthy();
   expect(api.banco.dentro).toBe(false);
+  expect(sessionStorage).toHaveLength(0);
 });
