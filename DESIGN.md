@@ -1,0 +1,61 @@
+# Design da HF Parfum
+
+Escuro, neutro e sério, com o dourado dos rótulos como único destaque. O frasco é a imagem da
+marca: tudo em volta dele fica quieto. Público e tom estão em [PRODUCT.md](PRODUCT.md).
+
+## Cores
+
+Os valores moram em `frontend/src/estilo/tokens.css`. Use sempre a variável.
+
+| Variável | Valor | Uso |
+|---|---|---|
+| `--bg` | `#141618` | Fundo da página |
+| `--s1` | `#1b1e21` | Campos, barras e folhas |
+| `--s2` | `#24282c` | Item sob o cursor ou ativo |
+| `--ln` | `#353a3f` | Linhas que só separam |
+| `--bd` | `#757b81` | Borda de campo e de botão |
+| `--tx` | `#eceded` | Texto e botão principal |
+| `--t2` | `#a9aeb3` | Texto de apoio |
+| `--br` | `#c2a56c` | Dourado |
+
+O dourado marca o que é da HF: código do perfume, preço, logo, item ativo e foco do teclado. Não
+serve para texto corrido, fundo de área grande nem aviso de erro. O botão principal é claro, não
+dourado.
+
+## Letra
+
+Hanken Grotesk, pesos 400, 500 e 600, com algarismos de mesma largura. Títulos em peso 400 e
+espaço apertado; o tamanho faz a hierarquia, não o peso. "Parfum" manuscrito só existe no logo.
+
+## Forma
+
+- Cantos retos e linhas de 1 px. Sem sombra decorativa e sem cartão flutuante.
+- Largura máxima de 1520 px, com margem de 64 px no computador e 20 px no celular.
+- Alvo de toque de 44 px no mínimo (`--alvo`).
+- A moldura dourada fina sobre fundo quase preto repete o rótulo. Só a chamada do atacado usa.
+
+## Frascos
+
+- Rótulo preto é masculino e rótulo branco é feminino.
+- Os cartões usam as fotos reais recortadas. A abertura usa um modelo 3D feito com as medidas da
+  foto, sem a tampa, para borrifar.
+- O perfume original aparece ao passar o cursor, ou ao tocar, sempre com o nome escrito.
+
+## Movimento
+
+- Curva única, `--e`. Movimento serve para mostrar o produto ou explicar uma mudança.
+- O spray da abertura repete a cada 3,6 s e tem botão de pausa. A névoa abre o catálogo.
+- "Como funciona" acompanha a rolagem. Em tela baixa e com movimento reduzido, vira conteúdo comum.
+- A página de atacado e o painel não têm animação de entrada.
+
+## Texto
+
+Frases curtas, em português do dia a dia. Botão diz o que acontece: "Enviar pelo WhatsApp",
+"Confirmar venda". Erro diz o que houve e o que fazer. Preço de varejo aparece na página de
+Cliente; na de Atacado não aparece preço nenhum.
+
+## Painel
+
+Mesmas cores e letra, mais denso e pensado primeiro para o celular: navegação embaixo no celular e
+ao lado no computador. O total vendido é o maior elemento do resumo. Gráfico é barra com o valor
+escrito, nunca só a cor.
