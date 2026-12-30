@@ -102,7 +102,10 @@
   list-style: none;
 }
 
-.sacola-conteudo > p {
+.sacola-vazia {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
   padding-block: 32px;
   color: var(--t2);
 }

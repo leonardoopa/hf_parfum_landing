@@ -32,6 +32,11 @@ export function Sacola() {
     setRetirados(conferir(catalogo));
     painel.current?.showModal();
   };
+  // no atacado a lista já está atrás da sacola
+  const escolher = () => {
+    painel.current?.close();
+    document.getElementById("perfumes")?.scrollIntoView();
+  };
 
   // a linha removida leva junto o controle que tinha o foco
   useEffect(() => {
@@ -71,7 +76,14 @@ export function Sacola() {
         </div>
         <div className="sacola-conteudo">
           <Retirados itens={retirados} />
-          {soma === 0 && <p>Sua sacola está vazia. Escolha um perfume na lista.</p>}
+          {soma === 0 && (
+            <div className="sacola-vazia">
+              <p>Sua sacola está vazia.</p>
+              <Botao variante="contorno" onClick={escolher}>
+                Escolher perfumes
+              </Botao>
+            </div>
+          )}
           <ul>
             {itens.map((item) => (
               <ItemDaSacola key={`${item.codigo}-${item.ml}`} item={item} tabela={tabela} />

@@ -51,6 +51,19 @@ test("o contador soma as unidades", async () => {
   expect(botaoDaSacola().textContent).toBe("Sacola 3 unidades");
 });
 
+test("vazia, ela leva de volta aos perfumes", async () => {
+  await abrirCom([]);
+  const perfumes = document.body.appendChild(document.createElement("section"));
+  perfumes.id = "perfumes";
+  perfumes.scrollIntoView = vi.fn();
+
+  await userEvent.click(painel().getByRole("button", { name: "Escolher perfumes" }));
+
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(perfumes.scrollIntoView).toHaveBeenCalled();
+  perfumes.remove();
+});
+
 test("cada linha mostra frasco do gênero, código, referência, tamanho e preço", async () => {
   await abrirCom([{ ...DE_30, qtd: 3 }]);
 
