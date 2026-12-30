@@ -15,7 +15,7 @@ from hf.controle.paginas import registrar_pagina
 from hf.controle.painel import painel, portaria
 from hf.controle.publico import catalogo, rotas
 from hf.modelo.dados.base import arquivo_sqlite
-from hf.modelo.servicos.copia import copias_diarias
+from hf.modelo.dados.copias.agenda import copias_diarias
 from hf.montagem import montar_servicos, preparar_banco
 from hf.visao.esquemas.catalogo import ENDERECO_DAS_FOTOS
 

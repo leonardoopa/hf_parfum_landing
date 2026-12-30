@@ -14,8 +14,8 @@ from hf import __main__ as comandos
 from hf.app import criar_app
 from hf.config import Configuracao
 from hf.modelo.dados.base import arquivo_sqlite
+from hf.modelo.dados.copias import agenda, copia, restauracao
 from hf.modelo.dominio.erros import ErroDeNegocio
-from hf.modelo.servicos import copia
 
 AGORA = datetime(2026, 12, 29, 15, 30, 5, tzinfo=UTC)
 
@@ -95,7 +95,7 @@ def test_restaurar(banco: Path, tmp_path: Path) -> None:
     feita = copia.copiar(banco, tmp_path / "copias", AGORA)
     anotar(banco, "nova")
 
-    guardado = copia.restaurar(feita, banco, AGORA)
+    guardado = restauracao.restaurar(feita, banco, AGORA)
 
     assert notas(banco) == ["antiga"]
     assert guardado == tmp_path / "antes-da-restauracao-20261229-153005.db"
@@ -106,7 +106,7 @@ def test_restaurar_com_banco_atual_estragado(banco: Path, tmp_path: Path) -> Non
     feita = copia.copiar(banco, tmp_path / "copias", AGORA)
     banco.write_bytes(b"isto nao e um banco" * 100)
 
-    guardado = copia.restaurar(feita, banco, AGORA)
+    guardado = restauracao.restaurar(feita, banco, AGORA)
 
     assert notas(banco) == ["antiga"]
     assert guardado and guardado.read_bytes().startswith(b"isto nao")
@@ -119,7 +119,7 @@ def test_restaurar_recusa_arquivo_ruim(banco: Path, tmp_path: Path, conteudo: by
 
     for arquivo in (ruim, tmp_path / "nao-existe.db"):
         with pytest.raises(ErroDeNegocio):
-            copia.restaurar(arquivo, banco, AGORA)
+            restauracao.restaurar(arquivo, banco, AGORA)
 
     assert notas(banco) == ["antiga"]
     assert not list(tmp_path.glob("antes-da-restauracao-*"))
@@ -132,7 +132,7 @@ def test_restaurar_recusa_com_o_banco_em_uso(banco: Path, tmp_path: Path) -> Non
     with closing(sqlite3.connect(banco)) as aberta:
         aberta.execute("SELECT * FROM notas").fetchall()
         with pytest.raises(ErroDeNegocio, match="docker compose stop"):
-            copia.restaurar(feita, banco, AGORA)
+            restauracao.restaurar(feita, banco, AGORA)
 
     assert notas(banco) == ["antiga", "nova"]
     assert not list(tmp_path.glob("antes-da-restauracao-*"))
@@ -161,7 +161,7 @@ def test_restaurar_com_paginas_do_banco_estragadas(banco: Path, tmp_path: Path) 
     inteiro = banco.read_bytes()
     banco.write_bytes(inteiro[:100] + b"\xff" * (len(inteiro) - 100))
 
-    copia.restaurar(feita, banco, AGORA)
+    restauracao.restaurar(feita, banco, AGORA)
 
     assert notas(banco) == ["antiga"]
 
@@ -193,7 +193,7 @@ def test_o_laco_repete_a_copia(banco: Path, tmp_path: Path) -> None:
     momentos = (AGORA + timedelta(days=dia) for dia in count())
 
     async def esperar_tres() -> None:
-        async with copia.copias_diarias(banco, destino, lambda: next(momentos), intervalo=0.01):
+        async with agenda.copias_diarias(banco, destino, lambda: next(momentos), intervalo=0.01):
             async with asyncio.timeout(5):
                 while len(list(destino.glob("hf-*.db"))) < 3:
                     await asyncio.sleep(0.01)
@@ -227,7 +227,7 @@ def test_falha_na_copia_nao_derruba_o_site(
     def falhar(*_: object) -> None:
         raise OSError("disco cheio")
 
-    monkeypatch.setattr(copia, "copiar_se_preciso", falhar)
+    monkeypatch.setattr(agenda, "copiar_se_preciso", falhar)
 
     with TestClient(criar_app(config)) as cliente:
         assert cliente.get("/saude").status_code == 200
@@ -242,7 +242,7 @@ def test_banco_que_nao_e_sqlite_avisa_e_nao_copia(
     assert arquivo_sqlite("sqlite://") is None
 
     async def subir() -> None:
-        async with copia.copias_diarias(None, tmp_path / "copias"):
+        async with agenda.copias_diarias(None, tmp_path / "copias"):
             pass
 
     with caplog.at_level(logging.WARNING):

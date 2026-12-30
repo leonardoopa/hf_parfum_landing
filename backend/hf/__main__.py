@@ -13,8 +13,9 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from hf.config import Configuracao, ler_configuracao
 from hf.modelo.dados.base import arquivo_sqlite, criar_sessoes, migrar
+from hf.modelo.dados.copias.copia import copiar, limpar
+from hf.modelo.dados.copias.restauracao import restaurar
 from hf.modelo.dominio.erros import BancoIndisponivel, ErroDeNegocio
-from hf.modelo.servicos.copia import copiar, limpar, restaurar
 from hf.montagem import montar_servico_acesso
 
 BANCO_FECHADO = "Não foi possível abrir o banco de dados. Confira HF_BANCO."
