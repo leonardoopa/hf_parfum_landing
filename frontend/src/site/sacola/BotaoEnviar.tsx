@@ -3,6 +3,7 @@ import { linkWhatsapp, mensagemDoPedido } from "../../dominio/mensagem";
 import { registrar, type PedidoAberto } from "../../dominio/pedido";
 import { tipoDe, total, unidades } from "../../dominio/sacola";
 import { Botao } from "../../ui/Botao";
+import { IconeWhatsapp } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
 import { useSacola } from "./loja";
 
@@ -21,6 +22,7 @@ export function BotaoEnviar({ children, minimo = 1, motivo }: Props) {
   if (unidades(itens) < minimo) {
     return (
       <Botao href={undefined} aria-describedby={motivo}>
+        <IconeWhatsapp />
         {children}
       </Botao>
     );
@@ -43,6 +45,7 @@ export function BotaoEnviar({ children, minimo = 1, motivo }: Props) {
       rel="noopener"
       onClick={enviar}
     >
+      <IconeWhatsapp />
       {children}
     </Botao>
   );

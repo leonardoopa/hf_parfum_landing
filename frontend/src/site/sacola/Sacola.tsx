@@ -3,6 +3,8 @@ import { tipoDe, unidades } from "../../dominio/sacola";
 import { plural } from "../../dominio/texto";
 import type { Item } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
+import { BotaoFechar } from "../../ui/BotaoFechar";
+import { IconeSacola } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
 import { useRota } from "../rota";
 import { AvisoDaSacola } from "./AvisoDaSacola";
@@ -44,7 +46,11 @@ export function Sacola() {
         aria-haspopup="dialog"
         onClick={abrir}
       >
-        Sacola <span className="sacola-contador">{soma}</span>{" "}
+        <IconeSacola />
+        <span className="sacola-palavra">Sacola</span>{" "}
+        <span className={soma > 0 ? "sacola-contador sacola-contador-cheio" : "sacola-contador"}>
+          {soma}
+        </span>{" "}
         <span className="vh">{plural(soma, "unidade", "unidades")}</span>
       </Botao>
       <AvisoDaSacola aoVer={abrir} />
@@ -60,9 +66,7 @@ export function Sacola() {
           <h2 id="sacola-titulo" ref={titulo} tabIndex={-1}>
             Sacola
           </h2>
-          <Botao variante="contorno" onClick={() => painel.current?.close()}>
-            Fechar
-          </Botao>
+          <BotaoFechar aoFechar={() => painel.current?.close()} />
         </div>
         <div className="sacola-conteudo">
           <Retirados itens={retirados} />

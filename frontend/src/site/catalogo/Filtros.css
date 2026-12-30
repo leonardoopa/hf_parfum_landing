@@ -7,9 +7,9 @@
 .busca input {
   width: 100%;
   height: 60px;
-  padding: 0 8px 0 20px;
+  padding: 0 12px 0 24px;
   border: 1px solid var(--bd);
-  border-radius: 0;
+  border-radius: var(--toque);
   background: var(--s1);
   font-size: 20px;
   caret-color: var(--br);
@@ -40,14 +40,18 @@
 
 .filtro-genero {
   grid-column: 1 / -1;
+  justify-self: start;
 }
 
 .filtro-genero .segmento {
   min-width: 118px;
-  min-height: 48px;
 }
 
 @media (max-width: 760px) {
+  .filtro-genero {
+    justify-self: stretch;
+  }
+
   .filtro-genero .segmento {
     flex: 1 1 auto;
     min-width: 0;

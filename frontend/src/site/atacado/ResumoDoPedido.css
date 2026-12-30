@@ -157,8 +157,13 @@
     padding-bottom: calc(4px + env(safe-area-inset-bottom));
   }
 
+  /* sem o desenho, a frase ao lado cabe em 360 px */
   .pedido > .botao {
     padding-inline: 22px;
+  }
+
+  .pedido > .botao svg {
+    display: none;
   }
 
   .pedido-ligacoes {

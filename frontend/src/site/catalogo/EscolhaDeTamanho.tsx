@@ -3,6 +3,7 @@ import { reais } from "../../dominio/dinheiro";
 import { LIMITE_POR_ITEM, quantidade } from "../../dominio/sacola";
 import type { Ml, Perfume } from "../../dominio/tipos";
 import { Botao } from "../../ui/Botao";
+import { BotaoFechar } from "../../ui/BotaoFechar";
 import { Quantidade } from "../../ui/Quantidade";
 import { useCatalogo } from "../contexto";
 import { Frasco } from "../Frasco";
@@ -70,9 +71,7 @@ function Escolha({ perfume, dialogo }: DaEscolha) {
 
   return (
     <>
-      <Botao variante="contorno" className="escolha-fechar" onClick={fechar}>
-        Fechar
-      </Botao>
+      <BotaoFechar className="escolha-fechar" aoFechar={fechar} />
       <Frascos perfume={perfume} />
       <div className="escolha-info">
         <h2 id="escolha-titulo">
