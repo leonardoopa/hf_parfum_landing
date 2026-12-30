@@ -16,9 +16,7 @@ navegador network requests --clear >/dev/null
 enviar "Enviar pelo WhatsApp"
 esperar_texto "Pedido $codigo aberto no WhatsApp"
 
-tentativas=$(registros_de_pedido)
-igual "o envio tentou registrar e nenhuma tentativa passou" true \
-  "$(jq 'length > 0 and all(.error != null)' <<<"$tentativas")"
+esperar_recusa
 
 nao_contem "tela depois da falha" "$(texto_de 'dialog[open]')" "Erro"
 contem "sacola continua cheia" "$(texto_de 'dialog[open]')" "1 unidade"
