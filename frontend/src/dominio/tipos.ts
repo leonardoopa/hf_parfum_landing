@@ -2,11 +2,8 @@ export type Ml = 100 | 30;
 export type Genero = "m" | "f";
 export type Tipo = "varejo" | "atacado";
 
-/** Preço de varejo por unidade, em centavos. */
+/** Preço por unidade, em centavos. */
 export type Precos = Record<Ml, number>;
-
-/** Preço por unidade que vale para um pedido. O tamanho que falta é combinado na conversa. */
-export type Tabela = Partial<Precos>;
 
 export type Perfume = {
   codigo: string;
@@ -22,7 +19,7 @@ export type Catalogo = {
   minimo_atacado: number;
   originais: boolean;
   precos: Precos;
-  precos_atacado: Tabela;
+  precos_atacado: Precos;
   perfumes: Perfume[];
 };
 

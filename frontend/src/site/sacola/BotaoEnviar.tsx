@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { linkWhatsapp, mensagemDoPedido } from "../../dominio/mensagem";
 import { registrar, type PedidoAberto } from "../../dominio/pedido";
-import { tabelaDe, totalFechado, unidades } from "../../dominio/sacola";
+import { tabelaDe, total, unidades } from "../../dominio/sacola";
 import { Botao } from "../../ui/Botao";
 import { IconeWhatsapp } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
@@ -36,7 +36,7 @@ export function BotaoEnviar({ children, minimo = 1, motivo }: Props) {
     const pedido = pedidoAtual(tabela);
     evento.currentTarget.href = linkDe(pedido);
     marcarEnviado(pedido);
-    void registrar({ ...pedido, itens }, totalFechado(itens, tabela));
+    void registrar({ ...pedido, itens }, total(itens, tabela));
   };
   return (
     <Botao href={linkDe(pedidoAtual(tabela))} target="_blank" rel="noopener" onClick={enviar}>

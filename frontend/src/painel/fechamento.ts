@@ -1,15 +1,16 @@
-import { tipoDe, totalFechado } from "../dominio/sacola";
-import type { Item, Tabela, Tipo } from "../dominio/tipos";
+import { tipoDe, total } from "../dominio/sacola";
+import type { Item, Precos, Tipo } from "../dominio/tipos";
 import type { CatalogoDoPainel, Fechamento } from "./api";
 import { PRIMEIRO_DIA } from "./periodo";
 import { escreverValor, lerValor } from "./valor";
 
 const MINIMO_ATACADO = 10;
 
-export type Tabelas = Record<Tipo, Tabela>;
+export type Tabelas = Record<Tipo, Precos>;
 
 /** Enquanto a lista de perfumes não chega, não há o que sugerir. */
-export const SEM_PRECOS: Tabelas = { varejo: {}, atacado: {} };
+const ZERO: Precos = { 100: 0, 30: 0 };
+const SEM_PRECOS: Tabelas = { varejo: ZERO, atacado: ZERO };
 
 export function tabelasDe(catalogo: CatalogoDoPainel | null | undefined): Tabelas {
   return catalogo ? { varejo: catalogo.precos, atacado: catalogo.precos_atacado } : SEM_PRECOS;
@@ -30,9 +31,8 @@ export function tipoAtual({ tipo, itens }: Conferencia): Tipo {
   return tipo ?? tipoDe(itens, MINIMO_ATACADO);
 }
 
-/** Nulo quando falta o preço de algum tamanho: o valor é o combinado na conversa. */
 export function valorSugerido(conferencia: Conferencia, tabelas: Tabelas): number | null {
-  return totalFechado(conferencia.itens, tabelas[tipoAtual(conferencia)]) || null;
+  return total(conferencia.itens, tabelas[tipoAtual(conferencia)]) || null;
 }
 
 export function valorEscrito(conferencia: Conferencia, tabelas: Tabelas): string {

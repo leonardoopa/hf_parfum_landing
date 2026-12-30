@@ -16,6 +16,15 @@ import {
 
 afterEach(fecharPainel);
 
+test("pedido de atacado de antes do preço no site mostra as unidades", async () => {
+  abrirPainel("/painel/pedidos", { pedidos: [{ ...atacado, total: null, total_visto: null }] });
+
+  const antigo = await pedido("M3XQ");
+
+  expect(antigo.textContent).toContain("12 unidades");
+  expect(antigo.textContent).not.toContain("R$");
+});
+
 test("lista do mais novo para o mais antigo, com hora de São Paulo e tipo escrito", async () => {
   abrirPainel("/painel/pedidos", { pedidos: [varejo, atacado] });
 
@@ -25,9 +34,8 @@ test("lista do mais novo para o mais antigo, com hora de São Paulo e tipo escri
     "K7P2",
   ]);
   expect(primeiro.textContent).toContain("Atacado");
-  expect(primeiro.textContent).toContain("12 unidades");
+  expect(primeiro.textContent).toContain("R$ 518,80");
   expect(primeiro.textContent).toContain("Ontem, 23:05");
-  expect(primeiro.textContent).not.toContain("R$");
   const segundo = await pedido("K7P2");
   expect(segundo.textContent).toContain("Varejo");
   expect(segundo.textContent).toContain("R$ 240");

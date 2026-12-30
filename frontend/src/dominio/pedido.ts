@@ -1,4 +1,4 @@
-import type { Item, Tabela } from "./tipos";
+import type { Item, Precos } from "./tipos";
 
 export type PedidoAberto = {
   id: string;
@@ -16,7 +16,7 @@ export function novoCodigo(aleatorio: () => number = Math.random): string {
   return Array.from({ length: 4 }, () => LETRAS[Math.floor(aleatorio() * LETRAS.length)]).join("");
 }
 
-function assinaturaDe(itens: Item[], tabela: Tabela): string {
+function assinaturaDe(itens: Item[], tabela: Precos): string {
   const linhas = itens.map(({ codigo, ml, qtd }) => `${codigo}:${ml}:${qtd}`).sort();
   return `${linhas.join("|")}@${tabela[100]},${tabela[30]}`;
 }
@@ -24,7 +24,7 @@ function assinaturaDe(itens: Item[], tabela: Tabela): string {
 export function aindaVale(
   pedido: PedidoAberto,
   itens: Item[],
-  tabela: Tabela,
+  tabela: Precos,
   agora: number,
 ): boolean {
   const noPrazo = pedido.enviadoEm === null || agora - pedido.enviadoEm < VALIDADE;
@@ -43,7 +43,7 @@ export function novoId(): string {
 
 export function pedidoPara(
   itens: Item[],
-  tabela: Tabela,
+  tabela: Precos,
   anterior: PedidoAberto | null,
   agora: number,
 ): PedidoAberto {

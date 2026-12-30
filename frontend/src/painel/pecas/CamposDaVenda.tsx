@@ -46,12 +46,8 @@ export function ValorDaVenda({ dados, erros, mudar, tabelas }: Props & { tabelas
           Usar {reais(sugerido)}
         </button>
       )}
-      {tipoAtual(dados) === "atacado" && !erros.valor && (
-        <p>
-          {sugerido === null
-            ? "No atacado, digite o valor que vocês combinaram."
-            : "É o preço do site. Se combinaram outro valor, mude aqui."}
-        </p>
+      {tipoAtual(dados) === "atacado" && sugerido !== null && !erros.valor && (
+        <p>É o preço do site. Se combinaram outro valor, mude aqui.</p>
       )}
     </CampoValor>
   );

@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { catalogo } from "../testes/catalogo";
 import {
-  aCombinar,
   conferir,
   definir,
   faltam,
@@ -10,7 +9,6 @@ import {
   tabelaDe,
   tipoDe,
   total,
-  totalFechado,
   unidades,
 } from "./sacola";
 import type { Item } from "./tipos";
@@ -33,17 +31,13 @@ test("total e unidades", () => {
   expect(total(sacola, catalogo.precos)).toBe(31000);
 });
 
-test("a partir do mínimo vale a tabela de atacado, e o 30 mL fica a combinar", () => {
-  const dez = mudar(sacola, "HF05", 100, 7);
-  const so100 = definir(dez, "HF22", 30, 0);
+test("a partir do mínimo valem os preços de atacado", () => {
+  const nove = mudar(sacola, "HF05", 100, 6);
+  const dez = mudar(nove, "HF05", 100, 1);
 
-  expect(tabelaDe(sacola, catalogo)).toBe(catalogo.precos);
-  expect(totalFechado(sacola, catalogo.precos)).toBe(31000);
-  const atacado = tabelaDe(dez, catalogo);
-  expect(atacado).toBe(catalogo.precos_atacado);
-  expect([aCombinar(dez, atacado), total(dez, atacado)]).toEqual([[30], 53910]);
-  expect(totalFechado(dez, atacado)).toBeNull();
-  expect(totalFechado(so100, atacado)).toBe(53910);
+  expect(tabelaDe(nove, catalogo)).toBe(catalogo.precos);
+  expect(tabelaDe(dez, catalogo)).toBe(catalogo.precos_atacado);
+  expect(total(dez, catalogo.precos_atacado)).toBe(9 * 5990 + 3490);
 });
 
 test("9 é varejo, 10 é atacado, misturando perfumes e tamanhos", () => {
