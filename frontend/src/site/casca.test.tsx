@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import casca from "../../index.html?raw";
 import { reais } from "../dominio/dinheiro";
 import { catalogo } from "../testes/catalogo";
+import { ObservadorFalso } from "../testes/telaSimulada";
+import { App } from "./App";
 import { Cabecalho } from "./Cabecalho";
 import { ProvedorDoCatalogo } from "./contexto";
 
@@ -46,4 +48,34 @@ test("a casca tem as marcas que o servidor procura", () => {
   expect(casca).toContain('<a href="/" class="segmento" data-rota="/" aria-current="page">');
   expect(casca).toContain('<a href="/atacado" class="segmento" data-rota="/atacado">');
   expect(casca.match(/aria-current/g)).toHaveLength(1);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
+
+const NOMES = ["aria-label", "alt", "title", "placeholder"];
+
+/** O texto que se lê e o que o leitor de tela ouve. */
+const tudoQueSeDiz = (raiz: Element) =>
+  [
+    raiz.textContent,
+    ...[...raiz.querySelectorAll("*")].flatMap((el) => NOMES.map((nome) => el.getAttribute(nome))),
+  ].join(" ");
+
+test.each(["/", "/atacado"])("%s não diz original nem o número antigo de clientes", (caminho) => {
+  vi.stubGlobal("IntersectionObserver", ObservadorFalso);
+  window.history.replaceState(null, "", caminho);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  vi.stubGlobal("scrollTo", vi.fn());
+
+  const { container } = render(
+    <ProvedorDoCatalogo catalogo={catalogo}>
+      <App />
+    </ProvedorDoCatalogo>,
+  );
+
+  expect(tudoQueSeDiz(container)).not.toMatch(/origina|20 mil/i);
+  expect(casca).not.toMatch(/origina|20 mil/i);
 });

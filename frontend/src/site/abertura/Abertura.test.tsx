@@ -76,6 +76,7 @@ test("título, contagem e preços do catálogo, e o botão leva aos perfumes", (
   expect(
     screen.getByText("São 7 cheiros em frasco HF. 100 mL por R$ 135,50, 30 mL por R$ 60."),
   ).toBeTruthy();
+  expect(screen.getByText("+50 mil clientes atendidos.")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Ver os perfumes" }).getAttribute("href")).toBe(
     "#perfumes",
   );
@@ -93,7 +94,7 @@ test("a abertura estática do index.html é igual à da página", () => {
     ]);
 
   expect(pecas(secao)).toEqual(pecas(estatica));
-  expect(pecas(secao)).toHaveLength(3);
+  expect(pecas(secao)).toHaveLength(4);
 });
 
 test("mostra a imagem parada antes da cena e sem WebGL", async () => {
