@@ -71,7 +71,7 @@ test("cada linha mostra frasco do gênero, código, referência, tamanho e preç
   expect(linha.getByText("HF22")).toBeTruthy();
   expect(linha.getByText("Scandal")).toBeTruthy();
   expect(linha.getByText("30 mL")).toBeTruthy();
-  expect(linha.getByText("R$ 150")).toBeTruthy();
+  expect(linha.getByText("R$ 149,70")).toBeTruthy();
   const frasco = painel().getByRole("listitem").querySelector("img")!;
   expect(frasco.getAttribute("srcset")).toContain("frasco-branco");
 });
@@ -80,7 +80,7 @@ test("9 unidades mostra total e 'Falta 1'; com 10 vale o preço de atacado", asy
   await abrirCom([{ ...DE_100, qtd: 9 }]);
   const dialogo = screen.getByRole("dialog");
   expect(painel().getByText("Falta 1 para o preço de atacado.")).toBeTruthy();
-  expect(painel().getAllByText("R$ 1.170")).toHaveLength(2);
+  expect(painel().getAllByText("R$ 1.169,10")).toHaveLength(2);
 
   await userEvent.click(painel().getByRole("button", { name: "Aumentar HF05 de 100 mL" }));
 
@@ -88,7 +88,7 @@ test("9 unidades mostra total e 'Falta 1'; com 10 vale o preço de atacado", asy
     painel().getByText("Preço de atacado: 100 mL por R$ 59,90 e 30 mL por R$ 34,90."),
   ).toBeTruthy();
   expect(painel().getAllByText("R$ 599")).toHaveLength(2);
-  expect(dialogo.textContent).not.toContain("130");
+  expect(dialogo.textContent).not.toContain("129,90");
 });
 
 test("depois do envio a sacola continua, com 'Pedido K7P2 aberto no WhatsApp' e 'Esvaziar sacola'", async () => {
@@ -184,8 +184,8 @@ describe("na página de atacado", () => {
       </ProvedorDoCatalogo>,
     ).container;
   }
-  // 9 unidades de 100 mL: uma linha a R$ 130 cada, ou a R$ 59,90
-  const DE_VAREJO = /R\$ 1\.170/;
+  // 9 unidades de 100 mL: uma linha a R$ 129,90 cada, ou a R$ 59,90
+  const DE_VAREJO = /R\$ 1\.169,10/;
   const DE_ATACADO = /R\$ 539,10/;
   const enviar = () => painel().getByRole("link", { name: "Enviar pelo WhatsApp" });
 

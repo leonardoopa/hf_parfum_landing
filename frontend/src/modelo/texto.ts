@@ -17,7 +17,7 @@ export function situacaoDoAtacado(soma: number, minimo: number): string {
 /** O número não se separa da unidade nem do "R$" no fim da linha. */
 const inteiro = (medida: string) => medida.replaceAll(" ", "\u00a0");
 
-/** "100 mL por R$ 130 e 30 mL por R$ 50". */
+/** "100 mL por R$ 129,90 e 30 mL por R$ 49,90". */
 export function precosEscritos(tabela: Precos): string {
   return TAMANHOS.map((ml) => `${inteiro(`${ml} mL`)} por ${inteiro(reais(tabela[ml]))}`).join(
     " e ",

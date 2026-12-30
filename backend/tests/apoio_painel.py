@@ -24,7 +24,7 @@ def registrar(
     cliente: TestClient,
     *itens: dict[str, Any],
     codigo: str = "K7P2",
-    total: int | None = 26000,
+    total: int | None = 25980,
 ) -> int:
     """Registra um pedido pelo site e devolve o id dele no painel."""
     corpo = {
@@ -40,7 +40,7 @@ def registrar(
 def fechamento(**campos: Any) -> dict[str, Any]:
     return {
         "itens": [SAUVAGE],
-        "valor": 26000,
+        "valor": 25980,
         "data": dia_de_hoje().isoformat(),
         "tipo": "varejo",
         "observacao": "",

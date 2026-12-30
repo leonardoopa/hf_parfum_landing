@@ -25,7 +25,7 @@ def alteracao(**campos: Any) -> dict[str, Any]:
 def test_lista_no_formato_do_contrato(dono: TestClient) -> None:
     corpo = dono.get(ROTA).json()
 
-    assert corpo["precos"] == {"100": 13000, "30": 5000}
+    assert corpo["precos"] == {"100": 12990, "30": 4990}
     assert corpo["precos_atacado"] == {"100": 5990, "30": 3490}
     perfume = no_painel(dono, "HF05")
     assert perfume.pop("foto").startswith("/fotos/HF05-")
@@ -69,7 +69,7 @@ def test_preco_novo_vale_na_pagina_e_nao_muda_pedido_antigo(
     assert cliente.get("/api/catalogo").json()["precos"] == precos
     assert dono.get(ROTA).json()["precos"] == precos
     [antigo] = pedidos(dono)
-    assert (antigo["total"], antigo["itens"][0]["preco"]) == (26000, 13000)
+    assert (antigo["total"], antigo["itens"][0]["preco"]) == (25980, 12990)
 
 
 @pytest.mark.parametrize(
@@ -84,11 +84,11 @@ def test_preco_novo_vale_na_pagina_e_nao_muda_pedido_antigo(
     ],
 )
 def test_preco_invalido_diz_o_limite(dono: TestClient, campo: str, valor: Any) -> None:
-    resposta = dono.put("/api/painel/precos", json={"100": 13000, "30": 5000} | {campo: valor})
+    resposta = dono.put("/api/painel/precos", json={"100": 12990, "30": 4990} | {campo: valor})
 
     assert resposta.status_code == 422
     assert resposta.json() == {"erro": PRECO_RECUSADO, "campo": campo}
-    assert dono.get(ROTA).json()["precos"] == {"100": 13000, "30": 5000}
+    assert dono.get(ROTA).json()["precos"] == {"100": 12990, "30": 4990}
 
 
 def test_preco_que_falta(dono: TestClient) -> None:

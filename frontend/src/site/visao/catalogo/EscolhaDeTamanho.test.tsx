@@ -45,10 +45,10 @@ test("abre com 100 mL, uma unidade, o frasco e a inspiração", async () => {
 
   expect(tamanho(100).checked).toBe(true);
   expect(folha().getByRole("group", { name: "Tamanho" })).toBeTruthy();
-  expect(folha().getByRole("radio", { name: "30 mL R$ 50" })).toBeTruthy();
+  expect(folha().getByRole("radio", { name: "30 mL R$ 49,90" })).toBeTruthy();
   expect(folha().getByText("Sauvage Dior")).toBeTruthy();
   expect(folha().getByText("Fresco, versátil")).toBeTruthy();
-  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 130");
+  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 129,90");
   const diminuir = folha().getByRole<HTMLButtonElement>("button", { name: /^Diminuir/ });
   expect(diminuir.disabled).toBe(true);
 });
@@ -79,7 +79,7 @@ test("pôr 2 unidades de 30 mL: entra na sacola, o foco volta e o aviso diz", as
 
   await userEvent.click(tamanho(30));
   await aumentar(30);
-  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 100");
+  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 99,80");
   await userEvent.click(porNaSacola());
 
   expect(ler(localStorage).itens).toEqual([{ codigo: "HF05", ml: 30, qtd: 2 }]);
@@ -138,7 +138,7 @@ test("100 mL esgotado aparece escrito e o de 30 vem marcado", async () => {
     true,
   );
   expect(tamanho(30).checked).toBe(true);
-  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 50");
+  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 49,90");
 });
 
 test("os dois esgotados: o botão diz e não deixa pôr", async () => {
@@ -168,7 +168,7 @@ test("perto do limite, só entra o que cabe", async () => {
 
   await aumentar(100);
 
-  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 130");
+  expect(porNaSacola().textContent).toBe("Pôr na sacola, R$ 129,90");
   expect(folha().getByText("Cabe só mais 1: o limite é 999.")).toBeTruthy();
 });
 

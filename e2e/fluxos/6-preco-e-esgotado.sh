@@ -48,9 +48,9 @@ clicar button "Pôr na sacola, R\$ 135"
 clicar button "Sacola 1 unidade"
 contem "total com o preço novo" "$(texto_de 'dialog[open]')" "R\$ 135"
 
-mudar_preco_de_100 130
+mudar_preco_de_100 129,90
 marcar_esgotado false
 
 ver_hf22_na_pagina
-contem "preço de volta" "$(cartao)" "R\$ 130"
+contem "preço de volta" "$(cartao)" "R\$ 129,90"
 nao_contem "nada esgotado" "$(cartao)" "Esgotado"

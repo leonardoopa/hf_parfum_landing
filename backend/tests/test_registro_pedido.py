@@ -19,7 +19,7 @@ def corpo(*itens: dict[str, Any], **campos: Any) -> dict[str, Any]:
     return {
         "id": str(uuid.uuid4()),
         "codigo": "K7P2",
-        "total": 26000,
+        "total": 25980,
         "itens": list(itens) or [SAUVAGE],
     } | campos
 
@@ -68,9 +68,9 @@ def test_servidor_nao_confia_no_total(cliente: TestClient, sessao: Session) -> N
     cliente.post("/api/pedidos", json=corpo(*itens, total=100))
 
     [pedido] = pedidos(sessao)
-    assert (pedido.total, pedido.total_visto) == (31000, 100)
+    assert (pedido.total, pedido.total_visto) == (30970, 100)
     assert (pedido.tipo, pedido.estado) == ("varejo", "aguardando")
-    assert sorted(item.preco for item in pedido.itens) == [5000, 13000]
+    assert sorted(item.preco for item in pedido.itens) == [4990, 12990]
 
 
 def test_atacado_usa_os_precos_de_atacado(cliente: TestClient, sessao: Session) -> None:
@@ -81,7 +81,7 @@ def test_atacado_usa_os_precos_de_atacado(cliente: TestClient, sessao: Session) 
     [pedido] = pedidos(sessao)
     assert resposta.json() == {"codigo": "K7P2"}
     assert (pedido.tipo, pedido.total, pedido.total_visto) == ("atacado", 57400, 57400)
-    assert sorted(item.preco for item in pedido.itens) == [5000, 13000]
+    assert sorted(item.preco for item in pedido.itens) == [4990, 12990]
 
 
 def test_itens_iguais_somados(cliente: TestClient, sessao: Session) -> None:
@@ -128,8 +128,8 @@ def test_recusa_invalido(cliente: TestClient, sessao: Session, itens: list[dict[
         {"total": -1},
         {"total": 10**20},
         {"total": True},
-        {"total": "26000"},
-        {"total": 26000.0},
+        {"total": "25980"},
+        {"total": 25980.0},
     ],
 )
 def test_recusa_campo_fora_do_formato(cliente: TestClient, campos: dict[str, Any]) -> None:

@@ -149,8 +149,8 @@ test("o cartão tem um só botão, e mostra os dois tamanhos com preço", () => 
   expect(dentro.queryByRole("link")).toBeNull();
   const texto = cartao("HF05").textContent;
   expect(texto).toContain("Inspirado em Sauvage Dior");
-  expect(texto).toContain("100 mL R$ 130");
-  expect(texto).toContain("30 mL R$ 50");
+  expect(texto).toContain("100 mL R$ 129,90");
+  expect(texto).toContain("30 mL R$ 49,90");
   expect(dentro.getByText("Escolher tamanho")).toBeTruthy();
 });
 

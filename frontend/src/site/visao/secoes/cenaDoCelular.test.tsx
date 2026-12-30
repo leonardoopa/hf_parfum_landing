@@ -67,8 +67,8 @@ function conferirBusca() {
     "HF05",
     "Sauvage Dior",
     "Fresco, versátil",
-    "R$ 130",
-    "R$ 50",
+    "R$ 129,90",
+    "R$ 49,90",
     "HF06",
   ]);
 }
@@ -76,8 +76,8 @@ function conferirBusca() {
 function conferirComecoDaSacola() {
   expect(lido()).toEqual([
     "Sacola",
-    ...["HF05", "Sauvage Dior", "1 un.", "R$ 130"],
-    ...["Faltam 9 para o preço de atacado", "1 perfume", "R$ 130"],
+    ...["HF05", "Sauvage Dior", "1 un.", "R$ 129,90"],
+    ...["Faltam 9 para o preço de atacado", "1 perfume", "R$ 129,90"],
     "Enviar pelo WhatsApp",
   ]);
 }
@@ -85,16 +85,16 @@ function conferirComecoDaSacola() {
 function conferirFimDaSacola() {
   expect(lido()).toEqual([
     "Sacola",
-    ...["HF05", "Sauvage Dior", "2 un.", "R$ 260"],
-    ...["HF22", "Scandal", "1 un.", "R$ 50"],
-    ...["Faltam 7 para o preço de atacado", "3 perfumes", "R$ 310"],
+    ...["HF05", "Sauvage Dior", "2 un.", "R$ 259,80"],
+    ...["HF22", "Scandal", "1 un.", "R$ 49,90"],
+    ...["Faltam 7 para o preço de atacado", "3 perfumes", "R$ 309,70"],
     "Enviar pelo WhatsApp",
   ]);
 }
 
 function conferirConversa() {
   // o parágrafo tem trechos em negrito: na lista de folhas entram só eles
-  expect(lido()).toEqual(["100 mL", "30 mL", "Total: R$ 310", "Mensagem"]);
+  expect(lido()).toEqual(["100 mL", "30 mL", "Total: R$ 309,70", "Mensagem"]);
 }
 
 const PARADAS = [

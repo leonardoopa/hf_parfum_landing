@@ -57,7 +57,7 @@ esperar() { # o_que expressão_js
   navegador wait --fn "$2" >/dev/null || falhar "$1"
 }
 
-# O espaço que não quebra a linha, como o de "R$ 130", conta como espaço.
+# O espaço que não quebra a linha, como o de "R$ 129,90", conta como espaço.
 esperar_texto() {
   local trecho
   trecho=$(jq -n --arg trecho "$1" '$trecho')

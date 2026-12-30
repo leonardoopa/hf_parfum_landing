@@ -167,15 +167,15 @@
 
 .tela-item {
   display: grid;
-  grid-template-columns: calc(var(--miniatura, 7.4em) * 0.8) 1fr auto;
-  gap: 0.9em;
+  grid-template-columns: calc(var(--miniatura, 6.2em) * 0.8) 1fr auto;
+  gap: 0.7em;
   align-items: center;
   padding-block: 0.9em;
   border-top: 0.07em solid var(--ln);
 }
 
 .tela-item .tela-placa {
-  --altura: var(--miniatura, 7.4em);
+  --altura: var(--miniatura, 6.2em);
 }
 
 .tela-item .tela-codigo {
