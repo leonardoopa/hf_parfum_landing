@@ -1,28 +1,9 @@
 import { useEffect, useEffectEvent, useSyncExternalStore, type MouseEvent } from "react";
 import { criarOuvintes } from "../../modelo/ouvintes";
-
-export const TELAS = {
-  resumo: { nome: "Resumo", caminho: "/painel" },
-  pedidos: { nome: "Pedidos", caminho: "/painel/pedidos" },
-  vendas: { nome: "Vendas", caminho: "/painel/vendas" },
-  perfumes: { nome: "Perfumes", caminho: "/painel/perfumes" },
-  ajustes: { nome: "Ajustes", caminho: "/painel/ajustes" },
-} as const;
-
-export type Tela = keyof typeof TELAS;
-
-/** Pedidos em aberto, e a tela de vendas já com o formulário de nova venda. */
-export const PEDIDOS_AGUARDANDO = `${TELAS.pedidos.caminho}?estado=aguardando`;
-export const NOVA_VENDA = `${TELAS.vendas.caminho}?nova=1`;
+import { telaDe, type Tela } from "../modelo/telas";
 
 const { assinar, avisar } = criarOuvintes();
 window.addEventListener("popstate", avisar);
-
-function telaDe(caminho: string): Tela {
-  const semBarra = caminho.replace(/\/+$/, "");
-  const nomes = Object.keys(TELAS) as Tela[];
-  return nomes.find((nome) => TELAS[nome].caminho === semBarra) ?? "resumo";
-}
 
 export function useRota(): { tela: Tela; parametros: URLSearchParams } {
   const caminho = useSyncExternalStore(assinar, () => window.location.pathname);

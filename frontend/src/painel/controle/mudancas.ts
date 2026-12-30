@@ -2,10 +2,10 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../modelo/api";
 import type { Venda } from "../modelo/tipos";
-import { focarSeSolto } from "./foco";
-import { idDaVenda } from "../visao/pecas/LinhaDeVenda";
+import { focarSeSolto, idDaVenda } from "./foco";
 import { reaisNaFrase } from "../modelo/texto";
-import { cabeNoFiltro, dadosDe, type FiltroDeVendas, type useVendas } from "../modelo/vendas";
+import { cabeNoFiltro, dadosDe, type FiltroDeVendas } from "../modelo/vendas";
+import type { useVendas } from "./vendas";
 
 /** O que acabou de mudar. `voltar` devolve a venda como ela era, ou nada se ela não existia. */
 type Feito = { venda: Venda; texto: string; voltar: () => Promise<Venda | null> };

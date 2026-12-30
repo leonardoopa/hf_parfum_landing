@@ -3,7 +3,7 @@ import { Botao } from "../../../visao/Botao";
 import { Logo } from "../../../visao/Logo";
 import type { ErroDaApi } from "../../modelo/cliente";
 import { Falha } from "../pecas/Falha";
-import { useAcao } from "../../controle/requisicoes";
+import { useAcao } from "../../controle/acao";
 import { useSessao } from "../../controle/sessao";
 import "./Entrar.css";
 

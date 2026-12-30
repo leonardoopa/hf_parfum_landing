@@ -1,9 +1,8 @@
 import type { Genero, Perfume } from "../../modelo/tipos";
 import { api } from "./api";
 import { ErroDaApi } from "./cliente";
-import type { CatalogoDoPainel, PerfumeEditado, PerfumePainel, ErrosDe } from "./tipos";
+import type { PerfumeEditado, PerfumePainel, ErrosDe } from "./tipos";
 import type { Foto } from "./foto";
-import { useCarregamento } from "../controle/requisicoes";
 
 export const MAIOR_REF = 60;
 export const MAIORES_NOTAS = 80;
@@ -71,17 +70,8 @@ export async function gravarFoto(perfume: PerfumePainel, foto: Foto): Promise<Pe
 const porCodigo = (a: Perfume, b: Perfume) =>
   a.codigo.localeCompare(b.codigo, "pt-BR", { numeric: true });
 
-export function usePerfumes() {
-  const { dados, alterar, ...lista } = useCarregamento("perfumes", api.perfumes);
-  const mudarPerfumes = (mudar: (perfumes: PerfumePainel[]) => PerfumePainel[]) =>
-    alterar((atual: CatalogoDoPainel) => ({ ...atual, perfumes: mudar(atual.perfumes) }));
-  const sem = (perfumes: PerfumePainel[], codigo: string) =>
-    perfumes.filter((perfume) => perfume.codigo !== codigo);
-  return {
-    ...lista,
-    perfumes: dados?.perfumes,
-    colocar: (perfume: PerfumePainel) =>
-      mudarPerfumes((atuais) => [...sem(atuais, perfume.codigo), perfume].sort(porCodigo)),
-    tirar: (codigo: string) => mudarPerfumes((atuais) => sem(atuais, codigo)),
-  };
-}
+export const semPerfume = (perfumes: PerfumePainel[], codigo: string) =>
+  perfumes.filter((perfume) => perfume.codigo !== codigo);
+
+export const comPerfume = (perfumes: PerfumePainel[], perfume: PerfumePainel) =>
+  [...semPerfume(perfumes, perfume.codigo), perfume].sort(porCodigo);

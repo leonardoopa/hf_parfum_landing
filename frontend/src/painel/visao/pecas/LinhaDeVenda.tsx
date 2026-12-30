@@ -2,14 +2,13 @@ import { reais } from "../../../modelo/dinheiro";
 import { unidades } from "../../../modelo/sacola";
 import type { Venda } from "../../modelo/tipos";
 import { diaCurto, diaDe } from "../../modelo/periodo";
-import { useAcao } from "../../controle/requisicoes";
+import { idDaVenda } from "../../controle/foco";
+import { useAcao } from "../../controle/acao";
 import { contarUnidades, NOME_DO_CANAL, NOME_DO_TIPO } from "../../modelo/texto";
 import { Falha } from "./Falha";
 import { Itens } from "./Itens";
 import "./Linha.css";
 import "./LinhaDeVenda.css";
-
-export const idDaVenda = (id: number) => `venda-${id}`;
 
 type Props = {
   venda: Venda;

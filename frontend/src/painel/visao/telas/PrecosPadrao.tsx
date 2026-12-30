@@ -8,7 +8,7 @@ import type { ErrosDe } from "../../modelo/tipos";
 import { Aviso } from "../pecas/Aviso";
 import { CampoValor } from "../pecas/CampoValor";
 import { Falha } from "../pecas/Falha";
-import { useRascunho } from "../../modelo/rascunho";
+import { useRascunho } from "../../controle/rascunho";
 import { escreverValor, lerValor } from "../../modelo/valor";
 
 const TAMANHOS: Ml[] = [100, 30];

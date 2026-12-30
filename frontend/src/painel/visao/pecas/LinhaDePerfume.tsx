@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Ml } from "../../../modelo/tipos";
 import type { PerfumePainel } from "../../modelo/tipos";
 import { mudarEsgotado } from "../../modelo/perfumes";
-import { useAcao } from "../../controle/requisicoes";
+import { useAcao } from "../../controle/acao";
 import { Chave } from "./Chave";
 import { Falha } from "./Falha";
 import "./LinhaDePerfume.css";

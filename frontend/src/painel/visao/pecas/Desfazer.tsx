@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { useAcao } from "../../controle/requisicoes";
+import { useAcao } from "../../controle/acao";
 import "./Desfazer.css";
 
 const DURACAO = 8000;

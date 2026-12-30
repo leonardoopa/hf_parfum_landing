@@ -1,5 +1,5 @@
 import { Botao } from "../../../visao/Botao";
-import { useAcao } from "../../controle/requisicoes";
+import { useAcao } from "../../controle/acao";
 import { useSessao } from "../../controle/sessao";
 import { Falha } from "./Falha";
 

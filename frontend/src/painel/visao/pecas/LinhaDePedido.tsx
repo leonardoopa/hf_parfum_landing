@@ -3,13 +3,12 @@ import { unidades } from "../../../modelo/sacola";
 import { Botao } from "../../../visao/Botao";
 import type { Pedido } from "../../modelo/tipos";
 import { quando } from "../../modelo/periodo";
-import { useAcao } from "../../controle/requisicoes";
+import { idDoPedido } from "../../controle/foco";
+import { useAcao } from "../../controle/acao";
 import { avisoDeTotal, contarUnidades, NOME_DO_ESTADO, NOME_DO_TIPO } from "../../modelo/texto";
 import { Falha } from "./Falha";
 import { Itens } from "./Itens";
 import "./LinhaDePedido.css";
-
-export const idDoPedido = (id: number) => `pedido-${id}`;
 
 type Marcar = (pedido: Pedido) => Promise<void>;
 type Props = {

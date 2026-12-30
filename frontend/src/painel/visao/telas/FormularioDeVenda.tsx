@@ -9,8 +9,8 @@ import { Falha } from "../pecas/Falha";
 import { Folha } from "../pecas/Folha";
 import { Opcoes } from "../pecas/Opcoes";
 import { diaDe } from "../../modelo/periodo";
-import { useRascunho } from "../../modelo/rascunho";
-import { useCarregamento } from "../../controle/requisicoes";
+import { useRascunho } from "../../controle/rascunho";
+import { useCarregamento } from "../../controle/carregamento";
 import { NOME_DO_CANAL } from "../../modelo/texto";
 import {
   fecharLancamento,

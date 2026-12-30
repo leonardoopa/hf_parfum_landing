@@ -10,11 +10,11 @@ import { Opcoes } from "../pecas/Opcoes";
 import { Periodo } from "../pecas/Periodo";
 import { Topo } from "../pecas/Topo";
 import { periodoDe, porExtenso } from "../../modelo/periodo";
-import { useRascunho } from "../../modelo/rascunho";
-import { useAoVoltar } from "../../controle/requisicoes";
+import { useRascunho } from "../../controle/rascunho";
+import { useAoVoltar } from "../../controle/aba";
 import { mudarParametro, useNoHistorico, useRota } from "../../controle/rotas";
 import { NOME_DO_CANAL } from "../../modelo/texto";
-import { useVendas } from "../../modelo/vendas";
+import { useVendas } from "../../controle/vendas";
 import { FormularioDeVenda } from "./FormularioDeVenda";
 import "./Vendas.css";
 

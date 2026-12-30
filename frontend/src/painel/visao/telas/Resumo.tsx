@@ -7,8 +7,10 @@ import { Falha } from "../pecas/Falha";
 import { NovaVenda } from "../pecas/NovaVenda";
 import { Periodo } from "../pecas/Periodo";
 import { periodoDe, porExtenso } from "../../modelo/periodo";
-import { useAoVoltar, useCarregamento } from "../../controle/requisicoes";
-import { navegar, PEDIDOS_AGUARDANDO } from "../../controle/rotas";
+import { useAoVoltar } from "../../controle/aba";
+import { useCarregamento } from "../../controle/carregamento";
+import { navegar } from "../../controle/rotas";
+import { PEDIDOS_AGUARDANDO } from "../../modelo/telas";
 import { contar, contarUnidades, NOME_DO_CANAL, NOME_DO_TIPO } from "../../modelo/texto";
 import "./Resumo.css";
 

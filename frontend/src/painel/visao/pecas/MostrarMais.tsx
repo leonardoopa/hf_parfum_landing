@@ -1,5 +1,5 @@
 import { Botao } from "../../../visao/Botao";
-import { useAcao } from "../../controle/requisicoes";
+import { useAcao } from "../../controle/acao";
 import { Falha } from "./Falha";
 
 /** Só enquanto a lista na tela tiver mais páginas: ao sair, leva junto a falha da busca antiga. */

@@ -1,5 +1,6 @@
 import { Logo } from "../../../visao/Logo";
-import { navegar, TELAS, useRota, type Tela } from "../../controle/rotas";
+import { navegar, useRota } from "../../controle/rotas";
+import { TELAS, type Tela } from "../../modelo/telas";
 import { Icone } from "./Icone";
 import "./Navegacao.css";
 import { Sair } from "./Sair";

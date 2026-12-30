@@ -1,4 +1,4 @@
-import type { Tela } from "../../controle/rotas";
+import type { Tela } from "../../modelo/telas";
 
 const TRACOS: Record<Tela, string> = {
   resumo: "M4 20V11M10 20V4M16 20V14M22 20H2",

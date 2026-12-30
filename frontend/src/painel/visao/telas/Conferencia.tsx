@@ -14,7 +14,8 @@ import { EditorDeItens } from "../pecas/EditorDeItens";
 import { Falha } from "../pecas/Falha";
 import { Folha } from "../pecas/Folha";
 import { diaDe, quando } from "../../modelo/periodo";
-import { seConflito, useCarregamento } from "../../controle/requisicoes";
+import { seConflito } from "../../modelo/cliente";
+import { useCarregamento } from "../../controle/carregamento";
 import { avisoDeTotal } from "../../modelo/texto";
 import "./Conferencia.css";
 

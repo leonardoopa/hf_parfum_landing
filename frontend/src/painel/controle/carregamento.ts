@@ -1,7 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { comoErroDaApi, ErroDaApi } from "../modelo/cliente";
-
-const PARADA = { rodando: false, erro: null };
+import { comoErroDaApi, type ErroDaApi } from "../modelo/cliente";
 
 type Resultado<T> = { versao: string; chave: string; dados?: T; erro?: ErroDaApi };
 
@@ -59,47 +57,4 @@ export function useCarregamento<T>(chave: string, buscar: (naTela?: T) => Promis
       );
     },
   };
-}
-
-/** Quando a aba volta a aparecer: no celular, ela pode ter ficado horas parada. */
-export function useAoVoltar(acao: () => void) {
-  const agir = useEffectEvent(acao);
-  useEffect(() => {
-    const mudou = () => {
-      if (document.visibilityState === "visible") agir();
-    };
-    document.addEventListener("visibilitychange", mudou);
-    return () => document.removeEventListener("visibilitychange", mudou);
-  }, []);
-}
-
-/** Uma escrita por vez: diz se está rodando e guarda o erro da última. */
-export function useAcao<Args extends unknown[]>(acao: (...args: Args) => Promise<void>) {
-  const [estado, setEstado] = useState<{ rodando: boolean; erro: ErroDaApi | null }>(PARADA);
-
-  const rodar = (...args: Args) => {
-    setEstado({ rodando: true, erro: null });
-    return acao(...args).then(
-      () => setEstado(PARADA),
-      (falha: unknown) => setEstado({ rodando: false, erro: comoErroDaApi(falha) }),
-    );
-  };
-  const esquecerErro = () => setEstado((atual) => (atual.rodando ? atual : PARADA));
-  return { ...estado, rodar, esquecerErro };
-}
-
-/** Para `.catch`: 409 quer dizer que a tela está velha. O resto continua sendo erro. */
-export const seConflito = (aoConflito: () => void) => (erro: unknown) => {
-  if (!(erro instanceof ErroDaApi) || erro.status !== 409) throw erro;
-  aoConflito();
-};
-
-/** O valor depois que ele para de mudar, para não buscar a cada letra. */
-export function useAtrasado(valor: string, espera = 250): string {
-  const [parado, setParado] = useState(valor);
-  useEffect(() => {
-    const relogio = setTimeout(() => setParado(valor), espera);
-    return () => clearTimeout(relogio);
-  }, [valor, espera]);
-  return parado;
 }

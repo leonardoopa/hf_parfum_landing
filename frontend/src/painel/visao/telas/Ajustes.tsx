@@ -1,7 +1,8 @@
 import { api } from "../../modelo/api";
 import { Falha } from "../pecas/Falha";
 import { Sair } from "../pecas/Sair";
-import { useAoVoltar, useCarregamento } from "../../controle/requisicoes";
+import { useAoVoltar } from "../../controle/aba";
+import { useCarregamento } from "../../controle/carregamento";
 import "./Ajustes.css";
 import { PrecosPadrao } from "./PrecosPadrao";
 import { TrocarSenha } from "./TrocarSenha";

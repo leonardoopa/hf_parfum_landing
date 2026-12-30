@@ -1,5 +1,4 @@
 import type { Cursor, Lista } from "./tipos";
-import { useCarregamento } from "../controle/requisicoes";
 
 /** Como o servidor lista: `compara` deixa o mais novo primeiro. */
 export type Colecao<T, Filtro> = {
@@ -20,7 +19,7 @@ export function juntar<T extends { id: number }>(
 }
 
 /** A primeira página e as que faltarem para chegar ao último item que já estava na tela. */
-async function buscar<T extends { id: number }, Filtro>(
+export async function buscar<T extends { id: number }, Filtro>(
   { pagina, compara }: Colecao<T, Filtro>,
   filtro: Filtro,
   naTela?: Paginas<T, Filtro>,
@@ -35,25 +34,12 @@ async function buscar<T extends { id: number }, Filtro>(
   return { filtro, itens, proximo };
 }
 
-/** Lista do servidor, em páginas. Mudar o filtro recomeça da primeira. */
-export function useLista<T extends { id: number }, Filtro extends object>(
-  colecao: Colecao<T, Filtro>,
-  filtro: Filtro,
-) {
-  const chave = JSON.stringify(filtro);
-  const { dados, alterar, ...lista } = useCarregamento(chave, (naTela?: Paginas<T, Filtro>) =>
-    buscar(colecao, filtro, naTela),
-  );
-
-  const buscarMais = async () => {
-    const { itens, proximo } = await colecao.pagina(filtro, dados?.proximo);
-    alterar((atual) =>
-      JSON.stringify(atual.filtro) === chave
-        ? { ...atual, itens: juntar(atual.itens, itens, colecao.compara), proximo }
-        : atual,
-    );
-  };
-
-  const temMais = !lista.trocando && Boolean(dados?.proximo);
-  return { ...lista, itens: dados?.itens, temMais, buscarMais, alterar };
+/** A página seguinte entra no fim. Se o filtro já mudou, ela é de outra lista. */
+export function acrescentar<T extends { id: number }, Filtro>(
+  atual: Paginas<T, Filtro>,
+  seguinte: Paginas<T, Filtro>,
+  compara: (a: T, b: T) => number,
+): Paginas<T, Filtro> {
+  if (JSON.stringify(atual.filtro) !== JSON.stringify(seguinte.filtro)) return atual;
+  return { ...seguinte, itens: juntar(atual.itens, seguinte.itens, compara) };
 }

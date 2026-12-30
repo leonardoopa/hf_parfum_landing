@@ -20,7 +20,7 @@ import {
   MAIORES_NOTAS,
   type DadosDoPerfume,
 } from "../../modelo/perfumes";
-import { useRascunho } from "../../modelo/rascunho";
+import { useRascunho } from "../../controle/rascunho";
 
 const GENEROS: [Genero, string][] = [
   ["m", "Masculino"],

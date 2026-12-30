@@ -3,7 +3,8 @@ import { flushSync } from "react-dom";
 import { Botao } from "../../../visao/Botao";
 import { api } from "../../modelo/api";
 import type { PerfumePainel } from "../../modelo/tipos";
-import { seConflito, useAcao } from "../../controle/requisicoes";
+import { seConflito } from "../../modelo/cliente";
+import { useAcao } from "../../controle/acao";
 import "./ApagarPerfume.css";
 import { Falha } from "./Falha";
 

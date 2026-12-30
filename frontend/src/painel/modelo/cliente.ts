@@ -28,6 +28,12 @@ export function comoErroDaApi(erro: unknown): ErroDaApi {
   return new ErroDaApi(0, "Algo falhou nesta tela. Tente de novo.");
 }
 
+/** Para `.catch`: 409 quer dizer que a tela está velha. O resto continua sendo erro. */
+export const seConflito = (aoConflito: () => void) => (erro: unknown) => {
+  if (!(erro instanceof ErroDaApi) || erro.status !== 409) throw erro;
+  aoConflito();
+};
+
 async function erroDe(resposta: Response): Promise<ErroDaApi> {
   const corpo = (await resposta.json().catch(() => null)) as {
     erro?: string;

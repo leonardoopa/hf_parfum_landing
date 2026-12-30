@@ -2,10 +2,9 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../modelo/api";
 import type { Pedido, Venda } from "../modelo/tipos";
-import { focarSeSolto } from "./foco";
-import { idDoPedido } from "../visao/pecas/LinhaDePedido";
-import type { usePedidos } from "../modelo/pedidos";
-import { seConflito } from "./requisicoes";
+import { focarSeSolto, idDoPedido } from "./foco";
+import type { usePedidos } from "./pedidos";
+import { seConflito } from "../modelo/cliente";
 import { reaisNaFrase } from "../modelo/texto";
 
 const JA_VENDIDO = "Este pedido já foi marcado como vendido.";

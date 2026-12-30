@@ -7,7 +7,7 @@ import {
   type Atalho,
   type Periodo as Intervalo,
 } from "../../modelo/periodo";
-import { useAoVoltar } from "../../controle/requisicoes";
+import { useAoVoltar } from "../../controle/aba";
 import { Opcoes } from "./Opcoes";
 import "./Periodo.css";
 
