@@ -90,6 +90,15 @@ function comTodos<P extends Perfume>(
   });
 }
 
+/** "goodgirl" e "onemillion": o nome digitado sem espaço, com a mesma tolerância a erro. */
+function digitadosJuntos<P extends Perfume>(perfumes: P[], consulta: string): P[] {
+  const junto = consulta.replaceAll(" ", "");
+  if (junto.length < 6) return [];
+  const nome = ({ ref }: Perfume) => [palavras(ref).replaceAll(" ", "")];
+  const exatos = comTodos(perfumes, [junto], contem, nome);
+  return exatos.length ? exatos : comTodos(perfumes, [junto], parecida, nome);
+}
+
 function porTexto<P extends Perfume>(perfumes: P[], texto: string): P[] {
   // "hf 5" é um código, não duas palavras
   const consulta = palavras(texto).replace(/\bhf (?=\d)/g, "hf");
@@ -101,6 +110,8 @@ function porTexto<P extends Perfume>(perfumes: P[], texto: string): P[] {
   if (doCodigo.length || exatos.length) return [...new Set([...doCodigo, ...exatos])];
   const parecidos = comTodos(perfumes, termos, parecida);
   if (parecidos.length) return parecidos;
+  const juntos = digitadosJuntos(perfumes, consulta);
+  if (juntos.length) return juntos;
   // só no nome: nas características, "natura" acharia "noturno"
   return comTodos(perfumes, termos, parecidaDeLonge, ({ ref }) => palavras(ref).split(" "));
 }
