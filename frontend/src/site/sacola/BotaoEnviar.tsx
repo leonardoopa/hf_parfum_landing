@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { linkWhatsapp, mensagemDoPedido } from "../../dominio/mensagem";
 import { registrar, type PedidoAberto } from "../../dominio/pedido";
-import { tipoDe, total, unidades } from "../../dominio/sacola";
+import { tabelaDe, totalFechado, unidades } from "../../dominio/sacola";
 import { Botao } from "../../ui/Botao";
 import { IconeWhatsapp } from "../../ui/Icones";
 import { useCatalogo } from "../contexto";
@@ -28,23 +28,18 @@ export function BotaoEnviar({ children, minimo = 1, motivo }: Props) {
     );
   }
 
+  const tabela = tabelaDe(itens, catalogo);
   const linkDe = ({ codigo }: PedidoAberto) =>
     linkWhatsapp(catalogo.whatsapp, mensagemDoPedido(itens, catalogo, codigo));
   const enviar = (evento: MouseEvent<HTMLAnchorElement>) => {
     // com a página aberta há mais de 24 h, o pedido da tela venceu: o link muda antes de abrir
-    const pedido = pedidoAtual(catalogo.precos);
+    const pedido = pedidoAtual(tabela);
     evento.currentTarget.href = linkDe(pedido);
-    const varejo = tipoDe(itens, catalogo.minimo_atacado) === "varejo";
     marcarEnviado(pedido);
-    void registrar({ ...pedido, itens }, varejo ? total(itens, catalogo.precos) : null);
+    void registrar({ ...pedido, itens }, totalFechado(itens, tabela));
   };
   return (
-    <Botao
-      href={linkDe(pedidoAtual(catalogo.precos))}
-      target="_blank"
-      rel="noopener"
-      onClick={enviar}
-    >
+    <Botao href={linkDe(pedidoAtual(tabela))} target="_blank" rel="noopener" onClick={enviar}>
       <IconeWhatsapp />
       {children}
     </Botao>

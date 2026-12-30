@@ -40,6 +40,10 @@
   font-size: 20px;
 }
 
+.chamada-texto .preco-atacado {
+  color: var(--tx);
+}
+
 .chamada-texto .chamada-destaque {
   max-width: 18em;
   margin-block: 20px 34px;
@@ -135,5 +139,12 @@
   .chamada-frascos img + img {
     width: min(46%, 256px);
     margin-left: -4%;
+  }
+}
+
+@media (max-width: 380px) {
+  /* o botão termina antes dos balões */
+  .chamada-texto .botao {
+    padding-inline: 16px;
   }
 }

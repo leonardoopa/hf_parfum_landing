@@ -31,6 +31,7 @@ def test_catalogo_inicial(cliente: TestClient) -> None:
     c = _catalogo(cliente)
 
     assert len(c["perfumes"]) == 52 and c["precos"] == {"100": 13000, "30": 5000}
+    assert c["precos_atacado"] == {"100": 5990}
     assert (c["whatsapp"], c["minimo_atacado"], c["originais"]) == ("5581999030349", 10, True)
     assert [p["genero"] for p in c["perfumes"]].count("m") == 29
     hf05 = next(p for p in c["perfumes"] if p["codigo"] == "HF05")

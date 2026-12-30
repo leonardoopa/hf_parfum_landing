@@ -13,7 +13,8 @@ function trocar(banco: Banco, codigo: string, mudanca: Partial<PerfumePainel>) {
   return ok(achar(banco, codigo));
 }
 
-const listar: Rota = (banco) => ok({ precos: banco.precos, perfumes: banco.perfumes });
+const listar: Rota = ({ precos, precos_atacado, perfumes }) =>
+  ok({ precos, precos_atacado, perfumes });
 
 const incluir: Rota = (banco, { corpo }) => {
   const novo = corpo as NovoPerfume;

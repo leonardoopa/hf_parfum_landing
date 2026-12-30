@@ -135,13 +135,18 @@ export function TelaSacola({ exemplo, catalogo }: { exemplo: Exemplo; catalogo: 
   );
 }
 
+/** Como o WhatsApp mostra o texto: em negrito o que está entre asteriscos. */
+function comNegrito(texto: string): ReactNode[] {
+  return texto.split("*").map((parte, i) => (i % 2 ? <b key={i}>{parte}</b> : parte));
+}
+
 export function TelaConversa({ exemplo }: { exemplo: Exemplo }) {
   return (
     <Tela nome="conversa" descricao={`Exemplo de mensagem enviada: ${exemplo.mensagem}`}>
       <div className="tela-topo">
         <Logo variante="cabecalho" />
       </div>
-      <p className="tela-mensagem tela-solta">{exemplo.mensagem}</p>
+      <p className="tela-mensagem tela-solta">{comNegrito(exemplo.mensagem)}</p>
       <div className="tela-escrever">Mensagem</div>
     </Tela>
   );

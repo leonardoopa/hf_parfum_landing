@@ -37,6 +37,11 @@ html:has(.atacado) {
   font-size: 16px;
 }
 
+.atacado-topo .preco-atacado {
+  margin-block: 20px 16px;
+  color: var(--tx);
+}
+
 .atacado-lista h2 {
   margin-bottom: 8px;
   font-size: 30px;
@@ -144,5 +149,25 @@ html:has(.atacado) {
 
   .atacado-filtros {
     margin-bottom: 4px;
+  }
+}
+
+/* celular baixo: o filtro fica acima dos balões já na primeira tela */
+@media (max-width: 760px) and (max-height: 700px) {
+  .atacado {
+    padding-top: 14px;
+  }
+
+  .atacado-topo {
+    gap: 4px;
+    padding-bottom: 12px;
+  }
+
+  .atacado-topo .preco-atacado {
+    margin-block: 10px 8px;
+  }
+
+  .atacado-filtros {
+    gap: 12px;
   }
 }

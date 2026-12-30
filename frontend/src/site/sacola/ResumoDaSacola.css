@@ -10,6 +10,7 @@
 
 .resumo-total {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 16px;
@@ -17,14 +18,17 @@
 }
 
 .resumo-total b {
+  color: var(--br);
   font-size: 34px;
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
-.resumo-preco {
-  color: var(--br);
+/* com um tamanho a combinar o total é mais comprido, e ainda cabe ao lado das unidades */
+.resumo-total .resumo-parcial {
+  font-size: 24px;
 }
 
 .resumo > .botao {

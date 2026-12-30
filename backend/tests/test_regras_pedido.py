@@ -7,7 +7,7 @@ from hf.dominio.pedidos import (
     montar_pedido,
     somar_iguais,
     tipo_de,
-    total_varejo,
+    total_de,
 )
 
 PRECOS = {100: 12000, 30: 5000}
@@ -28,7 +28,8 @@ def test_tipo(qtds: list[int], tipo: str) -> None:
 def test_total() -> None:
     itens = [Item("HF05", 100, 2), Item("HF22", 30, 1)]
 
-    assert total_varejo(itens, PRECOS) == 29000
+    assert total_de(itens, PRECOS) == 29000
+    assert total_de(itens, {100: 5990}) is None
 
 
 def test_soma_so_o_mesmo_perfume_no_mesmo_tamanho() -> None:

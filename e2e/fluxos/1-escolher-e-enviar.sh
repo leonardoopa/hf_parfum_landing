@@ -29,12 +29,18 @@ clicar button "Sacola 2 unidades"
 
 mensagem=$(mensagem_de "$(atributo_de link "Enviar pelo WhatsApp" href)")
 codigo=$(codigo_de "$mensagem")
-igual "mensagem do pedido" "Oi, HF! Quero fazer este pedido:
+igual "mensagem do pedido" "Olá, HF Parfum! Quero fazer este pedido:
 
-HF05 (ref. Sauvage Dior), 100 mL: 1
-HF22 (ref. Scandal), 30 mL: 1
+*100 mL* (R\$ 130 cada)
+1x HF05, ref. Sauvage Dior
 
-Total: R\$ 180
+*30 mL* (R\$ 50 cada)
+1x HF22, ref. Scandal
+
+*Total: R\$ 180* (2 unidades)
+
+Como combinamos o pagamento e a entrega?
+
 Pedido $codigo" "$mensagem"
 
 enviar "Enviar pelo WhatsApp"

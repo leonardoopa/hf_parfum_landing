@@ -7,7 +7,13 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringCo
 from hf.api.esquemas.catalogo import PerfumeResposta
 from hf.api.esquemas.pedidos import Mililitros
 from hf.api.esquemas.texto import gravavel, recusa, so_visiveis
-from hf.dominio.catalogo import DadosDoPerfume, Genero, PerfumeNoPainel, Precos
+from hf.dominio.catalogo import (
+    PRECOS_DO_ATACADO,
+    DadosDoPerfume,
+    Genero,
+    PerfumeNoPainel,
+    Precos,
+)
 
 PRECO_MINIMO = 100
 PRECO_MAXIMO = 10_000_000
@@ -104,9 +110,10 @@ class PerfumePainelResposta(PerfumeResposta):
 
 class PerfumesDoPainel(BaseModel):
     precos: dict[int, int]
+    precos_atacado: dict[int, int]
     perfumes: list[PerfumePainelResposta]
 
     @classmethod
     def de(cls, precos: Precos, itens: list[PerfumeNoPainel]) -> Self:
         perfumes = [PerfumePainelResposta.do_painel(item) for item in itens]
-        return cls(precos=precos, perfumes=perfumes)
+        return cls(precos=precos, precos_atacado=PRECOS_DO_ATACADO, perfumes=perfumes)

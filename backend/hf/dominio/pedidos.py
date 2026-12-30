@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Literal
 
-from hf.dominio.catalogo import MINIMO_ATACADO, Precos
+from hf.dominio.catalogo import MINIMO_ATACADO, PRECOS_DO_ATACADO, Precos
 from hf.dominio.erros import ErroDeNegocio
 
 Tipo = Literal["varejo", "atacado"]
@@ -99,19 +99,22 @@ def tipo_de(itens: Sequence[Item]) -> Tipo:
     return "atacado" if sum(item.qtd for item in itens) >= MINIMO_ATACADO else "varejo"
 
 
-def total_varejo(itens: Sequence[Item], precos: Precos) -> int:
-    return sum(precos[item.ml] * item.qtd for item in itens)
+def total_de(itens: Sequence[Item], tabela: Precos) -> int | None:
+    """Nulo quando algum tamanho está fora da tabela: o valor dele é combinado na conversa."""
+    if any(item.ml not in tabela for item in itens):
+        return None
+    return sum(tabela[item.ml] * item.qtd for item in itens)
 
 
 def montar_pedido(entrada: EntradaPedido, precos: Precos) -> NovoPedido:
-    """O total é calculado aqui. No atacado o preço é combinado na conversa."""
+    """O total é calculado aqui, pela tabela do tipo do pedido."""
     itens = juntar_itens(entrada.itens)
     tipo = tipo_de(itens)
     return NovoPedido(
         uid=entrada.uid,
         codigo=entrada.codigo,
         tipo=tipo,
-        total=total_varejo(itens, precos) if tipo == "varejo" else None,
+        total=total_de(itens, PRECOS_DO_ATACADO if tipo == "atacado" else precos),
         total_visto=entrada.total_visto,
         itens=itens,
         precos=precos,
