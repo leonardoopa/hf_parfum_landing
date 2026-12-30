@@ -1,6 +1,6 @@
-import { unidades } from "../dominio/sacola";
-import type { Tipo } from "../dominio/tipos";
-import type { Canal, Fechamento, Pedido, Resumo, Venda } from "../painel/api";
+import { unidades } from "../modelo/sacola";
+import type { Tipo } from "../modelo/tipos";
+import type { Canal, Fechamento, Pedido, Resumo, Venda } from "../painel/modelo/api";
 import {
   erro,
   ok,

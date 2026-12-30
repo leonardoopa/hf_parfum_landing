@@ -1,4 +1,4 @@
-import type { NovaVenda, Pedido, Venda, VendaEditada } from "../painel/api";
+import type { NovaVenda, Pedido, Venda, VendaEditada } from "../painel/modelo/api";
 import {
   erro,
   ok,

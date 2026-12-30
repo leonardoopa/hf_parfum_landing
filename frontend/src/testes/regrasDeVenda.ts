@@ -1,7 +1,7 @@
-import { LIMITE_POR_ITEM } from "../dominio/sacola";
-import type { Item } from "../dominio/tipos";
-import type { Fechamento } from "../painel/api";
-import { diaDe, PRIMEIRO_DIA } from "../painel/periodo";
+import { LIMITE_POR_ITEM } from "../modelo/sacola";
+import type { Item } from "../modelo/tipos";
+import type { Fechamento } from "../painel/modelo/api";
+import { diaDe, PRIMEIRO_DIA } from "../painel/modelo/periodo";
 import { erro, type Banco, type Resposta } from "./bancoFalso";
 
 const DIA = /^\d{4}-\d{2}-\d{2}$/;

@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 
 const LIMITE = 200 * 1024;
 const ENTRADA = "index.html";
-const CENA_3D = "src/site/abertura/cena/iniciar.ts";
+const CENA_3D = "src/site/visao/abertura/cena/iniciar.ts";
 
 const manifesto = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8"));
 for (const chave of [ENTRADA, CENA_3D]) {

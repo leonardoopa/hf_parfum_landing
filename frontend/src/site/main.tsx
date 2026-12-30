@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { lerCatalogo } from "../dominio/catalogo";
+import { lerCatalogo } from "../modelo/catalogo";
 import "../estilo/base.css";
-import { App } from "./App";
-import { ProvedorDoCatalogo } from "./contexto";
+import { App } from "./visao/App";
+import { ProvedorDoCatalogo } from "./controle/contexto";
 
 const raiz = createRoot(document.getElementById("root")!);
 

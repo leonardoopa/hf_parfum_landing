@@ -1,7 +1,7 @@
 import { configure, render } from "@testing-library/react";
 import { vi } from "vitest";
-import { App } from "../painel/App";
-import { ProvedorDaSessao } from "../painel/sessao";
+import { App } from "../painel/visao/App";
+import { ProvedorDaSessao } from "../painel/controle/sessao";
 import { criarApiFalsa, type ApiFalsa } from "./apiFalsa";
 import type { Banco } from "./bancoFalso";
 import "./dialogo";

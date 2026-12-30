@@ -14,7 +14,7 @@ VALOR = re.compile(
 
 
 def reais(centavos: int) -> str:
-    """Como `reais` em frontend/src/dominio/dinheiro.ts: sem casas quando os centavos são zero."""
+    """Como `reais` em frontend/src/modelo/dinheiro.ts: sem casas quando os centavos são zero."""
     inteiros, resto = divmod(centavos, 100)
     valor = f"{inteiros:,}".replace(",", ".")
     return f"R$ {valor},{resto:02}" if resto else f"R$ {valor}"

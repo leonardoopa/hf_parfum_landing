@@ -1,6 +1,6 @@
-import { tipoDe, total } from "../dominio/sacola";
-import type { Item, Precos } from "../dominio/tipos";
-import type { Pedido, Venda } from "../painel/api";
+import { tipoDe, total } from "../modelo/sacola";
+import type { Item, Precos } from "../modelo/tipos";
+import type { Pedido, Venda } from "../painel/modelo/api";
 import { perfumes } from "./catalogo";
 
 export const PRECOS: Precos = { 100: 12000, 30: 5000 };
