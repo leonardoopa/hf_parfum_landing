@@ -1,12 +1,7 @@
 import type { Genero, Perfume } from "../../modelo/tipos";
-import {
-  api,
-  ErroDaApi,
-  type CatalogoDoPainel,
-  type PerfumeEditado,
-  type PerfumePainel,
-} from "./api";
-import type { ErrosDe } from "../controle/formulario";
+import { api } from "./api";
+import { ErroDaApi } from "./cliente";
+import type { CatalogoDoPainel, PerfumeEditado, PerfumePainel, ErrosDe } from "./tipos";
 import type { Foto } from "./foto";
 import { useCarregamento } from "../controle/requisicoes";
 

@@ -1,4 +1,4 @@
-import type { Cursor, Lista } from "./api";
+import type { Cursor, Lista } from "./tipos";
 import { useCarregamento } from "../controle/requisicoes";
 
 /** Como o servidor lista: `compara` deixa o mais novo primeiro. */

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { reais } from "../../../modelo/dinheiro";
-import { api, type Resumo as Numeros } from "../../modelo/api";
+import { api } from "../../modelo/api";
+import type { Resumo as Numeros } from "../../modelo/tipos";
 import { Barras } from "../pecas/Barras";
 import { Falha } from "../pecas/Falha";
 import { NovaVenda } from "../pecas/NovaVenda";

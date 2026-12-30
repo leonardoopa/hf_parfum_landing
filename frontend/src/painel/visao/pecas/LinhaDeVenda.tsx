@@ -1,6 +1,6 @@
 import { reais } from "../../../modelo/dinheiro";
 import { unidades } from "../../../modelo/sacola";
-import type { Venda } from "../../modelo/api";
+import type { Venda } from "../../modelo/tipos";
 import { diaCurto, diaDe } from "../../modelo/periodo";
 import { useAcao } from "../../controle/requisicoes";
 import { contarUnidades, NOME_DO_CANAL, NOME_DO_TIPO } from "../../modelo/texto";

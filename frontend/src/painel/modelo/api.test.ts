@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { api, ErroDaApi, quandoSessaoVencer } from "./api";
+import { api } from "./api";
+import { ErroDaApi, quandoSessaoVencer } from "./cliente";
 
 const rede = vi.fn<typeof fetch>();
 const responder = (status: number, corpo?: string) =>

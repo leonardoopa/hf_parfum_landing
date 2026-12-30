@@ -1,8 +1,7 @@
 import { useEffect, useId, useState } from "react";
-import type { ErroDaApi } from "../modelo/api";
+import type { ErroDaApi } from "../modelo/cliente";
+import type { ErrosDe } from "../modelo/tipos";
 import { useAcao } from "./requisicoes";
-
-export type ErrosDe<Dados> = Partial<Record<keyof Dados, string>>;
 
 /** O campo com erro, ou a primeira opção do grupo com erro. */
 const COM_ERRO = '[aria-invalid="true"], [data-erro] button';

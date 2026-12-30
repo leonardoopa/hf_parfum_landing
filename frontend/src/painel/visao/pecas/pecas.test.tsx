@@ -4,7 +4,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Item } from "../../../modelo/tipos";
 import { perfumes } from "../../../testes/catalogo";
-import { ErroDaApi } from "../../modelo/api";
+import { ErroDaApi } from "../../modelo/cliente";
 import { CampoValor } from "./CampoValor";
 import { Desfazer } from "./Desfazer";
 import { EditorDeItens } from "./EditorDeItens";

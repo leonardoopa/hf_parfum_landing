@@ -1,6 +1,6 @@
 import { tipoDe, total } from "../../modelo/sacola";
 import type { Item, Precos, Tipo } from "../../modelo/tipos";
-import type { CatalogoDoPainel, Fechamento } from "./api";
+import type { CatalogoDoPainel, Fechamento } from "./tipos";
 import { PRIMEIRO_DIA } from "./periodo";
 import { escreverValor, lerValor } from "./valor";
 

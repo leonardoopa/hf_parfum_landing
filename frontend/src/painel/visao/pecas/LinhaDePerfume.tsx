@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Ml } from "../../../modelo/tipos";
-import type { PerfumePainel } from "../../modelo/api";
+import type { PerfumePainel } from "../../modelo/tipos";
 import { mudarEsgotado } from "../../modelo/perfumes";
 import { useAcao } from "../../controle/requisicoes";
 import { Chave } from "./Chave";

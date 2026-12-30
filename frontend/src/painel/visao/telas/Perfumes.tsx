@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { filtrar } from "../../../modelo/busca";
 import { Botao } from "../../../visao/Botao";
-import type { PerfumePainel } from "../../modelo/api";
+import type { PerfumePainel } from "../../modelo/tipos";
 import { Aviso } from "../pecas/Aviso";
 import { Falha } from "../pecas/Falha";
 import { LinhaDePerfume } from "../pecas/LinhaDePerfume";

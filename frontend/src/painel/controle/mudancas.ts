@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { api, type Venda } from "../modelo/api";
+import { api } from "../modelo/api";
+import type { Venda } from "../modelo/tipos";
 import { focarSeSolto } from "./foco";
 import { idDaVenda } from "../visao/pecas/LinhaDeVenda";
 import { reaisNaFrase } from "../modelo/texto";

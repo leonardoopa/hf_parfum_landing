@@ -1,5 +1,5 @@
 import type { Precos } from "../modelo/tipos";
-import type { NovoPerfume, PerfumeEditado, PerfumePainel } from "../painel/modelo/api";
+import type { NovoPerfume, PerfumeEditado, PerfumePainel } from "../painel/modelo/tipos";
 import { erro, ok, vazio, type Banco, type Rota, type Rotas } from "./bancoFalso";
 
 const NAO_E_FOTO = "Envie uma foto em JPEG, PNG ou WebP.";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ItemComRef } from "../../modelo/api";
+import type { ItemComRef } from "../../modelo/tipos";
 import { contar } from "../../modelo/texto";
 import "./Itens.css";
 

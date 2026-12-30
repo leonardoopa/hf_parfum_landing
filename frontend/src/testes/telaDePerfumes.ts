@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import type { PerfumePainel } from "../painel/modelo/api";
+import type { PerfumePainel } from "../painel/modelo/tipos";
 import type { ApiFalsa } from "./apiFalsa";
 import { perfumes } from "./catalogo";
 import { abrirPainel } from "./painel";

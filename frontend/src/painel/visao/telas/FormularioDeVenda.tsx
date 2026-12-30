@@ -1,5 +1,6 @@
 import { Botao } from "../../../visao/Botao";
-import { api, type Canal, type Venda, type VendaEditada } from "../../modelo/api";
+import { api } from "../../modelo/api";
+import type { Canal, Venda, VendaEditada } from "../../modelo/tipos";
 import { tabelasDe } from "../../modelo/fechamento";
 import { useFormulario } from "../../controle/formulario";
 import { Observacao, TipoEData, ValorDaVenda } from "../pecas/CamposDaVenda";

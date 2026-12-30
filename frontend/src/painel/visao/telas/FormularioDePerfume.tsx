@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Genero } from "../../../modelo/tipos";
 import { Botao } from "../../../visao/Botao";
-import type { PerfumePainel } from "../../modelo/api";
+import type { PerfumePainel } from "../../modelo/tipos";
 import { useFormulario } from "../../controle/formulario";
 import type { Foto } from "../../modelo/foto";
 import { ApagarPerfume } from "../pecas/ApagarPerfume";

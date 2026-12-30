@@ -8,7 +8,7 @@ import { abrirPainel, fecharPainel } from "../../../testes/painel";
 import { SENHA } from "../../../testes/rotasFalsas";
 import { botao, campo, dialogo, digitar, semFormulario, tocar } from "../../../testes/tela";
 import { linha, naLinha, valores } from "../../../testes/telaDeVendas";
-import type { NovaVenda } from "../../modelo/api";
+import type { NovaVenda } from "../../modelo/tipos";
 
 afterEach(fecharPainel);
 

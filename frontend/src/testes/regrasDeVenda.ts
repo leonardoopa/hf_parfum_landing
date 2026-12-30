@@ -1,6 +1,6 @@
 import { LIMITE_POR_ITEM } from "../modelo/sacola";
 import type { Item } from "../modelo/tipos";
-import type { Fechamento } from "../painel/modelo/api";
+import type { Fechamento } from "../painel/modelo/tipos";
 import { diaDe, PRIMEIRO_DIA } from "../painel/modelo/periodo";
 import { erro, type Banco, type Resposta } from "./bancoFalso";
 

@@ -1,4 +1,5 @@
-import { api, type EstadoDoPedido, type Pedido } from "./api";
+import { api } from "./api";
+import type { EstadoDoPedido, Pedido } from "./tipos";
 import { juntar, useLista, type Colecao } from "./lista";
 
 type Filtro = { estado: EstadoDoPedido | null; busca: string };

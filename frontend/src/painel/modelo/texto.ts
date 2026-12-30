@@ -1,6 +1,6 @@
 import { reais } from "../../modelo/dinheiro";
 import type { Tipo } from "../../modelo/tipos";
-import type { Canal, EstadoDoPedido, Pedido } from "./api";
+import type { Canal, EstadoDoPedido, Pedido } from "./tipos";
 
 export const NOME_DO_CANAL: Record<Canal, string> = {
   site: "Site",

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Botao } from "../../../visao/Botao";
 import { Logo } from "../../../visao/Logo";
-import type { ErroDaApi } from "../../modelo/api";
+import type { ErroDaApi } from "../../modelo/cliente";
 import { Falha } from "../pecas/Falha";
 import { useAcao } from "../../controle/requisicoes";
 import { useSessao } from "../../controle/sessao";

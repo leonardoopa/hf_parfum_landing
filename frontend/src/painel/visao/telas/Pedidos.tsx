@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Botao } from "../../../visao/Botao";
-import type { EstadoDoPedido } from "../../modelo/api";
+import type { EstadoDoPedido } from "../../modelo/tipos";
 import { useMarcacao } from "../../controle/marcacao";
 import { Desfazer } from "../pecas/Desfazer";
 import { Falha } from "../pecas/Falha";

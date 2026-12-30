@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, quandoSessaoVencer, type ErroDaApi } from "../modelo/api";
+import { api } from "../modelo/api";
+import { quandoSessaoVencer, type ErroDaApi } from "../modelo/cliente";
 import { descartarRascunhos } from "../modelo/rascunho";
 
 /** "vencida" é a sessão que acabou com o painel aberto: as telas esperam a nova entrada. */

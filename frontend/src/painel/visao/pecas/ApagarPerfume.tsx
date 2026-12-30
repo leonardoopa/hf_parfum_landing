@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Botao } from "../../../visao/Botao";
-import { api, type PerfumePainel } from "../../modelo/api";
+import { api } from "../../modelo/api";
+import type { PerfumePainel } from "../../modelo/tipos";
 import { seConflito, useAcao } from "../../controle/requisicoes";
 import "./ApagarPerfume.css";
 import { Falha } from "./Falha";

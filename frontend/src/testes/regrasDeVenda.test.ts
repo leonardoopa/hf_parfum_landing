@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Pedido, Venda } from "../painel/modelo/api";
+import type { Pedido, Venda } from "../painel/modelo/tipos";
 import { criarApiFalsa } from "./apiFalsa";
 import { novoPedido } from "./exemplos";
 

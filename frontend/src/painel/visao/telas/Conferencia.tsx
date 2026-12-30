@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Botao } from "../../../visao/Botao";
-import { api, type Fechamento, type Pedido, type Venda } from "../../modelo/api";
+import { api } from "../../modelo/api";
+import type { Fechamento, Pedido, Venda } from "../../modelo/tipos";
 import {
   fechar,
   tabelasDe,

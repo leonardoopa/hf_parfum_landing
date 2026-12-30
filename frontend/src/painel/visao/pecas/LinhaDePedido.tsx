@@ -1,7 +1,7 @@
 import { reais } from "../../../modelo/dinheiro";
 import { unidades } from "../../../modelo/sacola";
 import { Botao } from "../../../visao/Botao";
-import type { Pedido } from "../../modelo/api";
+import type { Pedido } from "../../modelo/tipos";
 import { quando } from "../../modelo/periodo";
 import { useAcao } from "../../controle/requisicoes";
 import { avisoDeTotal, contarUnidades, NOME_DO_ESTADO, NOME_DO_TIPO } from "../../modelo/texto";

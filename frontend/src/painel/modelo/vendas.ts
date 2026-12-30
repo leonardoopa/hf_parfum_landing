@@ -1,7 +1,7 @@
 import { novoId } from "../../modelo/pedido";
-import { api, type Canal, type NovaVenda, type Venda, type VendaEditada } from "./api";
+import { api } from "./api";
+import type { Canal, NovaVenda, Venda, VendaEditada, ErrosDe } from "./tipos";
 import { fechar, type Conferencia, type Tabelas } from "./fechamento";
-import type { ErrosDe } from "../controle/formulario";
 import { juntar, useLista, type Colecao, type Paginas } from "./lista";
 import type { Periodo } from "./periodo";
 import { descartarRascunhos } from "./rascunho";

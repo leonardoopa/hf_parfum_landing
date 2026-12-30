@@ -1,11 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ErroDaApi } from "../modelo/api";
-
-function comoErroDaApi(erro: unknown): ErroDaApi {
-  if (erro instanceof ErroDaApi) return erro;
-  console.error(erro);
-  return new ErroDaApi(0, "Algo falhou nesta tela. Tente de novo.");
-}
+import { comoErroDaApi, ErroDaApi } from "../modelo/cliente";
 
 const PARADA = { rodando: false, erro: null };
 

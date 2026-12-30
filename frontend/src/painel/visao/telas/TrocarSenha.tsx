@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Botao } from "../../../visao/Botao";
 import { api } from "../../modelo/api";
-import { useFormulario, type ErrosDe } from "../../controle/formulario";
+import { useFormulario } from "../../controle/formulario";
+import type { ErrosDe } from "../../modelo/tipos";
 import { Aviso } from "../pecas/Aviso";
 import { Campo } from "../pecas/Campo";
 import { Falha } from "../pecas/Falha";

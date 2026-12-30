@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Canal, Venda } from "../../modelo/api";
+import type { Canal, Venda } from "../../modelo/tipos";
 import { useMudancas } from "../../controle/mudancas";
 import { Desfazer } from "../pecas/Desfazer";
 import { Falha } from "../pecas/Falha";
